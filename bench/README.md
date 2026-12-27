@@ -105,6 +105,13 @@ change the roster and send the game's event. `play/guild_member_leaves.lua` is t
 `bags=0` logs in with empty bags. A link of an item the bench does not know answers its id and nothing else, and is
 counted. `play/bags_find.lua` is the first journey on it. Plan values go in with `BENCH_PLAN="bags=0 guilds=0"`.
 
+## How much do the fights really check?
+
+`python3 mutate.py <addon folder> <file> <how many> <journey>...` plants one small bug at a time in a copy of an addon
+file and runs the journeys on it. A planted bug no check notices shows a line no right answer covers yet. First
+counts: 18 of 30 in LibFury's charges code (crux, whip), 7 of 20 in its group sharing code (share). Some planted
+"bugs" change nothing a player could see, so 100% is not the goal; the survivors are the to-do list.
+
 ## What is not built yet
 
 Skill lines and passives, scribed skills, worn gear, the craft bag, mail, trades, guild history and guild bank, the
