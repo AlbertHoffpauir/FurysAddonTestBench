@@ -61,7 +61,7 @@ namespace FurysTools
     sealed class Choices
     {
         public readonly HashSet<string> On = new HashSet<string>();
-        public bool SetUpAsked;
+        public bool SetUpAsked, StartMenuDone;
 
         static string FilePath { get { return Path.Combine(Places.Shared, "choices.json"); } }
 
@@ -75,17 +75,25 @@ namespace FurysTools
                 var d = Json.Parse(File.ReadAllText(FilePath, Encoding.UTF8)) as Dictionary<string, object>;
                 if (d == null) return c;
                 foreach (string id in Json.List(d, "on").OfType<string>()) c.On.Add(id);
-                object asked;
-                c.SetUpAsked = d.TryGetValue("setUpAsked", out asked) && asked is bool && (bool)asked;
+                c.SetUpAsked = Flag(d, "setUpAsked");
+                c.StartMenuDone = Flag(d, "startMenuDone");
             }
             catch (Exception) { return new Choices(); }
             return c;
         }
 
+        static bool Flag(Dictionary<string, object> d, string key)
+        {
+            object value;
+            return d.TryGetValue(key, out value) && value is bool && (bool)value;
+        }
+
+        static string Line(string key, bool value) { return ",\r\n  " + Json.Quote(key) + ": " + (value ? "true" : "false"); }
+
         public void Save()
         {
             string on = string.Join(", ", On.OrderBy(id => id, StringComparer.Ordinal).Select(Json.Quote));
-            Helper.WriteFile(FilePath, "{\r\n  \"on\": [" + on + "],\r\n  \"setUpAsked\": " + (SetUpAsked ? "true" : "false") + "\r\n}\r\n");
+            Helper.WriteFile(FilePath, "{\r\n  \"on\": [" + on + "]" + Line("setUpAsked", SetUpAsked) + Line("startMenuDone", StartMenuDone) + "\r\n}\r\n");
         }
     }
 

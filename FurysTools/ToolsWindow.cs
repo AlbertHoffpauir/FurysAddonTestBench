@@ -28,7 +28,7 @@ namespace FurysTools
         readonly ToolTip tip;
         Panel list;
         TextBox logBox;
-        Button update;
+        Button update, desktop;
         bool personalHidden;   // until the window is opened again
 
         bool Testing { get { return selfTest != ""; } }
@@ -57,7 +57,7 @@ namespace FurysTools
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             AutoScaleMode = AutoScaleMode.None;
             ClientSize = new Size(900, 700);
-            MinimumSize = new Size(760, 520);
+            MinimumSize = new Size(790, 520);
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = look.Panel;
             ForeColor = look.Text;
@@ -76,6 +76,8 @@ namespace FurysTools
             update = Place(this, look.MakeButton("Check for updates", new Rectangle(376, 540, 170, ButtonHeight), look.Normal), BottomLeft,
                 "Asks furyous.me for the newest version. This is the only time the program goes online, and nothing is replaced until you say yes.");
             update.Click += (s, e) => CheckForUpdates();
+            desktop = Place(this, look.MakeButton("", new Rectangle(554, 540, 200, ButtonHeight), look.Normal), BottomLeft);
+            desktop.Click += (s, e) => Guard(SwitchDesktop);
             logBox = Place(this, new TextBox
             {
                 Bounds = new Rectangle(Side, 584, 860, 100), Multiline = true, ScrollBars = ScrollBars.Vertical, ReadOnly = true,
@@ -86,7 +88,9 @@ namespace FurysTools
         void Open()
         {
             Updater.CleanUp();
+            if (InPlace && !choices.StartMenuDone && !Testing) AddToStartMenu();
             FillList();
+            ShowDesktopButton();
             Say(choices.On.Count == 0 ? "Turn on the tools you want. You can turn them off again any time." : "Click a tool to run it.");
             if (Testing) RunSelfTest();
         }
@@ -219,21 +223,24 @@ namespace FurysTools
         // ---- the shared folder ----
 
         // True when the program runs from somewhere else, such as Downloads, and was not told to stay there.
-        bool OffersSetUp
+        bool OffersSetUp { get { return !choices.SetUpAsked && !InPlace; } }
+
+        // True for the copy in the shared folder.
+        static bool InPlace
         {
             get
             {
-                return !choices.SetUpAsked && !string.Equals(Path.GetFullPath(Application.ExecutablePath),
-                    Path.GetFullPath(Places.SharedProgram), StringComparison.OrdinalIgnoreCase);
+                return string.Equals(Path.GetFullPath(Application.ExecutablePath), Path.GetFullPath(Places.SharedProgram),
+                    StringComparison.OrdinalIgnoreCase);
             }
         }
 
         void SetUpRow(ref int top)
         {
             Panel row = Row("Put Fury's Tools in its own folder",
-                "Copies this program to Documents\\Elder Scrolls Online\\Fury's Tools, the same place for everyone.", false, ref top);
+                "Copies it to Documents\\Elder Scrolls Online\\Fury's Tools, the same place for everyone, and adds it to your Start menu.", false, ref top);
             Buttons(row,
-                MakeButton("Set it up", look.Main, "Copies the program and opens the folder. Start it from there from now on.", SetUp),
+                MakeButton("Set it up", look.Main, "Copies the program, adds it to your Start menu and opens the copy. You can delete the downloaded file after that.", SetUp),
                 MakeButton("Not now", look.Normal, "Hides this. The program runs from where it is.", () =>
                 {
                     choices.SetUpAsked = true;
@@ -252,8 +259,52 @@ namespace FurysTools
                 Info("The Fury's Tools in that folder is open. Close it, then click Set it up again.");
                 return;
             }
-            Report("Fury's Tools " + Program.Version + " is in its folder. Close this one and open FurysTools.exe there.");
-            OpenFolder();
+            Report("Fury's Tools " + Program.Version + " is in its folder.");
+            AddToStartMenu();
+            if (!File.Exists(Shortcuts.Desktop) && MessageBox.Show(this, "Put a shortcut on your desktop too?", Program.Title,
+                MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) AddShortcut(Shortcuts.Desktop, "desktop");
+            using (Process.Start(new ProcessStartInfo(target) { UseShellExecute = false })) { }
+            Close();
+        }
+
+        // Once only: someone who takes it off the Start menu doesn't get it back.
+        void AddToStartMenu()
+        {
+            AddShortcut(Shortcuts.StartMenu, "Start menu");
+            choices.StartMenuDone = true;
+            SaveChoices();
+        }
+
+        // The program works without a shortcut, so a PC that refuses one only gets a line about it.
+        void AddShortcut(string file, string where)
+        {
+            try
+            {
+                Shortcuts.Add(file);
+                Report("Fury's Tools is on your " + where + ".");
+            }
+            catch (Exception e) { Report("Windows didn't let me add it to your " + where + ": " + ShowPath(e.Message)); }
+        }
+
+        void ShowDesktopButton()
+        {
+            bool there = File.Exists(Shortcuts.Desktop);
+            string tipText = there ? "Takes Fury's Tools off your desktop. The program stays."
+                : InPlace ? "Puts Fury's Tools on your desktop." : "Click Set it up first. The shortcut starts the copy in the shared folder.";
+            desktop.Text = there ? "Remove desktop shortcut" : "Add desktop shortcut";
+            desktop.Enabled = there || InPlace || File.Exists(Places.SharedProgram);
+            tip.SetToolTip(desktop, Look.Wrap(tipText, 80));
+        }
+
+        void SwitchDesktop()
+        {
+            if (File.Exists(Shortcuts.Desktop))
+            {
+                File.Delete(Shortcuts.Desktop);
+                Report("Fury's Tools is off your desktop.");
+            }
+            else AddShortcut(Shortcuts.Desktop, "desktop");
+            ShowDesktopButton();
         }
 
         void OpenFolder()

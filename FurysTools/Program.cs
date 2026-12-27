@@ -4,7 +4,8 @@
 //
 // Files it writes: its own folder Documents\Elder Scrolls Online\Fury's Tools (choices and log), and what each
 // tool makes: "ESO Characters <date>.csv" and "Fury's Character Tracker.html" in Documents\Elder Scrolls Online,
-// "ESO Inventory <date>.csv" on the Desktop, and the Addon Test Bench's own files.
+// "ESO Inventory <date>.csv" on the Desktop, and the Addon Test Bench's own files. Set it up adds a Start menu entry, and
+// a desktop shortcut if you say yes.
 //
 //   -Tool <id>          runs one tool without the main window (for a shortcut): bench, character-board,
 //                       character-excel or inventory-excel

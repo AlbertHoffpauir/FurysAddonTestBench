@@ -5,7 +5,8 @@ test build.** Inside so far: the Addon Test Bench, the Character Toolset board a
 Toolset Excel export.
 
 - Nothing is on until you turn it on, and you can turn it off again.
-- **Set it up** copies the program to `Documents\Elder Scrolls Online\Fury's Tools`, the same folder for everyone.
+- **Set it up** copies the program to `Documents\Elder Scrolls Online\Fury's Tools`, the same folder for everyone,
+  adds it to your Start menu, offers a desktop shortcut and starts the copy there.
   Your choices (`choices.json`) and `log.txt` are there too.
 - **Copy details for help** copies the version, folders, tools and newest log lines, without your Windows user name.
 - It goes online only when you click **Check for updates**. That asks furyous.me for the newest version, and a yes
