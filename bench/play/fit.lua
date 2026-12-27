@@ -77,6 +77,9 @@ local function letters(c)
     local l, t, r, b = c:GetLeft(), c:GetTop(), c:GetRight(), c:GetBottom()
     local w = r - l
     if w > 0 and tw > w then tw = w end
+    -- A label with a height of its own keeps to it here: a text too high for its box is the other check's finding
+    -- ("runs out of its box"). A label with no set height is as high as its text, so nothing is lost for it.
+    if b - t > 0 and th > b - t then th = b - t end
     local h = c.GetHorizontalAlignment and c:GetHorizontalAlignment()
     local x = l
     if w > 0 and h == TEXT_ALIGN_RIGHT then x = r - tw elseif w > 0 and h == TEXT_ALIGN_CENTER then x = l + (w - tw) / 2 end
