@@ -83,12 +83,18 @@ namespace FurysTools
                 Bounds = new Rectangle(Side, 584, 860, 100), Multiline = true, ScrollBars = ScrollBars.Vertical, ReadOnly = true,
                 BackColor = look.Deep, ForeColor = look.Sub, BorderStyle = BorderStyle.FixedSingle
             }, BottomLeft | AnchorStyles.Right);
+            // Room for every tool under two headings, where the screen has it.
+            ClientSize = new Size(900, Math.Max(520, Math.Min(770, Screen.PrimaryScreen.WorkingArea.Height - 40)));
         }
 
         void Open()
         {
             Updater.CleanUp();
-            if (InPlace && !choices.StartMenuDone && !Testing) AddToStartMenu();
+            if (InPlace && !Testing)
+            {
+                Uninstall.Register();
+                if (!choices.StartMenuDone) AddToStartMenu();
+            }
             FillList();
             ShowDesktopButton();
             Say(choices.On.Count == 0 ? "Turn on the tools you want. You can turn them off again any time." : "Click a tool to run it.");

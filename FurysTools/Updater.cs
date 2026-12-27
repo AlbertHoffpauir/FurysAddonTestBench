@@ -49,6 +49,7 @@ namespace FurysTools
 
     static class Updater
     {
+        public const string NewEnding = ".new", OldEnding = ".old";
         const int Timeout = 20000, MaxJson = 10000, MaxProgram = 50000000;
 
         // The tests put a server on this PC in FURYS_TOOLS_SITE. Any other address in it is ignored.
@@ -57,8 +58,8 @@ namespace FurysTools
         public static string Page { get { return Site.AbsoluteUri; } }
 
         static string Exe { get { return Application.ExecutablePath; } }
-        static string NewFile { get { return Exe + ".new"; } }
-        static string OldFile { get { return Exe + ".old"; } }
+        static string NewFile { get { return Exe + NewEnding; } }
+        static string OldFile { get { return Exe + OldEnding; } }
 
         static Uri FindSite()
         {

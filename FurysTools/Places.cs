@@ -63,7 +63,9 @@ namespace FurysTools
         public readonly HashSet<string> On = new HashSet<string>();
         public bool SetUpAsked, StartMenuDone;
 
-        static string FilePath { get { return Path.Combine(Places.Shared, "choices.json"); } }
+        public const string FileName = "choices.json";
+
+        static string FilePath { get { return Path.Combine(Places.Shared, FileName); } }
 
         // Missing or broken = nothing turned on.
         public static Choices Read()
@@ -100,7 +102,7 @@ namespace FurysTools
     // log.txt in the shared folder: what ran and what went wrong. It keeps its newest 500 lines once it passes 200 KB.
     static class ToolLog
     {
-        const string Own = "log.txt";
+        public const string Own = "log.txt";
         const int MaxBytes = 204800, KeepLines = 500;
 
         static string FilePath { get { return Path.Combine(Places.Shared, Own); } }

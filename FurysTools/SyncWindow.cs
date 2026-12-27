@@ -12,7 +12,8 @@ namespace FurysTools
 {
     sealed class SyncWindow : Form
     {
-        const string Title = "Fury's Account Sync", LogFile = "account-sync-log.txt";
+        public const string LogFile = "account-sync-log.txt";
+        const string Title = "Fury's Account Sync";
         const int Side = 20, PageWidth = 1000, PageHeight = 780;
 
         // On the very first start only these well-known addons are ticked. More can be ticked a few at a time.

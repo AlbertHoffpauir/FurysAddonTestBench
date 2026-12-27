@@ -7,11 +7,12 @@
 // "ESO Inventory <date>.csv" on the Desktop, and the Addon Test Bench's own files. Account Sync changes the game's
 // SavedVariables when you press Apply or restore a backup, and keeps its backups and choices next to that folder.
 // Auto Export, while on, saves "ESO Characters.csv" there and has a task in Windows' Task Scheduler.
-// Set it up adds a Start menu entry, and a desktop shortcut if you say yes.
+// Set it up adds a Start menu entry, a line in Windows' Installed apps, and a desktop shortcut if you say yes.
 //
 //   -Tool <id>          runs one tool without the main window (for a shortcut): account-sync, bench,
 //                       character-board, character-excel or inventory-excel
 //                       (auto-export-watch is what Auto Export's task starts)
+//   -Uninstall          what Uninstall in Windows' Installed apps starts (see Uninstall.cs)
 //   -SelfTest <folder>  for troubleshooting: runs the exports into <folder>, opens nothing, and saves a log and
 //                       pictures of the window there
 using System;
@@ -38,6 +39,7 @@ namespace FurysTools
             Application.SetCompatibleTextRenderingDefault(false);
             try
             {
+                if (args.Length > 0 && args[0] == Uninstall.Argument) return Uninstall.Run(args.Length > 1 ? args[1] : "");
                 if (tool == AutoExport.WatchId) return AutoExport.Watch();
                 if (tool != "") return RunOne(tool);
                 if (selfTest != "") selfTest = Path.GetFullPath(selfTest);

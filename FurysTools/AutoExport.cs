@@ -14,7 +14,7 @@ namespace FurysTools
 {
     static class AutoExport
     {
-        public const string WatchId = "auto-export-watch";
+        public const string WatchId = "auto-export-watch", DoneName = "auto-export-done.txt";
         const string TaskName = "Fury's Character Toolset Auto Export";
         const string OnlyOne = "FurysCharacterTrackerAutoExport";   // the script version uses this name too, so never both run
         const string StopName = "FurysToolsAutoExportStop";
@@ -180,7 +180,7 @@ namespace FurysTools
             return changed;
         }
 
-        static string DoneFile { get { return Path.Combine(Places.Shared, "auto-export-done.txt"); } }
+        static string DoneFile { get { return Path.Combine(Places.Shared, DoneName); } }
 
         // The Export button in game saves the time of the click. Only a click newer than the last export counts.
         static void ExportNew()
