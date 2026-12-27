@@ -29,6 +29,12 @@ function A.GetString(id, offset)
     if R.type(id) == "string" then   -- GetString("SI_ITEMTYPE", 4): a name and a number make the id's name
         local named = R.rawget(G, id .. (offset or ""))
         if R.type(named) == "number" then id, offset = named, nil end
+        if R.type(id) == "string" and R.type(offset) == "number" then
+            -- A right call for a text the bench does not have: the name is made from a constant's value, and the
+            -- bench's value for an undocumented constant is made up. A gap of the bench, not the addon's mistake.
+            E.count("texts by name and number the bench does not have")
+            return ""
+        end
     end
     if R.type(id) ~= "number" then
         if E.currentAddon() then

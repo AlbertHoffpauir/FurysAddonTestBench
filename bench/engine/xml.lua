@@ -302,7 +302,7 @@ function X.make(el, parent, where, nameOverride, late)
     end
     parent = parent or C.root
     local name = nameOverride or controlName(attrs.name, parent)
-    local c = C.new(name, parent, ctype)
+    local c = C.new(name, parent, ctype, nil, E.addonOf(where))    -- a control from an addon's window file is that addon's
     local top = late == nil
     late = late or {}
     apply(c, el, where, late)

@@ -89,7 +89,7 @@ local function state(c) return S[c] end
 local function touch() C.version = C.version + 1 end
 C.touch = touch
 
-function C.new(name, parent, ctype, class_)
+function C.new(name, parent, ctype, class_, owner)
     if name and name ~= "" and C.byName[name] and C.quietNames then name = "" end
     if name and name ~= "" and C.byName[name] then
         local addon = E.currentAddon()
@@ -104,7 +104,7 @@ function C.new(name, parent, ctype, class_)
     mt.__tostring = function() return "userdata: " .. E.address(c) end
     local s = { name = name or "", type = ctype, parent = parent, children = {}, anchors = {}, handlers = {}, kept = {},
         fields = fields, hidden = false, alpha = 1, scale = 1, w = 0, h = 0, mouse = false, tier = 1, layer = 1, level = 0,
-        made = #C.all + 1, by = E.currentAddon(), text = "", enabled = true }
+        made = #C.all + 1, by = E.currentAddon() or owner, text = "", enabled = true }
     S[c] = s
     C.all[#C.all + 1] = c
     if parent then
@@ -116,6 +116,8 @@ function C.new(name, parent, ctype, class_)
         R.rawset(G, name, c)
     end
     E.count("controls made")
+    -- PROBE: a button, a text box and a slider take the mouse without being told to (the test addon measures it).
+    if ctype == D.const.CT_BUTTON or ctype == D.const.CT_EDITBOX or ctype == D.const.CT_SLIDER then s.mouse = true end
     if s.by then E.count("controls made by " .. s.by) end
     touch()
     return c

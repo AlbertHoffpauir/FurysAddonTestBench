@@ -29,7 +29,7 @@ local function windows()        -- the addons' own top windows that are shown no
     return out
 end
 
--- 1. The chat commands.
+-- The chat commands the addons added.
 local commands = {}
 for name, fn in R.pairs(SLASH_COMMANDS) do
     local info = R.type(fn) == "function" and R.getinfo(fn, "S")
@@ -39,11 +39,36 @@ end
 table.sort(commands, function(a, b) return a.name < b.name end)
 local LIMIT = tonumber(E.plan.clicks or 400)
 local clicked = {}              -- control -> true: once is enough
-local total, windowsSeen = 0, {}
-local function clickThrough(w)
+local total, seen, atLogin = 0, {}, {}
+for _, w in ipairs(windows()) do atLogin[w] = true end
+
+-- Back to the plain game screen, as with Escape: the scene's windows go, and what else came up is closed.
+local function home()
+    E.call(SCENE_MANAGER.ShowBaseScene, SCENE_MANAGER)
+    E.advance(1000)
+    for _, w in ipairs(windows()) do
+        if not atLogin[w] then E.call(w.SetHidden, w, true) end
+    end
+    E.advance(200)
+end
+local function shownSet()
+    local t = {}
+    for _, w in ipairs(windows()) do t[w] = true end
+    return t
+end
+local function typed(cmd)
+    E.step = "typing " .. cmd.name
+    E.call(cmd.fn, "")
+    E.advance(1000)
+end
+
+-- Clicks what can be clicked in w, once each. bring() shows w again after a click sent it away (nil: it cannot be
+-- brought back). A window that a click brings up (a pop-up, a "sure?") is clicked through on the spot.
+local clickThrough
+function clickThrough(w, bring, depth)
     local name = w:GetName()
-    windowsSeen[name] = true
-    local before, n, closers = errors(), 0, {}
+    seen[name] = true
+    local before, n, closers, gone = errors(), 0, {}, nil
     local again = true
     while again and n < LIMIT do
         again = false
@@ -54,37 +79,65 @@ local function clickThrough(w)
                 if (c:GetName() or ""):find("Close") then
                     closers[#closers + 1] = c
                 else
-                    E.step = name .. " > " .. (c:GetName() ~= "" and c:GetName() or "a control without a name")
+                    local label = name .. " > " .. (c:GetName() ~= "" and c:GetName() or "a control without a name")
+                    local had = shownSet()
+                    E.step = label
                     P.click(c)
                     E.advance(200)
                     n, again = n + 1, true      -- the click may have made or shown more
+                    if depth < 2 then
+                        for _, other in ipairs(windows()) do
+                            if not had[other] and other ~= w then clickThrough(other, nil, depth + 1) end
+                        end
+                    end
+                    if w:IsHidden() then gone = label break end    -- the list of what is under it is stale now
                 end
             end
-            if w:IsHidden() then break end
         end
-        if w:IsHidden() then again = false end
+        if w:IsHidden() then
+            if bring then bring() end
+            if w:IsHidden() then again = false else gone = nil end
+        end
     end
-    for _, c in ipairs(closers) do
-        E.step = name .. " > " .. c:GetName()
-        if P.click(c) then n = n + 1 end
-        E.advance(200)
+    if not w:IsHidden() then
+        for _, c in ipairs(closers) do
+            E.step = name .. " > " .. c:GetName()
+            if P.click(c) then n = n + 1 end
+            E.advance(200)
+        end
     end
     total = total + n
+    if gone and bring then
+        local left = 0
+        for _, c in ipairs(P.under(w)) do if not clicked[c] and C.has(c, "OnClicked") then left = left + 1 end end
+        if left > 0 then
+            E.finding("look", "window gone " .. name, ("%s went away after a click on %s and did not come back; %d of its buttons were never clicked."):format(name, gone, left))
+        end
+    end
     K.same(name .. ": errors while " .. n .. " controls were clicked", errors() - before, 0)
 end
-local opened = {}
-for _, w in ipairs(windows()) do opened[w] = true clickThrough(w) end       -- what is on screen right after login
+
+-- 1. What is on the screen right after login (boxes, bars).
+for _, w in ipairs(windows()) do clickThrough(w, nil, 1) end
+-- 2. Each command from the plain game screen, and each window it brings up.
+local done = {}
 for _, cmd in ipairs(commands) do
-    E.step = "typing " .. cmd.name
-    local before = errors()
-    E.call(cmd.fn, "")
-    E.advance(1000)
+    home()
+    local had, before = shownSet(), errors()
+    typed(cmd)
     K.same(cmd.name .. " (" .. cmd.addon .. "): errors when typed", errors() - before, 0)
-    for _, w in ipairs(windows()) do
-        if not opened[w] then opened[w] = true clickThrough(w) end
+    local mine = {}
+    for _, w in ipairs(windows()) do if not had[w] and not done[w] then mine[#mine + 1] = w end end
+    for _, w in ipairs(mine) do
+        done[w] = true
+        clickThrough(w, function()
+            home()
+            typed(cmd)
+            if w:IsHidden() then typed(cmd) end      -- a command that switches on and off may have taken it as "off"
+        end, 1)
     end
 end
 E.step = nil
 local n = 0
-for _ in R.pairs(windowsSeen) do n = n + 1 end
+for _ in R.pairs(seen) do n = n + 1 end
 E.finding("look", "windows clicked", ("%d chat commands typed, %d windows clicked through, %d clicks."):format(#commands, n, total))
