@@ -35,6 +35,8 @@ BENCH_SAVED= BENCH_SCRIPT=play/bags_find.lua "$ALL" "$OUT/bags-find.lua" en > "$
 line "bags: search finds the counts" "$OUT/bags-find.lua"
 BENCH_SAVED= BENCH_SCRIPT=play/qol_cod_split.lua "$ALL" "$OUT/cod-split.lua" en > "$OUT/cod-split.out" 2>&1
 line "mail: COD tip split adds up" "$OUT/cod-split.lua"
+BENCH_SAVED= BENCH_SCRIPT=play/mail_send.lua "$ALL" "$OUT/mail-send.lua" en > "$OUT/mail-send.out" 2>&1
+line "mail: send with COD, inbox" "$OUT/mail-send.lua"
 if [ -n "$SAVED" ]; then
     export BENCH_SAVED="$SAVED"
     "$ALL" "$OUT/login-saved.lua" en > "$OUT/login-saved.out" 2>&1

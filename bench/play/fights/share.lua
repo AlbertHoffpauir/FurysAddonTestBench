@@ -11,8 +11,12 @@
 --   tank:   360,000 damage taken
 --   dps:    1,200,000 damage, all of it on the boss
 -- The reader's kept fight must list the reader first ("you"), then the sender with its role and these numbers.
+-- again=1 (read part): the sender falls out of the fight and comes back. Its messages arrive a second time, 65 s
+--   later, counting from zero again, while the reader's fight goes on for 130 s. The reader must add the two:
+--   twice the sender's numbers and twice its seconds.
+-- The read part also draws the kept fight's "Your group" part as the Fights tab does and reads the rows.
 -- What this does NOT show: that the game delivers the data (PROBE in world/groupdata.lua), two real clients, lag,
--- taunt time, a player who leaves the fight and comes back.
+-- taunt time.
 local E = ...
 local R = E.real
 local F, K, P = E.module("play/fights/_start")
@@ -53,13 +57,20 @@ end
 F.begin()
 local began = E.clock.ms
 local healed, tooMuch, taken, dealt = 0, 0, 0, 0
+local AGAIN = PART == "read" and E.plan.again == "1"
+local LATER = 65000
+local at2 = 1
 local function deliver()
     while theirs and theirs.sent[at] and theirs.sent[at].ms <= E.clock.ms - began do
         F.groupData(other, theirs.sent[at].values)
         at = at + 1
     end
+    while AGAIN and theirs.sent[at2] and theirs.sent[at2].ms + LATER <= E.clock.ms - began do
+        F.groupData(other, theirs.sent[at2].values)
+        at2 = at2 + 1
+    end
 end
-for second = 1, 60 do
+for second = 1, AGAIN and 130 or 60 do
     for _ = 1, 10 do F.wait(100) deliver() end
     F.hit({ from = boss, to = who.tank, id = 1001, value = 6000 })
     taken = taken + 6000
@@ -78,10 +89,16 @@ F.die(boss, who.dps, F.abilities[2001])
 F.finish()
 for _ = 1, 300 do F.wait(100) deliver() end       -- the last message comes after the fight
 
-K.same("healing the journey sent out", healed, 450000)
-K.same("damage the tank took", taken, 360000)
-K.same("damage dealt", dealt, 1200000)
+if not AGAIN then
+    K.same("healing the journey sent out", healed, 450000)
+    K.same("damage the tank took", taken, 360000)
+    K.same("damage dealt", dealt, 1200000)
+end
+-- The reader's own numbers come from this run; the sender's from the 60 s fight (6 big heals, 15,000 too much each).
 local RIGHT = { healer = { a = healed - tooMuch, b = 0, c = tooMuch }, tank = { a = taken, c = 0 }, dps = { a = dealt, b = dealt, c = 0 } }
+local times = AGAIN and 2 or 1
+local THEIRS = { healer = { a = 360000 * times, b = 0, c = 90000 * times }, tank = { a = 360000 * times, c = 0 },
+    dps = { a = 1200000 * times, b = 1200000 * times, c = 0 } }
 if PART == "send" then
     local sent = {}
     for _, m in ipairs(F.sentGroupData) do sent[#sent + 1] = { ms = m.ms - began, values = m.values } end
@@ -107,10 +124,26 @@ else
     K.same("their role", entry.role, SENDER)
     K.has("their name", R.tostring(entry.who), NAMES[SENDER][2]:sub(2))
     for _, field in ipairs({ "a", "b", "c" }) do
-        local right = RIGHT[SENDER][field]
+        local right = THEIRS[SENDER][field]
         if right then K.same("their " .. field .. " (" .. SENDER .. ")", entry[field], right) end
     end
     -- A damage dealer's time runs from its first hit to its last (59 s), as in its own Battle Box; the others' from
     -- the start of the fight to its end (61 s).
-    K.near("their seconds", entry.seconds, SENDER == "dps" and 59 or 61, 1)
+    K.near("their seconds", entry.seconds, (SENDER == "dps" and 59 or 61) * times, times)
+    if AGAIN then K.same("every message came a second time", at2 - 1, #theirs.sent) end
+    -- The "Your group" part of the kept fight, as the Fights tab writes it.
+    local drawn = { titles = {}, rows = {} }
+    local lines = { Add = function(text, kind) drawn.titles[#drawn.titles + 1] = R.tostring(text) end, Heads = function() end,
+        Row = function(name, cells) drawn.rows[#drawn.rows + 1] = { name = R.tostring(name), cells = cells or {} } end }
+    LibFury.Roles.Share.Part(T).draw(lines, rec)
+    K.same("the part's title", drawn.titles[1], "Your group")
+    K.same("rows drawn", #drawn.rows, 2)
+    local mineRow, theirRow
+    for _, row in ipairs(drawn.rows) do
+        if R.find(row.name, "(you)", 1, true) then mineRow = row else theirRow = row end
+    end
+    K.yes("one row is marked (you)", mineRow ~= nil)
+    K.yes("the other row names the sender", theirRow ~= nil and R.find(theirRow.name, NAMES[SENDER][2]:sub(2), 1, true) ~= nil)
+    if theirRow and SENDER == "healer" then K.same("the healer's overheal cell (90,000 of 450,000)", theirRow.cells[3], "20%") end
+    if mineRow and READER == "healer" then K.same("your own overheal cell", mineRow.cells[3], R.format("%d%%", math.floor(tooMuch * 100 / healed + 0.5))) end
 end

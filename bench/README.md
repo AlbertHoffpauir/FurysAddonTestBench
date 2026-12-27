@@ -113,8 +113,14 @@ file and runs the journeys on it. A planted bug no check notices shows a line no
 counts: 18 of 30 in LibFury's charges code (crux, whip), 8 of 20 in its group sharing code (share, three roles). Some planted
 "bugs" change nothing a player could see, so 100% is not the goal; the survivors are the to-do list.
 
+## Mail
+
+`world/mail.lua`: an outbox (6 items, gold or COD), `SendMail` takes the items out of the bags and notes the mail in
+`W.mail.sent`; `W.mailArrives{...}` puts a mail in the inbox. Every named mail goes through at once (PROBE).
+`play/mail_send.lua` checks it. Not here: guild mail, returned mail, paying a COD.
+
 ## What is not built yet
 
-Skill lines and passives, scribed skills, enchants and traits, the craft bag, mail, trades, guild history and guild bank, the
+Skill lines and passives, scribed skills, enchants and traits, the craft bag, guild mail, trades, guild history and guild bank, the
 map, houses; dragging and mouse reach
 (clicks call a control's handlers); fights from recordings.

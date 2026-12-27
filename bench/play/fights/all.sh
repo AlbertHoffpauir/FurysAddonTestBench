@@ -32,6 +32,7 @@ run charge_cap "$@"
 share() {
     run share part=send sender=$1 reader=$2 data="$OUT/share-$1.lua"
     run share part=read sender=$1 reader=$2 data="$OUT/share-$1.lua"
+    run share part=read sender=$1 reader=$2 again=1 data="$OUT/share-$1.lua"
 }
 share healer tank
 share tank healer
