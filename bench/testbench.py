@@ -15,7 +15,7 @@ every window that comes up, and tells what went wrong. Nothing is changed in the
     --report <file.html>  where the report page goes (default: testbench-report.html in the current folder)
     --all                 also list what the bench itself could not follow
 
-What a clean run means and what it does not: see README.md, "What a run proves".
+What a clean run means and what it does not: see the top of README.md for what a run proves.
 """
 import argparse
 import html
@@ -332,7 +332,7 @@ def main():
     if quiet:
         say("The bench itself could not follow %d things (its limits, not the addon's faults; --all lists them)." % quiet)
     say("Report page: %s" % os.path.abspath(a.report))
-    say("A clean run is not a test in the game: see README.md, \"What a run proves\".")
+    say("A clean run is not a test in the game: see the top of README.md for what a run proves.")
     raise SystemExit(1 if bad else 0)
 
 
