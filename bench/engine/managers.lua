@@ -170,25 +170,26 @@ local function newAnimation(timeline, kind, control)
 end
 local function newTimeline()
     local t = object(TL)
-    tstate[t] = { animations = {}, handlers = {}, callbacks = {}, playing = false, progress = 0, loop = 1, kept = {} }
+    tstate[t] = { animations = {}, timelines = {}, handlers = {}, callbacks = {}, playing = false, progress = 0, loop = 1, kept = {} }
     return t
 end
-local function fromTemplate(name, control)
-    local t = AN.templates[name]
-    if not t then
-        E.finding(E.currentAddon() and "error" or "engine", "animation template " .. R.tostring(name), ("There is no animation named %q."):format(R.tostring(name)))
-        return newTimeline()
-    end
-    local tl = newTimeline()
+-- Fills a timeline from what a window file says. A <AnimationTimeline> inside <Animations> is a timeline of its own
+-- inside the outer one (GetAnimationTimeline(1)), not one of its animations.
+local function fill(tl, el, control)
     local ts = tstate[tl]
-    ts.control = control
-    local function read(el, into)
-        local a = el[2]
-        if a.inherits and AN.templates[a.inherits] then read(AN.templates[a.inherits].el, into) end
-        if a.loopCount then ts.loop = tonumber(a.loopCount) or R.rawget(G, a.loopCount) or 1 end
-        for _, part in ipairs(el[3]) do
-            if part[1] == "Animations" then
-                for _, an in ipairs(part[3]) do
+    local a = el[2]
+    if a.inherits and AN.templates[a.inherits] then fill(tl, AN.templates[a.inherits].el, control) end
+    if a.loopCount then ts.loop = tonumber(a.loopCount) or R.rawget(G, a.loopCount) or 1 end
+    for _, part in ipairs(el[3]) do
+        if part[1] == "Animations" then
+            for _, an in ipairs(part[3]) do
+                if an[1] == "AnimationTimeline" then
+                    local inner = newTimeline()
+                    local its = tstate[inner]
+                    its.control, its.parent, its.offset = control, tl, tonumber(an[2].delay) or 0
+                    ts.timelines[#ts.timelines + 1] = inner
+                    fill(inner, an, control)
+                else
                     local target = control
                     if an[2].applyToChildControlName and control and S[control] then
                         target = C.byName[S[control].name .. an[2].applyToChildControlName] or control
@@ -200,14 +201,28 @@ local function fromTemplate(name, control)
             end
         end
     end
-    read(t.el)
+end
+local function fromTemplate(name, control)
+    local t = AN.templates[name]
+    if not t then
+        E.finding(E.currentAddon() and "error" or "engine", "animation template " .. R.tostring(name), ("There is no animation named %q."):format(R.tostring(name)))
+        return newTimeline()
+    end
+    local tl = newTimeline()
+    tstate[tl].control = control
+    fill(tl, t.el, control)
     return tl
 end
-local function length(ts)
+local length
+length = function(ts)
     local longest = 0
     for _, a in ipairs(ts.animations) do
         local st = tstate[a]
         if st.delay + st.duration > longest then longest = st.delay + st.duration end
+    end
+    for _, inner in ipairs(ts.timelines) do
+        local its = tstate[inner]
+        longest = math.max(longest, (its.offset or 0) + length(its))
     end
     return math.max(longest, ts.minDuration or 0)
 end
@@ -273,10 +288,34 @@ function TL:InsertAnimation(kind, control, offset)
     return a
 end
 function TL:InsertAnimationFromVirtual(name, control) return newAnimation(self, name, control) end
+-- Timelines inside a timeline. They are kept and counted into the length; like the steps of an animation they are not
+-- drawn, and their own OnPlay/OnStop are not run. PROBE: whether the real game runs those when the outer one plays.
+function TL:InsertAnimationTimeline(offset)
+    local inner = newTimeline()
+    local ts, its = tstate[self], tstate[inner]
+    its.parent, its.offset, its.control = self, tonumber(offset) or 0, ts.control
+    ts.timelines[#ts.timelines + 1] = inner
+    return inner
+end
+function TL:InsertAnimationTimelineFromVirtual(name, control)
+    local inner = fromTemplate(name, control)
+    local ts, its = tstate[self], tstate[inner]
+    its.parent, its.offset = self, 0
+    ts.timelines[#ts.timelines + 1] = inner
+    return inner
+end
+function TL:GetNumAnimationTimelines() return #tstate[self].timelines end
+function TL:GetAnimationTimeline(i) return tstate[self].timelines[i or 1] end
+function TL:GetFirstAnimationTimeline() return tstate[self].timelines[1] end
+function TL:GetLastAnimationTimeline() local l = tstate[self].timelines return l[#l] end
+function TL:GetParent() return tstate[self].parent end
+function TL:SetAnimationTimelineOffset(inner, v) if tstate[inner] then tstate[inner].offset = tonumber(v) or 0 end end
+function TL:GetAnimationTimelineOffset(inner) return tstate[inner] and tstate[inner].offset or 0 end
 function TL:InsertCallback(fn, offset) local ts = tstate[self] ts.callbacks[#ts.callbacks + 1] = { fn = fn, at = offset or 0 } end
 function TL:ClearAllCallbacks() tstate[self].callbacks = {} end
 function TL:ApplyAllAnimationsToControl(control)
     for _, a in ipairs(tstate[self].animations) do tstate[a].control = control end
+    for _, inner in ipairs(tstate[self].timelines) do TL.ApplyAllAnimationsToControl(inner, control) end
     tstate[self].control = control
 end
 function TL:SetAllAnimationOffsets(v) for _, a in ipairs(tstate[self].animations) do tstate[a].delay = v end end
@@ -331,6 +370,97 @@ function AM:IsAnimationTimelineDefined(name) return AN.templates[name] ~= nil en
 local am = object(AM, "AnimationManager")
 A.GetAnimationManager = function() return am end
 R.rawset(G, "ANIMATION_MANAGER", am)
+
+-- ---------------------------------------------------------------- fonts
+-- Every <Font name="X"> of a window file is an object under that global name: X:GetFontInfo() answers the font file,
+-- the size and the effects ("soft-shadow-thin"). The game's own code reads sizes that way (its chat, its gamepad lists).
+-- PROBE: that the file comes back with its $(...) parts filled in and that no effect is "" and not nil.
+do
+    local T = E.text
+    local FO, fname = {}, R.setmetatable({}, { __mode = "k" })
+    function FO:GetFontInfo()
+        local face, size, options = T.fontInfo(fname[self])
+        return face, size, options
+    end
+    function FO:SetFont(def) T.fonts[fname[self]] = R.tostring(def) C.touch() end
+    function T.defineFont(name, def)
+        T.fonts[name] = def
+        local have = R.rawget(G, name)
+        if have == nil or fname[have] then
+            if have == nil then
+                have = object(FO, "FontObject")
+                fname[have] = name
+                R.rawset(G, name, have)
+            end
+        elseif E.currentAddon() or E.loadingAddon then
+            E.finding("misuse", "font name taken " .. name, ("A font named %q cannot be made: that global name already holds a %s."):format(name, R.type(have)))
+        end
+        return have
+    end
+    local function createFont(name, def)
+        if R.type(name) ~= "string" or R.type(def) ~= "string" then
+            if E.currentAddon() then E.finding("misuse", "CreateFont " .. R.tostring(name), "CreateFont needs a name and a font as text.") end
+            return nil
+        end
+        return T.defineFont(name, def)
+    end
+    C.methods.WindowManager.CreateFont = function(_, name, def) return createFont(name, def) end
+    A.CreateFont = createFont
+end
+
+-- ---------------------------------------------------------------- synchronizing objects
+-- The game runs two sets of interface code side by side (this one, and a protected one for the crown store, scrying,
+-- the card game). A synchronizing object is how the two tell each other "a dialog is up": one object per name, seen
+-- by both. Show and Hide count (the game's help code hides "while IsShown()"), a state is a text both can read.
+-- Only this side exists on the bench, so a Broadcast reaches nobody.
+-- PROBE: OnShown runs when the count leaves 0 and OnHidden when it comes back to 0; OnStateChanged gets the new state;
+-- whether the side that broadcasts hears its own message (assumed not).
+do
+    local SO, sstate, byName = {}, R.setmetatable({}, { __mode = "k" }), {}
+    local function run(self, handler, ...)
+        local list = sstate[self].handlers[handler]
+        if not list then return end
+        for _, h in ipairs(list) do E.call(h.fn, self, ...) end
+    end
+    function SO:SetHandler(handler, fn, name)
+        local st = sstate[self]
+        local list = st.handlers[handler] or {}
+        st.handlers[handler] = list
+        name = name or ""
+        for i = #list, 1, -1 do if list[i].name == name then table.remove(list, i) end end
+        if fn then list[#list + 1] = { name = name, fn = fn } end
+    end
+    function SO:Show()
+        local st = sstate[self]
+        st.shown = st.shown + 1
+        if st.shown == 1 then run(self, "OnShown") end
+    end
+    function SO:Hide()
+        local st = sstate[self]
+        if st.shown == 0 then return end
+        st.shown = st.shown - 1
+        if st.shown == 0 then run(self, "OnHidden") end
+    end
+    function SO:IsShown() return sstate[self].shown > 0 end
+    function SO:SetState(state)
+        local st = sstate[self]
+        if st.state == state then return end
+        st.state = state
+        run(self, "OnStateChanged", state)
+    end
+    function SO:GetState() return sstate[self].state end
+    function SO:Broadcast() E.count("synchronizing object: broadcast to the game's other side, which the bench does not have") end
+    A.GetOrCreateSynchronizingObject = function(name)
+        name = R.tostring(name)
+        local o = byName[name]
+        if not o then
+            o = object(SO, "SynchronizingObject")
+            sstate[o] = { shown = 0, handlers = {} }
+            byName[name] = o
+        end
+        return o
+    end
+end
 
 -- ---------------------------------------------------------------- the clock
 -- One frame: timers that are due, OnUpdate of every control a player can see, animations that reached their end.

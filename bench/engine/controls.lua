@@ -183,12 +183,16 @@ rect = function(c)
             local tl, tt, tr, tb = anchorTarget(s, a1)
             local rfx, rfy = fraction(a1.rel)
             local x1, y1 = tl + (tr - tl) * rfx + a1.x, tt + (tb - tt) * rfy + a1.y
+            if a1.xp then x1 = x1 + (tr - tl) * a1.xp end   -- an offset in percent (xml.lua)
+            if a1.yp then y1 = y1 + (tb - tt) * a1.yp end
             local fx1, fy1 = fraction(a1.point)
             local x2, y2, fx2, fy2
             if a2 then
                 local ul, ut, ur, ub = anchorTarget(s, a2)
                 local sfx, sfy = fraction(a2.rel)
                 x2, y2 = ul + (ur - ul) * sfx + a2.x, ut + (ub - ut) * sfy + a2.y
+                if a2.xp then x2 = x2 + (ur - ul) * a2.xp end
+                if a2.yp then y2 = y2 + (ub - ut) * a2.yp end
                 fx2, fy2 = fraction(a2.point)
                 if fx2 ~= fx1 then w = (x2 - x1) / (fx2 - fx1) haveW = true end
                 if fy2 ~= fy1 then h = (y2 - y1) / (fy2 - fy1) haveH = true end
@@ -365,6 +369,9 @@ function Control:SetHidden(hidden)
     local was = C.hidden(self)
     s.hidden = hidden
     touch()
+    -- OnShow / OnHide: this control's own switch was turned (the game's menu builds its list in OnShow).
+    -- PROBE: that they run whatever the parents' state is, and before OnEffectivelyShown / OnEffectivelyHidden.
+    C.fire(self, hidden and "OnHide" or "OnShow", hidden)
     local now = C.hidden(self)
     if was ~= now then C.shown(self, not now) end
 end
@@ -622,16 +629,21 @@ local Edit = class("EditControl")
 function Edit:SetText(text)
     local s = S[self]
     if s.maxChars and R.type(text) == "string" and #text > s.maxChars then text = text:sub(1, s.maxChars) end
-    if s.settingText then
+    -- SetText inside the box's own OnTextChanged sets the text and runs OnTextChanged again, as any SetText does.
+    -- LibAddonMenu's slider does it on every value and stops the second round with a flag of its own. Code with
+    -- nothing to stop it goes round for ever: after 20 rounds that is an error. PROBE: that the game runs the handler
+    -- again (the library's flag says so), and what it does with a loop that never ends.
+    local depth = s.settingText or 0
+    if depth >= 20 then
         if E.currentAddon() then
-            E.finding("error", "SetText inside OnTextChanged " .. s.name, s.name .. ": SetText is called from inside its own OnTextChanged. In the game this loops until the game cuts it.")
+            E.finding("error", "SetText inside OnTextChanged " .. s.name, s.name .. ": SetText is called from inside its own OnTextChanged, round after round with a new text each time. In the game this loops until the game cuts it.")
         end
         return
     end
     if setText(self, text) then
-        s.settingText = true
+        s.settingText = depth + 1
         C.fire(self, "OnTextChanged")
-        s.settingText = nil
+        s.settingText = depth > 0 and depth or nil
     end
 end
 function Edit:GetText() return S[self].text end

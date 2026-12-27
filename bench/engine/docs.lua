@@ -63,7 +63,11 @@ R.setmetatable(G, { __index = function(_, name)
             local prefix = name:sub(1, -#suffix - 1) .. "_"
             local best
             for const, value in R.pairs(D.const) do
-                if const:sub(1, #prefix) == prefix then
+                -- An iteration begins after "none"/"invalid": the game's own code fills a list with table.insert while
+                -- it counts from BATTLEGROUND_TEAM_ITERATION_BEGIN and then reads the list by team, which only works
+                -- from 1. PROBE: that this holds for every family.
+                local skip = suffix == "_ITERATION_BEGIN" and (const:sub(-5) == "_NONE" or const:sub(-8) == "_INVALID")
+                if const:sub(1, #prefix) == prefix and not skip then
                     if best == nil or (pick == "max" and value > best) or (pick == "min" and value < best) then best = value end
                 end
             end

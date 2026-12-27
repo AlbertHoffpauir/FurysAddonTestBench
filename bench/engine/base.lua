@@ -55,6 +55,9 @@ local function shorten(trace)
     return table.concat(out, "\n")
 end
 
+-- Where the game's or an addon's code stands right now, for a finding that is not a Lua error.
+function E.trace() return shorten(R.traceback("", 2)) end
+
 -- The first place in the trace that is an addon's own line.
 local function place(trace)
     for line in R.gmatch(trace, "[^\n]+") do
@@ -78,7 +81,8 @@ local function onError(message)
         -- no addon line anywhere: the game's own code failed on something the engine answered. A gap of the bench.
         local short = shorten(trace)
         local from = R.match(short, "\n[^\n]*\n%s*([^\n]-:%d+):") or ""   -- who called: one message from two places is two gaps
-        E.finding("engine", "game code: " .. key .. " < " .. from, text, { trace = short })
+        local at = R.match(text, "^(.-:%d+): ") or ""             -- and one message on two lines is two gaps
+        E.finding("engine", "game code: " .. at .. " " .. key .. " < " .. from, text, { trace = short })
     end
     return message
 end

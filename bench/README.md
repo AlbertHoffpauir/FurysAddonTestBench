@@ -24,6 +24,7 @@ The game's code is NOT in here and must never be copied here: `git clone https:/
 
     ./all.sh <report.lua> [language]                 every library and Fury addon, a login
     python3 game.py <report.lua> <lang> <folders>     the same for any addon folders (load order is worked out)
+    BENCH_SCRIPT=play/settings_open.lua ./all.sh <report.lua>   the same addons, then every settings page is opened
     python3 play/fights/run.py play/fights/<journey>.lua <report.lua> [role=tank|healer|dps]
     bin/lua play/fights/result.lua <report.lua>       checks passed and failed, findings
     bin/lua play/show.lua <report.lua> 40 error       findings of one kind
@@ -31,6 +32,7 @@ The game's code is NOT in here and must never be copied here: `git clone https:/
 
 Options (environment):
 
+- `BENCH_SCRIPT=<journey.lua>`             what all.sh and game.py run after the plan is made (none = a plain login)
 - `BENCH_SAVED=<SavedVariables folder>`   start with saved data (none = a fresh install)
 - `BENCH_SETTINGS=<UserSettings.txt>`     a real client's settings
 - `BENCH_REAL=<SavedVariables/FurysTestBenchProbe.lua>`  the real game's constants and event numbers from the test addon
@@ -66,7 +68,19 @@ that nothing defines (`unknown`).
 - An addon whose DependsOn or PCDependsOn is missing is not loaded at all.
 - A window file may give an offset as a Lua expression, a size in percent, an anchor to a control made later.
 - The game's own window files hold typing mistakes (point="TOPELEFT", three anchors on one control); the game ignores
-  them, so the bench must too.
+  them, so the bench must too. They are findings of kind `game`, not `engine`.
+- Every `<Font name="X">` is a global object X with `GetFontInfo()` (file, size, effects); the game's chat reads it.
+- The game's own asserts state values the documentation leaves out (`assert(20 == BAG_MAX_VALUE)`); game.py reads them.
+- A window file may name a number the game's Lua only sets in a later file (keyboard loot window): read as 0. PROBE.
+- A window file may give an anchor's offset in percent (offsetX="94.425%"): a share of the anchor target's size. PROBE.
+- A `<AnimationTimeline>` inside `<Animations>` is a timeline within the timeline (`GetAnimationTimeline(1)`).
+- `override="true" inherits="T"` on a part that exists runs T's OnInitialized on it (a combo box is made that way).
+- `ApplyTemplateToControl(nil, ...)` does nothing: the game's battleground score does it at every login. PROBE.
+- `X_ITERATION_BEGIN` starts after X_NONE / X_INVALID (the battleground score counts teams from it into a list). PROBE.
+- `EVENT_ADD_ONS_LOADED` comes once after the last addon; the game's HUD loads its saved places on it.
+- `IsPlayerActivated()` is true from EVENT_PLAYER_ACTIVATED on; the game's menu waits for it before it shows.
+- A control has `OnShow` / `OnHide` beside OnEffectivelyShown / -Hidden; the game's menu builds its list in OnShow.
+- `SetText` inside an edit box's own OnTextChanged runs the handler again (LibAddonMenu's slider guards against it).
 
 ## What is not built yet
 

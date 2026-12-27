@@ -103,8 +103,20 @@ function L.addons()
             L.addon(a)
         end
     end
+    L.allLoaded()
+end
+-- Once every addon is in, the game says so with one event; its own HUD reads its saved places on it.
+-- PROBE: that it comes after the last EVENT_ADD_ON_LOADED and before the player is in the world.
+function L.allLoaded()
+    if L.allDone then return end
+    L.allDone = true
+    E.fire("EVENT_ADD_ONS_LOADED")
 end
 function L.login(first)
+    L.allLoaded()   -- a run with no addons has "all of them" loaded too
+    -- From here on IsPlayerActivated() is true; the game's own code waits for the event when it is not.
+    -- PROBE: that it is already true inside the handlers of EVENT_PLAYER_ACTIVATED.
+    if E.world then E.world.active = true end
     E.fire("EVENT_PLAYER_ACTIVATED", first ~= false)
     E.advance(100)
 end

@@ -17,6 +17,8 @@ LANGUAGES = ("en", "de", "fr", "es", "ru", "jp", "zh")   # as in the names of th
 
 # Real values of the constants where the value itself matters (saved data, filters, texts by number). The documentation
 # lists names only; these are the values the game prints with /script d(NAME), as used in the addons' notes and SVs.
+# The last line is from the documentation's "Globals" list: plain numbers, no family to count through. PROBE: from
+# addon authors' memory (three alliances, five pins in a lock, skills in slots 3 to 7 and the ultimate in 8).
 VALUES = {}
 for line in """
 TOP 1|LEFT 2|TOPLEFT 3|BOTTOM 4|BOTTOMLEFT 6|RIGHT 8|TOPRIGHT 9|BOTTOMRIGHT 12|CENTER 128
@@ -62,6 +64,7 @@ ACTION_RESULT_EFFECT_FADED 2250|ACTION_RESULT_DIED 2260|ACTION_RESULT_DIED_XP 22
 ACTION_RESULT_DOT_TICK 1073741825|ACTION_RESULT_DOT_TICK_CRITICAL 1073741826|ACTION_RESULT_HOT_TICK 1073741840
 ACTION_RESULT_HOT_TICK_CRITICAL 1073741856
 SET_ITEM_COLLECTION_NONE 0
+NUM_ALLIANCES 3|NUM_LOCKPICK_CHAMBERS 5|ACTION_BAR_FIRST_NORMAL_SLOT_INDEX 2|ACTION_BAR_ULTIMATE_SLOT_INDEX 7|TRADE_NUM_SLOTS 5|ACTION_BAR_SLOTS_PER_PAGE 6
 """.strip().split("\n"):
     for pair in line.split("|"):
         name, value = pair.split()
@@ -183,6 +186,24 @@ def by_text(enum, names, texts):
     return got
 
 
+def asserted():
+    """Values the game's own code states: `assert(20 == BAG_MAX_VALUE)`, `internalassert(REWARD_TYPE_MAX_VALUE == 18, ...)`.
+    The game would stop on such a line if the value were another, so it is evidence, not a guess. A name that two
+    lines give two values is left out."""
+    got, twice = {}, set()
+    for _, p in game_files("en"):
+        if not p.endswith(".lua"):
+            continue
+        text = open(p, encoding="utf-8", errors="replace").read()
+        for a, b in re.findall(r"assert\(\s*([A-Z][A-Z0-9_]+|-?\d+)\s*==\s*([A-Z][A-Z0-9_]+|-?\d+)\s*[,)]", text):
+            name, value = (a, b) if b.lstrip("-").isdigit() else (b, a)
+            if not value.lstrip("-").isdigit() or name.lstrip("-").isdigit():
+                continue
+            if got.setdefault(name, int(value)) != int(value):
+                twice.add(name)
+    return {n: v for n, v in got.items() if n not in twice}
+
+
 def documentation():
     """data for the engine, made once from the game's documentation."""
     lines = open(os.path.join(SOURCE, "ESOUIDocumentation.txt"), encoding="utf-8", errors="replace").read().split("\n")
@@ -248,11 +269,14 @@ def documentation():
             used.add(known[n])
         for n in ends:
             real = [v for k, v in known.items() if k not in ends] or [0]
+            if n.endswith("_ITERATION_BEGIN"):
+                real = [v for k, v in known.items() if k not in ends and not re.search(r"_(NONE|INVALID)$", k)] or real
             known[n] = min(v for v in real) if re.search(r"(BEGIN|MIN_VALUE)$", n) else max(real)
         const.update(known)
         enums[enum] = sorted({v for k, v in known.items()})
     for n, v in VALUES.items():      # known values of names the documentation leaves out
         const.setdefault(n, v)
+    const.update(asserted())         # what the game's own code states wins over every guess above
     return api, methods, parents, events, enums, const, access, handlers, layout
 
 
@@ -284,6 +308,27 @@ def write_documentation(path):
                 names.update(re.findall(r"^\s*([A-Z][A-Z0-9_]{3,}) = ", open(p, encoding="utf-8", errors="replace").read(), re.M))
         f.write("D.gameNames={}\n")
         part([(n,) for n in names], lambda k: "D.gameNames[%s]=true\n" % lua(k))
+        # names the game's own code uses as a table key ([NAME] = ...): nil there would be an error at once, so in the
+        # real game each of them has a value, documented or not
+        keys, local_ = set(), set()
+        for _, p in game_files("en"):
+            if p.endswith(".lua"):
+                text = open(p, encoding="utf-8", errors="replace").read()
+                keys.update(re.findall(r"\[([A-Z][A-Z0-9_]{3,})\]\s*=[^=]", text))
+                local_.update(re.findall(r"\blocal\s+([A-Z][A-Z0-9_]{3,})\b", text))
+        f.write("D.keyNames={}\n")
+        part([(n,) for n in keys - names - local_ - set(const)], lambda k: "D.keyNames[#D.keyNames+1]=%s\n" % lua(k))
+        # names the game's own window files give where a number belongs (maxInputCharacters="GIFT_NOTE_MAX_LENGTH") and
+        # that neither the documentation nor the game's Lua defines: the real game has a value for each
+        numbers = {}
+        for _, p in game_files("en"):
+            if p.endswith(".xml"):
+                text = open(p, encoding="utf-8", errors="replace").read()
+                for attr, n in re.findall(r'\b(maxInputCharacters|offsetX|offsetY|x|y|minX|minY|maxX|maxY|width|height)="([A-Z][A-Z0-9_]{3,})"', text):
+                    if n not in const and n not in names and not n.startswith("ZO_"):
+                        numbers[n] = attr
+        f.write("D.xmlNames={}\n")
+        part(numbers.items(), lambda k, v: "D.xmlNames[%s]=%s\n" % (lua(k), lua(v)))
         f.write("return D\n")
     os.rename(path + ".part", path)
 
@@ -403,5 +448,6 @@ def plan(folders, lang, out, **more):
 if __name__ == "__main__":
     import sys
     out = sys.argv[1]
-    path = plan(sys.argv[3:], sys.argv[2], out)
+    more = {"script": os.path.abspath(os.environ["BENCH_SCRIPT"])} if os.environ.get("BENCH_SCRIPT") else {}   # a journey instead of the plain login
+    path = plan(sys.argv[3:], sys.argv[2], out, **more)
     raise SystemExit(subprocess.run([LUA, os.path.join(HERE, "engine", "boot.lua"), path]).returncode)

@@ -77,6 +77,25 @@ A.PlaySound = function(sound)
 end
 A.internalassert = function(ok) return ok end   -- answers its first value: the game's code branches on it
 A.d = nil
+-- The slots of the bar that hold skills: the game's skill window makes its buttons for "first normal slot + 1" up to
+-- "ultimate slot + 1" and expects each of them in this range. PROBE: that the real answer is exactly those two.
+A.GetAssignableAbilityBarStartAndEndSlots = function()
+    return E.docs.const.ACTION_BAR_FIRST_NORMAL_SLOT_INDEX + 1, E.docs.const.ACTION_BAR_ULTIMATE_SLOT_INDEX + 1
+end
+-- The store's currencies and the player's are two lists with the same names (MKCT_CROWN_GEMS, CURT_CROWN_GEMS): the
+-- game turns one into the other by what it is, here by its name. One with no partner is "none".
+do
+    local function partner(from, to)
+        local map = {}
+        for name, value in R.pairs(E.docs.const) do
+            if name:sub(1, #from) == from and E.docs.const[to .. name:sub(#from + 1)] then map[value] = E.docs.const[to .. name:sub(#from + 1)] end
+        end
+        return map
+    end
+    local toPlayer, toStore = partner("MKCT_", "CURT_"), partner("CURT_", "MKCT_")
+    A.GetCurrencyTypeFromMarketCurrencyType = function(kind) return toPlayer[kind] or E.docs.const.CURT_NONE end
+    A.GetMarketCurrencyTypeFromCurrencyType = function(kind) return toStore[kind] or E.docs.const.MKCT_NONE end
+end
 
 -- Constants the game has and its documentation leaves out. PROBE: the test addon lists all of them with their real
 -- values (results.more.constants); until that is read in, these are from addon authors' notes and best knowledge.
@@ -84,7 +103,56 @@ W.guessed = { ACTION_RESULT_BEGIN = 2200, ACTION_RESULT_EFFECT_GAINED = 2240, AC
     ACTION_RESULT_EFFECT_FADED = 2250, MAIL_MAX_BODY_CHARACTERS = 700, MAIL_MAX_SUBJECT_CHARACTERS = 48,
     MAX_GUILD_MOTD_LENGTH = 1000, MAX_GUILD_DESCRIPTION_LENGTH = 256, MAX_GUILD_HEADER_MESSAGE_LENGTH = 256,
     MAX_GUILD_RANK_NAME_LENGTH = 25, MAX_GUILD_RECRUITMENT_MESSAGE_LENGTH = 1000, MAX_GUILD_BLACKLIST_MESSAGE_LENGTH = 256,
-    GROUP_FINDER_GROUP_LISTING_TITLE_MAX_LENGTH = 30, GROUP_FINDER_GROUP_LISTING_DESCRIPTION_MAX_LENGTH = 150 }
+    GROUP_FINDER_GROUP_LISTING_TITLE_MAX_LENGTH = 30, GROUP_FINDER_GROUP_LISTING_DESCRIPTION_MAX_LENGTH = 150,
+    MAX_TEXT_CHAT_INPUT_CHARACTERS = 350 }
 for name, value in R.pairs(W.guessed) do
     if R.rawget(G, name) == nil then R.rawset(G, name, value) end
+end
+-- A name the game's own window files give where a number belongs has a value in the real game too. PROBE: their real
+-- values. Every one found so far is the longest text an edit box takes; until the test addon's list is read in each
+-- gets 256: enough to type into, wrong as a limit. They are listed with the made-up key values below.
+W.keyGuessed = {}
+for name in R.pairs(E.docs.xmlNames or {}) do
+    if R.rawget(G, name) == nil then
+        R.rawset(G, name, 256)
+        W.keyGuessed[name] = 256
+        E.count("constants the documentation leaves out, given a made-up value")
+    end
+end
+-- A name the game's own code uses as a table key has a value in the real game, or that code would stop. The
+-- documentation leaves many out (every GRAPHICS_SETTING_..., UNIT_TYPE_SIEGEWEAPON...). PROBE: their real values.
+-- Until then each gets a number of its own: after the highest documented one of its family (the names with the same
+-- start), or from 90000 up when it has no family. Good for telling them apart, wrong for arithmetic.
+do
+    local D = E.docs
+    local function family(name)
+        local cut = name
+        while true do
+            cut = R.match(cut, "^(.*)_[^_]*$")
+            if not cut then return nil end
+            local top, n = nil, 0
+            for other, value in R.pairs(D.const) do
+                if other:sub(1, #cut + 1) == cut .. "_" then n = n + 1 top = math.max(top or value, value) end
+            end
+            if n >= 2 then return cut, top end
+        end
+    end
+    local names, loose = {}, 90000
+    for _, name in ipairs(D.keyNames or {}) do if R.rawget(G, name) == nil and name:sub(1, 3) ~= "SI_" then names[#names + 1] = name end end
+    table.sort(names)
+    local tops = {}
+    for _, name in ipairs(names) do
+        local fam, top = family(name)
+        local value
+        if fam then
+            tops[fam] = (tops[fam] or top) + 1
+            value = tops[fam]
+        else
+            loose = loose + 1
+            value = loose
+        end
+        R.rawset(G, name, value)
+        W.keyGuessed[name] = value
+        E.count("constants the documentation leaves out, given a made-up value")
+    end
 end

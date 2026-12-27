@@ -154,6 +154,12 @@ function T.fontSize(font)
     local size = tonumber((def:match("|%s*(%d+)")))
     return size or 18, def
 end
+-- The three parts of a font: file, size, effects. A font that inherits another has the other's parts.
+function T.fontInfo(font)
+    local size, def = T.fontSize(font)
+    local face, _, options = R.match(def, "^([^|]*)|?([^|]*)|?(.*)$")
+    return face or "", size, options or ""
+end
 -- PROBE: real widths come from the game (the probe addon measures every character of every font once).
 -- Until then: the average letter is half as wide as the font is tall; CJK characters are as wide as tall.
 T.metrics = nil

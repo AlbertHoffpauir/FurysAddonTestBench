@@ -15,9 +15,12 @@ local TAG_TYPE = { Control = "CT_CONTROL", Label = "CT_LABEL", Button = "CT_BUTT
     Polygon = "CT_POLYGON", DebugText = "CT_DEBUGTEXT", Canvas = "CT_CANVAS", Vector = "CT_VECTOR" }
 X.where = "?"          -- the file being loaded, for messages
 
-local function problem(key, text)
+-- theirs: in one of the game's own files this is certainly the game's own mistake (a mistyped anchor point, a third
+-- anchor, a name its Lua only sets later), which the real game lives with: kind "game". Everything else in a game
+-- file is something the bench does not know: kind "engine".
+local function problem(key, text, theirs)
     local addon = E.addonOf(X.where)
-    E.finding(addon and "misuse" or "engine", "window file: " .. key, X.where .. ": " .. text, addon and { addon = addon } or nil)
+    E.finding(addon and "misuse" or theirs and "game" or "engine", "window file: " .. key, X.where .. ": " .. text, addon and { addon = addon } or nil)
 end
 
 -- ---------------------------------------------------------------- values written in a window file
@@ -33,13 +36,19 @@ local function num(v, what)
             if chunk then ok, value = R.pcall(chunk) end
             if ok and R.type(value) == "number" then return value end
         end
-        if v ~= nil then problem("number " .. R.tostring(what) .. " " .. R.tostring(v), ("%s=%q is not a number."):format(R.tostring(what), R.tostring(v))) end
+        if v ~= nil then
+            -- A name the game's own Lua gives a value to, only not yet when this file is read (the keyboard loot window
+            -- uses a number the gamepad file after it sets). PROBE: the game reads 0 then.
+            local later = D.gameNames and D.gameNames[v]
+            problem("number " .. R.tostring(what) .. " " .. R.tostring(v), later and ("%s=%q has no value yet when this file is read (the game's Lua sets it later); read as 0."):format(R.tostring(what), v)
+                or ("%s=%q is not a number."):format(R.tostring(what), R.tostring(v)), later)
+        end
         return 0
     end
     return n
 end
 -- point="TOPLEFT", layer="OVERLAY" (DL_OVERLAY), wrapMode="ELLIPSIS" (TEXT_WRAP_MODE_ELLIPSIS)...
-local function constant(v, prefix, what)
+local function constant(v, prefix, what, closed)
     if v == nil then return nil end
     local n = K[v]
     if n == nil and prefix then n = K[prefix .. v] end
@@ -47,7 +56,8 @@ local function constant(v, prefix, what)
     if n == nil then
         local g = R.rawget(G, v)
         if R.type(g) == "number" then return g end
-        problem("constant " .. R.tostring(what) .. " " .. v, ("%s=%q is not a value the game knows."):format(R.tostring(what), v))
+        -- closed: every value there is is known (the nine anchor points), so an unknown one is a typing mistake
+        problem("constant " .. R.tostring(what) .. " " .. v, ("%s=%q is not a value the game knows."):format(R.tostring(what), v), closed)
         return 0
     end
     return n
@@ -61,6 +71,14 @@ local function size(v, what)
         if rest ~= "" then add = num("0" .. rest, what) end
         return 0, { tonumber(pct) / 100, add }
     end
+    return num(v, what), nil
+end
+-- An anchor's offset: a number, or (once in the game's files: offsetX="94.425%") a percent.
+-- PROBE: a percent is that share of the width (offsetX) or height (offsetY) of the control anchored to.
+local function offset(v, what)
+    if v == nil then return 0, nil end
+    local pct = v:match("^(-?[%d%.]+)%%$")
+    if pct and tonumber(pct) then return 0, tonumber(pct) / 100 end
     return num(v, what), nil
 end
 local function color(v)
@@ -170,6 +188,13 @@ local function child(el, parent, where, late)
     local existing = name and name ~= "" and C.byName[name]
     if existing and (attrs.override == "true" or existing:IsChildOf(parent)) then   -- a template is applied to a control that already has this part
         apply(existing, el, where, late)
+        -- What it inherits here may bring an OnInitialized of its own (override="true" inherits="ZO_ComboBox": the
+        -- game's code then reads the combo box that handler made). It runs with the others, once.
+        if S[existing].init and late then
+            local queued
+            for i = 1, #late do if late[i] == existing then queued = true end end
+            if not queued then late[#late + 1] = existing end
+        end
         return existing
     end
     return X.make(el, parent, where, nil, late)
@@ -203,12 +228,14 @@ apply = function(c, el, where, late)
         local tag, a = kid[1], kid[2]
         if tag == "Anchor" then
             if not ownAnchors then s.anchors = {} ownAnchors = true end   -- its own anchors replace the inherited ones
-            local point = constant(a.point, nil, "point") or K.TOPLEFT
+            local point = constant(a.point, nil, "point", true) or K.TOPLEFT
             if #s.anchors < 2 then
-                s.anchors[#s.anchors + 1] = { point = point, to = relative(a.relativeTo, c), rel = a.relativePoint and constant(a.relativePoint, nil, "relativePoint") or point,
-                    x = a.offsetX and num(a.offsetX, "offsetX") or 0, y = a.offsetY and num(a.offsetY, "offsetY") or 0 }
+                local anchor = { point = point, to = relative(a.relativeTo, c), rel = a.relativePoint and constant(a.relativePoint, nil, "relativePoint", true) or point }
+                anchor.x, anchor.xp = offset(a.offsetX, "offsetX")
+                anchor.y, anchor.yp = offset(a.offsetY, "offsetY")
+                s.anchors[#s.anchors + 1] = anchor
             else
-                problem("third anchor " .. s.name, s.name .. " has three <Anchor> lines; a control holds two.")
+                problem("third anchor " .. s.name, s.name .. " has three <Anchor> lines; a control holds two.", true)
             end
         elseif tag == "AnchorFill" then
             s.anchors = { { point = K.TOPLEFT, rel = K.TOPLEFT, x = 0, y = 0 }, { point = K.BOTTOMRIGHT, rel = K.BOTTOMRIGHT, x = 0, y = 0 } }
@@ -329,7 +356,10 @@ end
 function X.applyTemplate(c, template)
     local t = C.templates[template]
     if not S[c] then
-        E.finding(E.currentAddon() and "error" or "engine", "ApplyTemplateToControl control", "ApplyTemplateToControl needs a control, got " .. R.type(c))
+        -- The game's own code does this at every login (its battleground score asks for a part by a name the part does
+        -- not have, gets nil and hands it on), so the real game lives with it. PROBE: silently. For the game's code
+        -- this is its own mistake (kind "game", E.finding sorts it); in an addon it stays an error to look at.
+        E.finding(E.currentAddon() and "error" or "misuse", "ApplyTemplateToControl control", "ApplyTemplateToControl needs a control, got " .. R.type(c), { trace = E.trace() })
         return
     end
     if not t then
@@ -369,7 +399,7 @@ function X.load(tree, where)
             end
         elseif tag == "Font" then
             local a = section[2]
-            if a.name then T.fonts[a.name] = a.font or a.inherits or "" end
+            if a.name then T.defineFont(a.name, a.font or a.inherits or "") end   -- a global object, see managers.lua
         elseif tag == "String" then
             local a = section[2]
             if a.name then T.strings[a.name] = a.value or "" end
