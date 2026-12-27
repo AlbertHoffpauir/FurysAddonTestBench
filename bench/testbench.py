@@ -1,0 +1,340 @@
+#!/usr/bin/env python3
+"""testbench.py: test an Elder Scrolls Online addon without the game. One command, a plain answer.
+
+    python3 testbench.py <addon folder> [more addon folders]
+
+It logs in with the addon, uses every control on its settings pages, types its chat commands and clicks through
+every window that comes up, and tells what went wrong. Nothing is changed in the addon's folder.
+
+    --addons <folder>     where the libraries the addon needs are (default: the folder the addon is in, and the
+                          game's own AddOns folder if this machine has one)
+    --saved <folder>      a SavedVariables folder to start with (default: a fresh install)
+    --lang <code>         en de fr es ru jp zh, or "all" (default: en)
+    --only <steps>        login, settings, windows (default: all three)
+    --optional            also load the optional libraries the addon names, where they are found
+    --report <file.html>  where the report page goes (default: testbench-report.html in the current folder)
+    --all                 also list what the bench itself could not follow
+
+What a clean run means and what it does not: see README.md, "What a run proves".
+"""
+import argparse
+import html
+import os
+import re
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+SOURCE = os.environ.get("ESOUI_SOURCE", os.path.expanduser("~/esoui/esoui"))
+SOURCE_URL = "https://github.com/esoui/esoui"
+LANGS = ["en", "de", "fr", "es", "ru", "jp", "zh"]
+STEPS = {
+    "login": (None, "Login", "the addon loads and the player logs in"),
+    "settings": ("play/settings_click.lua", "Settings", "every control on every settings page is used once"),
+    "windows": ("play/windows.lua", "Windows", "every chat command is typed and every window clicked through"),
+}
+# What a person who wrote the addon wants to hear about, in this order, and how it is said.
+TOLD = [
+    ("error", "ERROR", "a Lua error a player would see"),
+    ("setup", "NOT LOADED", "an addon could not load"),
+    ("fail", "WRONG RESULT", "a check expected something else"),
+    ("misuse", "REFUSED BY THE GAME", "the game would refuse or ignore this"),
+    ("fit", "TEXT DOES NOT FIT", "a text is wider than its room"),
+    ("look", "WORTH A LOOK", "for a person to judge"),
+]
+QUIET = ("engine", "game", "blind", "unknown")    # the bench's own limits: counted, listed with --all
+
+
+def say(text=""):
+    print(text, flush=True)
+
+
+def stop(text):
+    say(text)
+    raise SystemExit(2)
+
+
+# ---------------------------------------------------------------- setting up
+def get_source():
+    """The game's own interface code. It is ZeniMax's, so it is fetched from its public home, never shipped here."""
+    if os.path.isdir(os.path.join(SOURCE, "esoui")):
+        return
+    say("Getting the game's interface code from %s (once, a few minutes) ..." % SOURCE_URL)
+    os.makedirs(os.path.dirname(SOURCE), exist_ok=True)
+    env = dict(os.environ, GIT_LFS_SKIP_SMUDGE="1")
+    try:
+        done = subprocess.run(["git", "clone", "--depth", "1", SOURCE_URL, SOURCE], env=env)
+    except FileNotFoundError:
+        stop("git is not installed. Install git, or download %s yourself and set ESOUI_SOURCE to its folder." % SOURCE_URL)
+    if done.returncode != 0:
+        stop("Could not get the game's interface code. Check the connection, or set ESOUI_SOURCE to a copy of %s." % SOURCE_URL)
+
+
+def get_lua():
+    own = os.path.join(HERE, "bin", "lua.exe" if os.name == "nt" else "lua")
+    if os.path.isfile(own):
+        return
+    if os.name == "nt":
+        stop("bin\\lua.exe is missing. On Windows, download the release package, which has it built.")
+    say("Building the Lua the bench runs on (once) ...")
+    done = subprocess.run(["sh", os.path.join(HERE, "bin", "build.sh")], capture_output=True, text=True)
+    if not os.path.isfile(own):
+        stop("Could not build bin/lua. It needs a C compiler (gcc or clang), make and curl.\n" + done.stdout[-600:] + done.stderr[-600:])
+
+
+def game_addons_folders():
+    """The game's AddOns folders on this machine, if any (Windows, macOS, Linux with Steam)."""
+    home = os.path.expanduser("~")
+    roots = [os.path.join(home, "Documents", "Elder Scrolls Online"), os.path.join(home, "OneDrive", "Documents", "Elder Scrolls Online"),
+             os.path.join(home, ".steam", "steam", "steamapps", "compatdata", "306130", "pfx", "drive_c", "users", "steamuser",
+                          "Documents", "Elder Scrolls Online")]
+    return [p for r in roots for p in (os.path.join(r, "live", "AddOns"), os.path.join(r, "pts", "AddOns")) if os.path.isdir(p)]
+
+
+def manifest(folder):
+    name = os.path.basename(folder.rstrip("/\\"))
+    for ext in (".addon", ".txt"):
+        path = os.path.join(folder, name + ext)
+        if os.path.isfile(path):
+            return path
+    return None
+
+
+def head_of(folder):
+    head = {}
+    for line in open(manifest(folder), encoding="utf-8-sig", errors="replace").read().replace("\r", "").split("\n"):
+        m = re.match(r"##\s*(\w+):\s*(.*)", line.strip())
+        if m:
+            head.setdefault(m[1], m[2].strip())
+    return head
+
+
+def known_addons(search):
+    """name -> folder, for every addon in the search folders and the ones packed inside them (the game looks 3 deep)."""
+    found = {}
+
+    def look(folder, depth):
+        try:
+            entries = sorted(os.listdir(folder))
+        except OSError:
+            return
+        for entry in entries:
+            path = os.path.join(folder, entry)
+            if os.path.isdir(path) and not entry.startswith("."):
+                if manifest(path):
+                    found.setdefault(entry, path)
+                if depth < 3:
+                    look(path, depth + 1)
+    for folder in search:
+        look(folder, 1)
+    return found
+
+
+def with_dependencies(folders, search, optional):
+    """The folders to load: the ones asked for and everything they need. Also the names nobody has."""
+    known = known_addons(search)
+    for f in folders:
+        known[os.path.basename(f.rstrip("/\\"))] = f
+    out, seen, missing = [], set(), {}
+
+    def visit(name, wanted_by, must):
+        if name in seen:
+            return
+        if name not in known:
+            if must:
+                missing.setdefault(name, wanted_by)
+            return
+        seen.add(name)
+        head = head_of(known[name])
+        for key, needed in (("DependsOn", True), ("PCDependsOn", True), ("OptionalDependsOn", False), ("PCOptionalDependsOn", False)):
+            for dep in head.get(key, "").split():
+                if needed or optional:
+                    visit(re.split(r"[<>=]", dep)[0], name, needed)
+        out.append(known[name])
+    for f in folders:
+        visit(os.path.basename(f.rstrip("/\\")), None, True)
+    return out, missing
+
+
+# ---------------------------------------------------------------- running
+def run_step(game, folders, lang, script, saved, work):
+    out = os.path.join(work, "report-%s-%s.lua" % (lang, os.path.basename(script or "login")))
+    more = {"script": os.path.join(HERE, script)} if script else {}
+    if saved:
+        more["saved"] = saved
+    plan = game.plan(folders, lang, out, **more)
+    run = subprocess.run([game.LUA, os.path.join(HERE, "engine", "boot.lua"), plan], capture_output=True, text=True, errors="replace")
+    if not os.path.isfile(out):
+        return None, (run.stdout[-1500:] + run.stderr[-1500:]).strip()
+    lines = subprocess.run([game.LUA, os.path.join(HERE, "play", "report_lines.lua"), out], capture_output=True, text=True, errors="replace")
+    findings, passed, failed = [], 0, 0
+    for line in lines.stdout.split("\n"):
+        cells = [c.replace("\\n", "\n").replace("\\t", "\t").replace("\\\\", "\\") for c in line.split("\t")]
+        if cells[0] == "#":
+            passed, failed = int(cells[1]), int(cells[2])
+        elif len(cells) >= 7:
+            findings.append(dict(kind=cells[0], n=int(cells[1] or 1), addon=cells[2], file=cells[3], line=cells[4], text=cells[5], trace=cells[6]))
+    return dict(findings=findings, passed=passed, failed=failed), None
+
+
+def did(f):
+    """The journeys' own summary of what they did: told as a plain line, it is not a finding."""
+    return f["kind"] == "look" and (f["text"].startswith("Used: ") or " chat commands typed, " in f["text"])
+
+
+def limit(f, result):
+    """A journey counted errors, and none of them is an addon's: the bench's own gaps got in the way of that step."""
+    counted = f["kind"] == "fail" and (" errors while " in f["text"] or " errors when typed" in f["text"])
+    return counted and not any(x["kind"] == "error" for x in result["findings"])
+
+
+def where(f):
+    spot = f["file"] + (":" + f["line"] if f["line"] else "") if f["file"] else f["addon"]
+    return " (%s)" % spot if spot else ""
+
+
+def tell(results, show_all):
+    """Prints what was found. Returns how many things need the author."""
+    bad = 0
+    for lang, key, result, crash in results:
+        _, title, what = STEPS[key]
+        label = "%s%s" % (title, "" if lang == "en" else " [%s]" % lang)
+        if crash is not None:
+            bad += 1
+            say("%-14s THE BENCH STOPPED. This is the bench's fault, not the addon's:\n%s" % (label, crash))
+            continue
+        told = [(k, t, f) for k, t, _ in TOLD for f in result["findings"] if f["kind"] == k and not did(f) and not limit(f, result)]
+        serious = [x for x in told if x[0] != "look"]
+        bad += len(serious)
+        partly = any(limit(f, result) for f in result["findings"])
+        say("%-14s %s" % (label, "%d to look at" % len(told) if told else ("partly tested, nothing found" if partly else "clean: " + what)))
+        for _, tag, f in told:
+            times = " x%d" % f["n"] if f["n"] > 1 else ""
+            say("    %s%s%s: %s" % (tag, times, where(f), f["text"].strip().replace("\n", "\n        ")[:900]))
+        for f in result["findings"]:
+            if did(f):
+                say("    Did: " + f["text"].replace(" Left alone: .", "").strip())
+            if limit(f, result):
+                say("    NOT FULLY TESTED: the bench does not know enough of the game for this part (%s). Not the addon's fault." % f["text"].split(":")[0])
+        quiet = [f for f in result["findings"] if f["kind"] in QUIET]
+        if show_all:
+            for f in quiet:
+                say("    (bench) %s: %s" % (f["kind"], f["text"].strip()[:300]))
+    return bad
+
+
+def page(path, names, results):
+    rows = []
+    for lang, key, result, crash in results:
+        _, title, what = STEPS[key]
+        if crash is not None:
+            rows.append("<h2>%s [%s]</h2><p class=bad>The bench stopped. This is the bench's fault, not the addon's.</p><pre>%s</pre>" % (title, lang, html.escape(crash)))
+            continue
+        told = [(t, d, f) for k, t, d in TOLD for f in result["findings"] if f["kind"] == k and not did(f) and not limit(f, result)]
+        rows.append("<h2>%s [%s] <span class=%s>%s</span></h2><p class=what>%s</p>" % (
+            title, lang, "bad" if told else "good", "%d to look at" % len(told) if told else "clean", html.escape(what)))
+        for tag, meaning, f in told:
+            trace = "<details><summary>where it happened</summary><pre>%s</pre></details>" % html.escape(f["trace"]) if f["trace"] else ""
+            rows.append("<div class=f><b>%s</b>%s <i>%s</i><span class=w>%s</span><p>%s</p>%s</div>" % (
+                tag, " &times;%d" % f["n"] if f["n"] > 1 else "", html.escape(meaning), html.escape(where(f)), html.escape(f["text"]), trace))
+        for f in result["findings"]:
+            if did(f):
+                rows.append("<p class=what>Did: %s</p>" % html.escape(f["text"].replace(" Left alone: .", "").strip()))
+            if limit(f, result):
+                rows.append("<p class=what>Not fully tested: the bench does not know enough of the game for this part (%s). Not the addon's fault.</p>" % html.escape(f["text"].split(":")[0]))
+        quiet = sum(f["n"] for f in result["findings"] if f["kind"] in QUIET)
+        if quiet:
+            rows.append("<p class=what>The bench itself could not follow %d things in this step (run with --all to list them).</p>" % quiet)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("""<!DOCTYPE html><meta charset="utf-8"><title>Addon Test Bench report</title>
+<style>body{font:15px/1.5 system-ui,sans-serif;max-width:60em;margin:2em auto;padding:0 1em;color:#222}
+h1{font-size:1.5em}h2{font-size:1.15em;margin-top:2em;border-top:1px solid #ccc;padding-top:.8em}
+.good{color:#1a7f37}.bad{color:#b42318}.what{color:#666}.f{border-left:3px solid #b42318;padding:.2em .8em;margin:.8em 0}
+.f i{color:#666;margin-left:.5em}.w{color:#666;margin-left:.5em}pre{background:#f4f4f4;padding:.6em;overflow:auto;font-size:.85em}
+@media(prefers-color-scheme:dark){body{background:#161616;color:#ddd}pre{background:#222}h2{border-color:#444}}</style>
+<h1>Addon Test Bench report</h1><p>Tested: %s</p>
+<p class=what>A clean step means the addon's own code ran without an error on the game's own interface code, with no game
+running. It does not replace a test in the game: what the game's engine itself does is stood in for.</p>%s""" % (
+            html.escape(", ".join(names)), "\n".join(rows)))
+
+
+def main():
+    p = argparse.ArgumentParser(description="Test an Elder Scrolls Online addon without the game.", add_help=True)
+    p.add_argument("folders", nargs="+", help="the addon's folder (the one that holds its .txt or .addon manifest)")
+    p.add_argument("--addons", action="append", default=[])
+    p.add_argument("--saved")
+    p.add_argument("--lang", default="en")
+    p.add_argument("--only", default="login,settings,windows")
+    p.add_argument("--optional", action="store_true")
+    p.add_argument("--report", default="testbench-report.html")
+    p.add_argument("--all", action="store_true")
+    a = p.parse_args()
+
+    folders = [os.path.abspath(f) for f in a.folders]
+    for f in folders:
+        if not os.path.isdir(f):
+            stop("There is no folder %s" % f)
+        if not manifest(f):
+            name = os.path.basename(f)
+            stop("%s has no manifest. An addon's folder holds a file named %s.txt (or .addon); give that folder." % (f, name))
+    langs = LANGS if a.lang == "all" else a.lang.split(",")
+    for lang in langs:
+        if lang not in LANGS:
+            stop("--lang %s: the game's languages are %s" % (lang, " ".join(LANGS)))
+    steps = a.only.split(",")
+    for s in steps:
+        if s not in STEPS:
+            stop("--only %s: the steps are %s" % (s, " ".join(STEPS)))
+    if os.environ.get("BENCH_LIBS"):
+        a.addons.append(os.environ["BENCH_LIBS"])
+    search = [os.path.abspath(x) for x in a.addons] + sorted({os.path.dirname(f) for f in folders}) + game_addons_folders()
+    load, missing = with_dependencies(folders, search, a.optional)
+    if missing:
+        say("These are needed and were not found:")
+        for name, by in sorted(missing.items()):
+            say("    %s (needed by %s)" % (name, by))
+        stop("Put them next to the addon, or name the folder that holds them with --addons <folder>.\nLooked in: " + ", ".join(search))
+
+    get_source()
+    get_lua()
+    sys.path.insert(0, HERE)
+    import game
+    names = [os.path.basename(f) for f in folders]
+    say("Testing %s" % ", ".join(names))
+    with_them = [os.path.basename(f) for f in load if f not in folders]
+    if with_them:
+        say("Loaded with: %s" % ", ".join(with_them))
+    for folder in load:
+        _, _, lost = game.addon_files(folder, langs[0])
+        if lost:
+            mine = folder in folders
+            say("%s %s: its manifest names %d file%s that %s not there: %s%s" % (
+                "FILES MISSING," if mine else "NOTE", os.path.basename(folder), len(lost), "" if len(lost) == 1 else "s",
+                "is" if len(lost) == 1 else "are", ", ".join(lost[:6]), " ..." if len(lost) > 6 else ""))
+            say("    The game skips such files without a word%s." % (
+                ": fine for test files left out of a release, a mistake for anything else" if mine
+                else ". If errors below start in %s, check this copy of it first" % os.path.basename(folder)))
+    say("")
+    work = tempfile.mkdtemp(prefix="testbench-")
+    results = []
+    for lang in langs:
+        for key in steps:
+            result, crash = run_step(game, load, lang, STEPS[key][0], a.saved, work)
+            results.append((lang, key, result, crash))
+            tell(results[-1:], a.all)
+    bad = sum(1 for _, _, r, c in results if c is not None) + sum(
+        1 for _, _, r, c in results if r for f in r["findings"] if f["kind"] in ("error", "setup", "fail", "misuse", "fit") and not limit(f, r))
+    quiet = sum(f["n"] for _, _, r, _ in results if r for f in r["findings"] if f["kind"] in QUIET)
+    page(a.report, names, results)
+    say("")
+    say("RESULT: %s" % ("nothing found." if bad == 0 else "%d thing%s to fix or look at." % (bad, "" if bad == 1 else "s")))
+    if quiet:
+        say("The bench itself could not follow %d things (its limits, not the addon's faults; --all lists them)." % quiet)
+    say("Report page: %s" % os.path.abspath(a.report))
+    say("A clean run is not a test in the game: see README.md, \"What a run proves\".")
+    raise SystemExit(1 if bad else 0)
+
+
+if __name__ == "__main__":
+    main()

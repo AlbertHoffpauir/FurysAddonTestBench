@@ -10,6 +10,25 @@ got a default answer are listed with every run. Where the game itself was asked 
 once in the real game, version 12.1.7), the code says `MEASURED:` and the list is below. Nothing here replaces a test
 in the game for the parts that were not compared.
 
+## Quick start: test one addon
+
+    python3 testbench.py <the addon's folder>
+
+It needs Python 3 and git; on Linux and macOS also a C compiler, make and curl for the first run. The first run fetches
+the game's interface code from its public home (github.com/esoui/esoui) and builds the Lua it runs on. Then it logs in
+with the addon, uses every control on its settings pages, types its chat commands, clicks through every window that
+comes up, and prints what it found in plain words, with a report page to open (testbench-report.html).
+
+- The libraries the addon needs are looked for next to the addon and in the game's AddOns folder, if this machine has
+  one. `--addons <folder>` names another place. What is missing is named, and nothing runs until it is there.
+- `--lang all` runs all seven game languages, `--saved <SavedVariables folder>` starts with saved data instead of a
+  fresh install, `--only login,settings` picks steps, `--all` also lists what the bench itself could not follow.
+- The exit code is 0 when nothing was found, 1 when something was, 2 when it could not start.
+- "Not fully tested" on a step means the bench does not know enough of the game for that part. It is the bench's
+  limit, never counted against the addon.
+
+Windows without a compiler is not ready yet: `bin\lua.exe` has to be built first.
+
 ## Parts
 
 - `engine/`  windows, layout, texts, timers, events, saved data, the loader. Knows no addon.
