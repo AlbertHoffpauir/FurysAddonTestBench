@@ -1,7 +1,7 @@
 -- Guild Toolset: guild history, read through the real history library, ends in the History log. Three runs, each a
 -- login of the same player, with the saved data of the run before (keep=<folder> writes it at "logout"):
 --   part=setup   fresh install; ticks the made-up guild under "Guilds to get alerts from", turns the History log on
---   part=read    the guild has six made-up events (below); after login the log must hold exactly these six
+--   part=read    six made-up events (below) arrive after login; the log must hold exactly these six
 --   part=again   the same six plus one new one; the log must hold seven, none twice, and go back to the same day
 -- What this does NOT show: how the real game hands out history (pieces, waiting, gaps: world/history.lua says PROBE),
 -- so a pass means "given the events, the log is right", not "the events arrive in the game".
@@ -22,7 +22,8 @@ local function logout()
     local notes = E.saved.write(KEEP)
     K.same("saving at logout brings no warning", #notes, 0)
 end
-if PART ~= "setup" then
+-- part=again: the six are what the game kept from the session before.
+local function six()
     W.historyFill(ID, GUILD_HISTORY_EVENT_CATEGORY_ROSTER, {
         { type = GUILD_HISTORY_ROSTER_EVENT_JOIN, time = DAY - 5 * 86400, acting = "@Member30T", target = "@Member30T" },
         { type = GUILD_HISTORY_ROSTER_EVENT_LEAVE, time = DAY - 2 * 86400, acting = "@Member31T", target = "@Member31T" },
@@ -36,8 +37,27 @@ if PART ~= "setup" then
         { type = GUILD_HISTORY_BANKED_ITEM_EVENT_REMOVED, time = DAY - 86400, name = "@Member02T", item = 990001, count = 20 },
     })
 end
+if PART == "again" then six() end
 E.loader.game() E.loader.addons() E.loader.login()
 E.advance(30000)
+-- part=read: the six events come in while the player is logged in.
+if PART == "read" then six() end
+-- The history library asks for one guild and kind at a time, so with more addons reading it takes longer: wait until
+-- every reader of Guild Toolset has caught up, five minutes at most.
+local function caughtUp()
+    local GT = R.rawget(_G, "FurysGuildToolset")
+    if not GT or not GT.History then return true end
+    for _, r in R.pairs(GT.History.readers) do
+        if not (r.stats and r.stats.live) then return false end
+    end
+    return true
+end
+local waited = 30
+while PART ~= "setup" and waited < 300 and not (caughtUp() and not DoesGuildHistoryHaveOutstandingRequest()) do
+    E.advance(5000)
+    waited = waited + 5
+end
+E.advance(15000)
 local GT = R.rawget(_G, "FurysGuildToolset")
 if not K.yes("Guild Toolset is loaded", GT ~= nil) then return end
 local Log = GT:GetModule("log")

@@ -6,6 +6,8 @@
 -- amount=, kiosk= | trader seller=, buyer=, item=, count=, price=, tax= | activity, ava activity name=.
 -- The simple case only: everything the server has is already here, in one stretch without gaps; a request for more
 -- is answered half a second later with "updated" and brings nothing new.
+-- A journey should let events arrive after login (W.history, W.historyFill): they come with the "updated" message
+-- the history library waits for. Events put in before login are "what the game kept from the session before".
 -- PROBE: how the real game answers requests (waiting time, pieces, gaps, events held back), the messages it sends at
 -- login, and the numbers of the request and update flags (set here to separate bits).
 -- Not here: gaps, events held back ("redacted"), the cache size settings doing anything, the server's time limit.

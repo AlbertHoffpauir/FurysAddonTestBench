@@ -1,7 +1,7 @@
 -- Guild Toolset: the trader week. Sales in the guild store, gold in and out of the bank and bids for a trader, read
 -- from guild history through the real history library, must add up to the week's totals. Two logins of one player:
 --   part=setup   fresh install; ticks the made-up guild, turns "Trader week" on, logs out (keep=<folder>)
---   part=read    the guild has the events below; the totals must be the ones worked out by hand
+--   part=read    after login the events below arrive; the totals must be the ones worked out by hand
 -- The trader week here starts Tuesday 14:00 UTC (the addon's own fallback; the bench does not know the game's times).
 -- Made-up events, this week (THIS = its start):
 --   sales     @Member05T 1 for 1,000 (tax 35) and 10 for 2,000 (tax 70); @Member06T 200 for 500 (tax 17)
@@ -26,6 +26,9 @@ local THIS = FLIP + math.floor((GetTimeStamp() - FLIP) / WEEK) * WEEK
 local function logout()
     if KEEP then K.same("saving at logout brings no warning", #E.saved.write(KEEP), 0) end
 end
+E.loader.game() E.loader.addons() E.loader.login()
+E.advance(30000)
+-- The events come in while the player is logged in (the game says "updated" for each kind).
 if PART == "read" then
     local SOLD = GUILD_HISTORY_TRADER_EVENT_ITEM_SOLD
     W.historyFill(ID, GUILD_HISTORY_EVENT_CATEGORY_TRADER, {
@@ -42,8 +45,22 @@ if PART == "read" then
         { type = GUILD_HISTORY_BANKED_CURRENCY_EVENT_WITHDRAWN, time = THIS + 3 * 86400, name = "@Member02T", amount = 10000 },
     })
 end
-E.loader.game() E.loader.addons() E.loader.login()
-E.advance(30000)
+-- The history library asks for one guild and kind at a time, so with more addons reading it takes longer: wait until
+-- every reader of Guild Toolset has caught up, five minutes at most.
+local function caughtUp()
+    local GT = R.rawget(_G, "FurysGuildToolset")
+    if not GT or not GT.History then return true end
+    for _, r in R.pairs(GT.History.readers) do
+        if not (r.stats and r.stats.live) then return false end
+    end
+    return true
+end
+local waited = 30
+while PART ~= "setup" and waited < 300 and not (caughtUp() and not DoesGuildHistoryHaveOutstandingRequest()) do
+    E.advance(5000)
+    waited = waited + 5
+end
+E.advance(15000)
 local GT = R.rawget(_G, "FurysGuildToolset")
 if not K.yes("Guild Toolset is loaded", GT ~= nil) then return end
 local T = GT:GetModule("trader")

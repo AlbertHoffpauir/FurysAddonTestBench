@@ -132,9 +132,11 @@ gets its answer half a second later, links up and hands the events to the addon.
     BENCH_SAVED=/tmp/gh BENCH_PLAN="part=read keep=/tmp/gh" BENCH_SCRIPT=play/guild_history.lua ./all.sh /tmp/h2.lua
     BENCH_SAVED=/tmp/gh BENCH_PLAN="part=again keep=/tmp/gh" BENCH_SCRIPT=play/guild_history.lua ./all.sh /tmp/h3.lua
 
-Six known events must be in the addon's log after the second login; after the third, the same six from the saved
+The six events arrive while the player is logged in, as in the game, where history only ever comes in with an
+"updated" message. (History that is simply there at login, with no message, is a state the real game does not have:
+the library then waits for a message that never comes.) Six known events must be in the addon's log after the second login; after the third, the same six from the saved
 data, none twice, plus one new one. Two planted bugs were tried: one that only shows after a reload (two saved fields
-swapped) fails the third login, one that counts events twice fails the second.
+swapped) fails the third login, one that drops the guard against counting an event twice fails the third as well.
 
 `play/guild_trader_week.lua` (two logins) gives the guild a week of store sales, bank gold and bids for a trader and
 checks the week's totals against sums worked out by hand: sales, tax, each seller's line, which bid won and what the
