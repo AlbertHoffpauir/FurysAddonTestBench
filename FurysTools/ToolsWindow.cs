@@ -270,7 +270,11 @@ namespace FurysTools
             finally { if (waiting) AutoExport.Resume(); }
             Report("Fury's Tools " + Program.Version + " is in its folder.");
             AddToStartMenu();
-            if (File.Exists(Shortcuts.Desktop)) Info("Fury's Tools " + Program.Version + " is set up. Your desktop shortcut opens it. It starts now.");
+            if (File.Exists(Shortcuts.Desktop))
+            {
+                AddShortcut(Shortcuts.Desktop, "desktop");   // written again, so an older one gets today's icon
+                Info("Fury's Tools " + Program.Version + " is set up. Your desktop shortcut opens it. It starts now.");
+            }
             else if (MessageBox.Show(this, "Put a shortcut on your desktop too?", Program.Title,
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) AddShortcut(Shortcuts.Desktop, "desktop");
             using (Process.Start(new ProcessStartInfo(target) { UseShellExecute = false })) { }

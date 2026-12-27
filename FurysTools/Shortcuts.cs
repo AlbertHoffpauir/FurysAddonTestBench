@@ -11,6 +11,11 @@ namespace FurysTools
     {
         const string FileName = Program.Title + ".lnk";
 
+        // Windows remembers a program's picture by its path and keeps showing the old one after an update. Asking for the
+        // icon by its own number, and telling Windows that icons changed, makes it look again.
+        const int ProgramIcon = -32512;           // the number the compiler gives <ApplicationIcon>
+        const int IconsChanged = 0x08000000;      // SHCNE_ASSOCCHANGED
+
         public static string StartMenu { get { return In(Environment.SpecialFolder.Programs); } }
         public static string Desktop { get { return In(Environment.SpecialFolder.DesktopDirectory); } }
 
@@ -25,10 +30,15 @@ namespace FurysTools
                 shell.SetPath(Places.SharedProgram);
                 shell.SetWorkingDirectory(Places.Shared);
                 shell.SetDescription("Every Windows tool for Fury's addons in one place");
+                shell.SetIconLocation(Places.SharedProgram, ProgramIcon);
                 ((IPersistFile)link).Save(file, true);
             }
             finally { Marshal.ReleaseComObject(link); }
+            SHChangeNotify(IconsChanged, 0, IntPtr.Zero, IntPtr.Zero);
         }
+
+        [DllImport("shell32.dll")]
+        static extern void SHChangeNotify(int what, uint flags, IntPtr item1, IntPtr item2);
 
         // Windows' own shortcut maker. The methods must stay in this order: Windows finds them by their place.
         [ComImport, Guid("00021401-0000-0000-C000-000000000046")]
