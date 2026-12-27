@@ -14,7 +14,7 @@ in the game for the parts that were not compared.
 
     python3 testbench.py <the addon's folder>
 
-It needs Python 3 and git; on Linux and macOS also a C compiler, make and curl for the first run. The first run fetches
+It needs Python 3, git and, for the first run, a C compiler. The first run fetches
 the game's interface code from its public home (github.com/esoui/esoui) and builds the Lua it runs on. Then it logs in
 with the addon, uses every control on its settings pages, types its chat commands, clicks through every window that
 comes up, and prints what it found in plain words, with a report page to open (testbench-report.html).
@@ -27,7 +27,11 @@ comes up, and prints what it found in plain words, with a report page to open (t
 - "Not fully tested" on a step means the bench does not know enough of the game for that part. It is the bench's
   limit, never counted against the addon.
 
-Windows without a compiler is not ready yet: `bin\lua.exe` has to be built first.
+Try it on the two small addons in `sample/`: `HelloBench` comes out clean, `BrokenBench` is the same addon with one
+misspelled name, and the run names the file and line. `HelloBench` is also a fair start for an addon of your own.
+
+On Windows the first run needs a C compiler too (gcc from MinGW-w64), until a package with `bin\lua.exe` built is
+published. `bin/build.py` does the building on every system: Python and a compiler, no make.
 
 ## Parts
 

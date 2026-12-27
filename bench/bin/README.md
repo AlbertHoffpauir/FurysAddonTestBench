@@ -7,5 +7,6 @@ loads fine in the game. So the bench uses Lua 5.1.5 built with one changed line 
 
 A second line gives whole file names in error texts: #define LUA_IDSIZE 240 (was 60).
 
-build.sh fetches the source from Ubuntu's archive and builds bin/lua. PROBE: the game's real limits for local
+build.py fetches the source from lua.org (or Ubuntu's archive of the same file), checks it against its known checksum and
+builds bin/lua (bin\\lua.exe on Windows) with the C compiler it finds. No make is needed. PROBE: the game's real limits for local
 variables and upvalues; the test addon asks (cases "limits: ...").

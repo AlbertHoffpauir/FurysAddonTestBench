@@ -1,0 +1,9 @@
+## Title: Broken Bench
+## APIVersion: 101051
+## AddOnVersion: 1
+## Version: 1
+## SavedVariables: BrokenBench_SV
+## Description: The same addon with a mistake in it: the bench has to find it.
+
+BrokenBench.xml
+BrokenBench.lua

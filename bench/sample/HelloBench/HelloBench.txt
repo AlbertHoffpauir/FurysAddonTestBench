@@ -1,0 +1,9 @@
+## Title: Hello Bench
+## APIVersion: 101051
+## AddOnVersion: 1
+## Version: 1
+## SavedVariables: HelloBench_SV
+## Description: A tiny addon the test bench is tried on. Start your own from it.
+
+HelloBench.xml
+HelloBench.lua

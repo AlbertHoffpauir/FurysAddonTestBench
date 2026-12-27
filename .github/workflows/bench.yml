@@ -1,0 +1,40 @@
+# Tries the bench on Linux and Windows whenever it changes: builds what it runs on, fetches the game's interface code,
+# tests the clean sample addon (must find nothing) and the broken one (must find its mistake).
+name: bench
+on:
+  push:
+    paths: ["bench/**", ".github/workflows/bench.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  try:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the Lua the bench runs on
+        run: python bench/bin/build.py
+      - name: The clean sample must come out clean
+        run: python bench/testbench.py bench/sample/HelloBench --report hello.html
+      - name: The broken sample must be caught
+        shell: bash
+        run: |
+          set +e
+          python bench/testbench.py bench/sample/BrokenBench --report broken.html | tee broken.txt
+          code=${PIPESTATUS[0]}
+          grep -q "BrokenBench.lua:11" broken.txt || { echo "the mistake was not named"; exit 1; }
+          [ "$code" = "1" ] || { echo "exit code was $code, expected 1"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports-${{ matrix.os }}
+          path: |
+            hello.html
+            broken.html

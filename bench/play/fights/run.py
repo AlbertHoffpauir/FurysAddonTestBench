@@ -8,4 +8,4 @@ more=dict(a.split('=',1) for a in sys.argv[3:])
 old=more.pop('old',None)
 if old: folders=[(old+'/'+os.path.basename(f) if os.path.isdir(old+'/'+os.path.basename(f)) else f) for f in folders]
 path = game.plan(folders, 'en', sys.argv[2], script=sys.argv[1], **more)
-r=subprocess.run([game.LUA, os.path.join(HERE, 'engine/boot.lua'), path], capture_output=True, text=True); print(r.stdout[-3000:], r.stderr[-800:])
+r=subprocess.run([game.LUA, game.boot(), path], capture_output=True, text=True); print(r.stdout[-3000:], r.stderr[-800:])

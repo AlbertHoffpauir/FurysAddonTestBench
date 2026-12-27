@@ -1,0 +1,19 @@
+<GuiXml>
+    <Controls>
+        <TopLevelControl name="HelloBenchWindow" hidden="true" mouseEnabled="true" movable="true" clampedToScreen="true">
+            <Dimensions x="320" y="140" />
+            <Anchor point="CENTER" />
+            <Controls>
+                <Backdrop name="$(parent)Bg" inherits="ZO_DefaultBackdrop" />
+                <Label name="$(parent)Count" font="ZoFontGameLarge" text="">
+                    <Anchor point="TOP" offsetY="24" />
+                </Label>
+                <Button name="$(parent)Add" inherits="ZO_DefaultButton" text="Count one more">
+                    <Dimensions x="200" y="30" />
+                    <Anchor point="BOTTOM" offsetY="-20" />
+                    <OnClicked>HelloBench.Add()</OnClicked>
+                </Button>
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

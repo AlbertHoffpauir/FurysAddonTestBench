@@ -3,10 +3,10 @@
 The game's own code (https://github.com/esoui/esoui, by ZeniMax) is NOT kept here: it is cloned once per machine and
 the converted files stay in the cache folder. Nothing of it may be published with our addons.
 """
-import hashlib, os, re, subprocess, xml.etree.ElementTree as ET
+import hashlib, os, re, subprocess, sys, tempfile, xml.etree.ElementTree as ET
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CACHE = os.environ.get("BENCH_CACHE", "/tmp/fury-bench")
+CACHE = os.environ.get("BENCH_CACHE") or os.path.join(tempfile.gettempdir(), "fury-bench")
 SOURCE = os.environ.get("ESOUI_SOURCE", os.path.expanduser("~/esoui/esoui"))
 SOURCE_URL = "https://github.com/esoui/esoui"
 
@@ -71,6 +71,11 @@ NUM_ALLIANCES 3|NUM_LOCKPICK_CHAMBERS 5|ACTION_BAR_FIRST_NORMAL_SLOT_INDEX 2|ACT
         VALUES[name] = int(value)
 
 
+def slashes(path):
+    """Paths go to the engine with forward slashes: Lua on Windows takes them, and the engine cuts paths at them."""
+    return path.replace("\\", "/") if os.name == "nt" and path else path
+
+
 def lua(s):
     return '"%s"' % s.replace("\\", "\\\\").replace('"', '\\"').replace("\r", "").replace("\n", "\\n")
 
@@ -79,6 +84,8 @@ def find(path):
     """The game's lists do not care about capital letters, Linux does."""
     if os.path.exists(path):
         return path
+    if os.name == "nt":     # Windows does not care about capital letters either: not there is not there
+        return None
     base, parts = "/", path.strip("/").split("/")
     for p in parts:
         try:
@@ -155,7 +162,7 @@ def convert(files, out):
                 text, problem = window_file(path)
                 with open(to + ".%d" % os.getpid(), "w", encoding="utf-8") as f:
                     f.write(text)
-                os.rename(to + ".%d" % os.getpid(), to)
+                os.replace(to + ".%d" % os.getpid(), to)
             todo.append(("xml", shown, to))
             if problem:
                 todo.append(("bad", shown + ": " + problem, ""))
@@ -399,10 +406,15 @@ def prepare(folders, lang):
 
 def _lua():
     """bin/lua (built by bin/build.sh, takes the long files the game takes) or, without it, plain lua5.1."""
-    own = os.path.join(HERE, "bin", "lua")
+    own = os.path.join(HERE, "bin", "lua.exe" if os.name == "nt" else "lua")
     if not os.path.isfile(own):
-        subprocess.run([os.path.join(HERE, "bin", "build.sh")], check=False)
+        subprocess.run([sys.executable, os.path.join(HERE, "bin", "build.py")], check=False)
     return own if os.path.isfile(own) else "lua5.1"
+
+
+def boot():
+    """The engine's first file, written the way boot.lua finds its own folder from it."""
+    return slashes(os.path.join(HERE, "engine", "boot.lua"))
 
 
 LUA = _lua()
@@ -434,19 +446,23 @@ def plan(folders, lang, out, **more):
     folders = ordered(folders)
     """Writes the plan file the engine starts from; returns its path."""
     p = prepare(folders, lang)
-    rows = lambda files: "{%s}" % ",".join("{%s,%s,%s}" % (lua(k), lua(a), lua(b)) for k, a, b in files)
+    rows = lambda files: "{%s}" % ",".join("{%s,%s,%s}" % (lua(k), lua(a), lua(slashes(b))) for k, a, b in files)
+    out = slashes(out)
+    for key in ("script", "real", "settings"):
+        if isinstance(more.get(key), str):
+            more[key] = slashes(more[key])
     saved = more.pop("saved", None) or os.environ.get("BENCH_SAVED")   # a SavedVariables folder; none = a fresh install
 
     def one(a):
         head = ",".join("[%s]=%s" % (lua(k), lua(v)) for k, v in sorted(a["head"].items()))
         file = os.path.join(saved, a["name"] + ".lua") if saved else None
         return "{name=%s,folder=%s,head={%s},savedFile=%s,files=%s}" % (
-            lua(a["name"]), lua(a["folder"]), head, lua(file) if file and os.path.isfile(file) else "nil", rows(a["files"]))
+            lua(a["name"]), lua(slashes(a["folder"])), head, lua(slashes(file)) if file and os.path.isfile(file) else "nil", rows(a["files"]))
     addons = ",".join(one(a) for a in p["addons"])
     extra = "".join(",%s=%s" % (k, lua(v) if isinstance(v, str) else str(v).lower()) for k, v in more.items())
     path = out + ".plan.lua"
     with open(path, "w", encoding="utf-8") as f:
-        f.write("return {docs=%s,language=%s,out=%s,game=%s,addons={%s}%s}\n" % (lua(p["docs"]), lua(lang), lua(out), rows(p["game"]), addons, extra))
+        f.write("return {docs=%s,language=%s,out=%s,game=%s,addons={%s}%s}\n" % (lua(slashes(p["docs"])), lua(lang), lua(out), rows(p["game"]), addons, extra))
     return path
 
 
@@ -458,4 +474,4 @@ if __name__ == "__main__":
         key, _, value = pair.partition("=")
         more[key] = value
     path = plan(sys.argv[3:], sys.argv[2], out, **more)
-    raise SystemExit(subprocess.run([LUA, os.path.join(HERE, "engine", "boot.lua"), path]).returncode)
+    raise SystemExit(subprocess.run([LUA, boot(), path]).returncode)

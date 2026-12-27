@@ -75,12 +75,11 @@ def get_lua():
     own = os.path.join(HERE, "bin", "lua.exe" if os.name == "nt" else "lua")
     if os.path.isfile(own):
         return
-    if os.name == "nt":
-        stop("bin\\lua.exe is missing. On Windows, download the release package, which has it built.")
     say("Building the Lua the bench runs on (once) ...")
-    done = subprocess.run(["sh", os.path.join(HERE, "bin", "build.sh")], capture_output=True, text=True)
+    done = subprocess.run([sys.executable, os.path.join(HERE, "bin", "build.py")], capture_output=True, text=True)
     if not os.path.isfile(own):
-        stop("Could not build bin/lua. It needs a C compiler (gcc or clang), make and curl.\n" + done.stdout[-600:] + done.stderr[-600:])
+        stop("Could not build it. It needs a C compiler (gcc or clang; on Windows MinGW-w64), or use the release package.\n"
+             + done.stdout[-600:] + done.stderr[-600:])
 
 
 def game_addons_folders():
@@ -164,10 +163,11 @@ def run_step(game, folders, lang, script, saved, work):
     if saved:
         more["saved"] = saved
     plan = game.plan(folders, lang, out, **more)
-    run = subprocess.run([game.LUA, os.path.join(HERE, "engine", "boot.lua"), plan], capture_output=True, text=True, errors="replace")
+    run = subprocess.run([game.LUA, game.boot(), plan], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if not os.path.isfile(out):
         return None, (run.stdout[-1500:] + run.stderr[-1500:]).strip()
-    lines = subprocess.run([game.LUA, os.path.join(HERE, "play", "report_lines.lua"), out], capture_output=True, text=True, errors="replace")
+    lines = subprocess.run([game.LUA, os.path.join(HERE, "play", "report_lines.lua"), out], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace")
     findings, passed, failed = [], 0, 0
     for line in lines.stdout.split("\n"):
         cells = [c.replace("\\n", "\n").replace("\\t", "\t").replace("\\\\", "\\") for c in line.split("\t")]
@@ -260,6 +260,9 @@ running. It does not replace a test in the game: what the game's engine itself d
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):      # a Windows console that cannot show a letter must not stop the run
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="replace")
     p = argparse.ArgumentParser(description="Test an Elder Scrolls Online addon without the game.", add_help=True)
     p.add_argument("folders", nargs="+", help="the addon's folder (the one that holds its .txt or .addon manifest)")
     p.add_argument("--addons", action="append", default=[])
@@ -320,6 +323,10 @@ def main():
     results = []
     for lang in langs:
         for key in steps:
+            if key == "settings" and not any(os.path.basename(f) == "LibAddonMenu-2.0" for f in load):
+                if lang == langs[0]:
+                    say("%-14s skipped: no settings page to test (LibAddonMenu is not among what was loaded)" % "Settings")
+                continue
             result, crash = run_step(game, load, lang, STEPS[key][0], a.saved, work)
             results.append((lang, key, result, crash))
             tell(results[-1:], a.all)
