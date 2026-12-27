@@ -8,11 +8,14 @@ bad=0
 NOTE=""
 run() {
     name="$1"; shift
-    python3 "$HERE/run.py" "$HERE/$name.lua" "$OUT/$name$1.lua" "$@" > "$OUT/$name$1.out" 2>&1
-    last="$("$HERE/../../bin/lua" "$HERE/result.lua" "$OUT/$name$1.lua" 2>&1 | tail -1)"
-    printf '%-34s %s%s\n' "$name $1" "$last" "$NOTE"
+    label="$name"
+    for arg in "$@"; do case "$arg" in data=*|old=*) ;; *) label="$label $arg" ;; esac; done
+    key="$(printf '%s' "$label" | tr -c 'A-Za-z0-9=' '_')"
+    python3 "$HERE/run.py" "$HERE/$name.lua" "$OUT/$key.lua" "$@" > "$OUT/$key.out" 2>&1
+    last="$("$HERE/../../bin/lua" "$HERE/result.lua" "$OUT/$key.lua" 2>&1 | tail -1)"
+    printf '%-44s %s%s\n' "$label" "$last" "$NOTE"
     case "$last" in *"failed 0") ;; *) [ -z "$NOTE" ] && bad=1 ;; esac
-    "$HERE/../../bin/lua" "$HERE/result.lua" "$OUT/$name$1.lua" 2>/dev/null | grep -E "^(FAIL|ERROR|LOOK|MISUSE)" | sed 's/^/    /'
+    "$HERE/../../bin/lua" "$HERE/result.lua" "$OUT/$key.lua" 2>/dev/null | grep -E "^(FAIL|ERROR|LOOK|MISUSE)" | sed 's/^/    /'
 }
 run shield_blocks "$@"
 run two_bosses "$@"
@@ -24,8 +27,14 @@ run crux order=before "$@"
 run whip "$@"
 run whip order=before "$@"
 # Group sharing takes two runs: the healer sends, then the tank reads what the healer sent.
-run share part=send data="$OUT/share-data.lua" "$@"
-run share part=read data="$OUT/share-data.lua" "$@"
+share() {
+    run share part=send sender=$1 reader=$2 data="$OUT/share-$1.lua"
+    run share part=read sender=$1 reader=$2 data="$OUT/share-$1.lua"
+}
+share healer tank
+share tank healer
+share dps healer
+share healer dps
 # These two failed when they were written (LibFury 2026.12.27.04, DPS Toolset 2026.12.27.02), and the addon is the reason:
 # order=same (a PROBE: does the game ever do it?) and boxes=off (a kept fight without a box on says nothing about charges).
 NOTE="   (fails on purpose, see above)"

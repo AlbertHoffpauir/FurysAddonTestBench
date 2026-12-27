@@ -1,21 +1,28 @@
 -- Sharing with the group (the in-game test list: "Sharing with the group"). Two players have the role toolsets, in two
 -- runs of the same made-up fight, because one run is one player:
---   part=send  the player is the healer with "Share with the group" on. Every second for 60 s the boss hits the tank
---              for 6,000 and the healer heals the tank for 5,000; every 10th heal is 30,000 and heals too much.
---              What LibGroupBroadcast hands the game is written to the file data=<path>, with the healer's own totals.
---   part=read  the player is the tank, also sharing; "Kind Healer" in the group sends exactly what the first run
---              sent, at the same moments of the fight.
--- Right answers, send: 60 heals = 54 x 5,000 + 6 x 30,000 = 450,000 healing sent out; the journey adds up what was
---   too much as the world reports it. Right answers, read: the tank's kept fight lists Kind Healer as a healer with
---   the totals the healer's own toolset had, to the number (the message carries whole numbers).
--- What this does NOT show: that the game delivers the data (PROBE in world/groupdata.lua), two real clients, lag.
+--   part=send  the player is the sender (sender=healer, the default; or tank, dps) with "Share with the group" on.
+--              What LibGroupBroadcast hands the game is written to the file data=<path>.
+--   part=read  the player is the reader (reader=tank, the default; or healer, dps), also sharing; the sender is a
+--              group member who sends exactly what the first run sent, at the same moments of the fight.
+-- The fight, 60 seconds, the same in both runs: every second the boss hits the tank for 6,000, the healer heals the
+-- tank for 5,000 (every 10th heal is 30,000 and heals too much), and the damage dealer hits the boss for 20,000.
+-- Right answers, worked out here and not taken from the sender:
+--   healer: 450,000 healing sent out, of which the part above full health is overheal; no shields
+--   tank:   360,000 damage taken
+--   dps:    1,200,000 damage, all of it on the boss
+-- The reader's kept fight must list the reader first ("you"), then the sender with its role and these numbers.
+-- What this does NOT show: that the game delivers the data (PROBE in world/groupdata.lua), two real clients, lag,
+-- taunt time, a player who leaves the fight and comes back.
 local E = ...
 local R = E.real
 local F, K, P = E.module("play/fights/_start")
 local PART, DATA = E.plan.part, E.plan.data
+local SENDER, READER = E.plan.sender or "healer", E.plan.reader or "tank"
+local ROLES = { tank = LFG_ROLE_TANK, healer = LFG_ROLE_HEAL, dps = LFG_ROLE_DPS }
 if PART ~= "send" and PART ~= "read" then return K.yes("part= is send or read", false) end
 if not DATA then return K.yes("data=<file> is given", false) end
-local mine = PART == "send" and "healer" or "tank"
+if not ROLES[SENDER] or not ROLES[READER] or SENDER == READER then return K.yes("sender= and reader= are two of tank, healer, dps", false) end
+local mine = PART == "send" and SENDER or READER
 local T = P.keepFights(mine)
 if not T then return K.yes("the " .. mine .. " toolset is loaded", false) end
 T.SV().shareOn = true            -- TODO(hands): the switch in the settings box "Share with the group"
@@ -23,17 +30,17 @@ LibFury.Roles.Share.Refresh()
 E.advance(1000)
 if not K.yes("LibFury can share (LibGroupBroadcast is there)", LibFury.Roles.Share.Ready()) then return end
 
-local me = F.player
-local other
-if PART == "send" then
-    other = F.join(F.unit({ name = "Big Tank", account = "@BigTank", kind = "group", health = 200000, role = LFG_ROLE_TANK }))
-else
-    other = F.join(F.unit({ name = "Kind Healer", account = "@KindHealer", kind = "group", role = LFG_ROLE_HEAL }))
+-- Three players: the one this run plays, and the two others as group members.
+local NAMES = { tank = { "Big Tank", "@BigTank" }, healer = { "Kind Healer", "@KindHealer" }, dps = { "Hard Hitter", "@HardHitter" } }
+local who = {}
+for _, role in ipairs({ "tank", "healer", "dps" }) do
+    if role == mine then who[role] = F.player
+    else who[role] = F.join(F.unit({ name = NAMES[role][1], account = NAMES[role][2], kind = "group", role = ROLES[role], health = 200000 })) end
 end
-local tank = PART == "send" and other or me
-local boss = F.unit({ name = "Test Boss", health = 5000000 })
-F.ability(1001, "Heavy Swing") F.ability(3001, "Test Heal")
-F.slot(HOTBAR_CATEGORY_PRIMARY, 3, 3001)
+local other = who[SENDER]
+local boss = F.unit({ name = "Test Boss", health = 50000000 })
+F.ability(1001, "Heavy Swing") F.ability(3001, "Test Heal") F.ability(2001, "Test Strike")
+F.slot(HOTBAR_CATEGORY_PRIMARY, 3, mine == "healer" and 3001 or 2001)
 F.boss(boss) F.target(boss)
 
 local theirs, at = nil, 1
@@ -41,10 +48,11 @@ if PART == "read" then
     local chunk = R.loadfile(DATA)
     if not K.yes("the file from the send part is there", chunk ~= nil) then return end
     theirs = chunk()
+    if not K.same("the file is from this sender", theirs.sender, SENDER) then return end
 end
 F.begin()
 local began = E.clock.ms
-local healed, tooMuch = 0, 0
+local healed, tooMuch, taken, dealt = 0, 0, 0, 0
 local function deliver()
     while theirs and theirs.sent[at] and theirs.sent[at].ms <= E.clock.ms - began do
         F.groupData(other, theirs.sent[at].values)
@@ -53,49 +61,56 @@ local function deliver()
 end
 for second = 1, 60 do
     for _ = 1, 10 do F.wait(100) deliver() end
-    F.hit({ from = boss, to = tank, id = 1001, value = 6000 })
+    F.hit({ from = boss, to = who.tank, id = 1001, value = 6000 })
+    taken = taken + 6000
+    if mine == "dps" then F.press(3) end
+    F.hit({ from = who.dps, to = boss, id = 2001, value = 20000 })
+    dealt = dealt + 20000
     local value = second % 10 == 0 and 30000 or 5000
-    if PART == "send" then
-        F.press(3)
-        local health = tank.power[COMBAT_MECHANIC_FLAGS_HEALTH]
-        tooMuch = tooMuch + math.max(0, health[1] + value - health[2])
-        healed = healed + value
-        F.heal({ from = me, to = tank, id = 3001, value = value })
-    else
-        -- the same heal arrives on the tank from the healer, so both runs are the same fight
-        F.heal({ from = other, to = me, id = 3001, value = value })
-    end
+    local health = who.tank.power[COMBAT_MECHANIC_FLAGS_HEALTH]
+    tooMuch = tooMuch + math.max(0, health[1] + value - health[2])
+    healed = healed + value
+    if mine == "healer" then F.press(3) end
+    F.heal({ from = who.healer, to = who.tank, id = 3001, value = value })
 end
 F.wait(1000)
-F.die(boss, tank, F.abilities[1001])
+F.die(boss, who.dps, F.abilities[2001])
 F.finish()
 for _ = 1, 300 do F.wait(100) deliver() end       -- the last message comes after the fight
 
+K.same("healing the journey sent out", healed, 450000)
+K.same("damage the tank took", taken, 360000)
+K.same("damage dealt", dealt, 1200000)
+local RIGHT = { healer = { a = healed - tooMuch, b = 0, c = tooMuch }, tank = { a = taken, c = 0 }, dps = { a = dealt, b = dealt, c = 0 } }
 if PART == "send" then
-    K.same("healing the journey sent out", healed, 450000)
     local sent = {}
     for _, m in ipairs(F.sentGroupData) do sent[#sent + 1] = { ms = m.ms - began, values = m.values } end
-    K.yes("the healer's addons sent data during the fight (" .. #sent .. " messages)", #sent >= 3)
-    local rec = P.kept("healer")[1]
-    if not K.yes("the Healer Toolset kept the fight", rec ~= nil) then return end
-    -- the healer's own totals, as LibFury counted them for this fight (what its messages are made from)
-    local c = LibFury.Roles.Now.Fight()
-    K.same("the healer's own healing and overheal together", c.healing + c.overheal, healed)
-    K.same("the healer's own overheal", c.overheal, tooMuch)
+    K.yes("the sender's addons sent data during the fight (" .. #sent .. " messages)", #sent >= 3)
+    K.yes("the " .. SENDER .. " toolset kept the fight", P.kept(SENDER)[1] ~= nil)
     local f = R.io.open(DATA, "w")
-    f:write((E.saved.text("return", { sent = sent, a = c.healing, b = c.shielded, c = c.overheal, seconds = 61 }):gsub("^return = ", "return ")))
+    f:write((E.saved.text("return", { sent = sent, sender = SENDER }):gsub("^return = ", "return ")))
     f:close()
 else
-    K.same("every message of the healer was handed over", at - 1, #theirs.sent)
-    local rec = P.kept("tank")[1]
-    if not K.yes("the Tank Toolset kept the fight", rec ~= nil) then return end
-    local entry
-    for _, e in ipairs(rec.shared or {}) do if not e.you then entry = e end end
-    if not K.yes("the kept fight lists another player", entry ~= nil) then return end
-    K.same("their role", entry.role, "healer")
-    K.has("their name", R.tostring(entry.who), "KindHealer")
-    K.same("their healing", entry.a, theirs.a)
-    K.same("their shielding", entry.b, theirs.b)
-    K.same("their overheal", entry.c, theirs.c)
-    K.near("their seconds (the fight ran 61 s)", entry.seconds, theirs.seconds, 1)
+    K.same("every message of the sender was handed over", at - 1, #theirs.sent)
+    local rec = P.kept(READER)[1]
+    if not K.yes("the " .. READER .. " toolset kept the fight", rec ~= nil) then return end
+    local list = rec.shared or {}
+    K.same("players in the kept fight's group part", #list, 2)
+    K.yes("you are first in it", list[1] ~= nil and list[1].you == true)
+    K.same("your own role", list[1] and list[1].role, READER)
+    for _, field in ipairs({ "a", "b", "c" }) do
+        local right = RIGHT[READER][field]
+        if right then K.same("your own " .. field .. " (" .. READER .. ")", list[1] and list[1][field], right) end
+    end
+    local entry = list[2]
+    if not K.yes("the other player is second", entry ~= nil and not entry.you) then return end
+    K.same("their role", entry.role, SENDER)
+    K.has("their name", R.tostring(entry.who), NAMES[SENDER][2]:sub(2))
+    for _, field in ipairs({ "a", "b", "c" }) do
+        local right = RIGHT[SENDER][field]
+        if right then K.same("their " .. field .. " (" .. SENDER .. ")", entry[field], right) end
+    end
+    -- A damage dealer's time runs from its first hit to its last (59 s), as in its own Battle Box; the others' from
+    -- the start of the fight to its end (61 s).
+    K.near("their seconds", entry.seconds, SENDER == "dps" and 59 or 61, 1)
 end
