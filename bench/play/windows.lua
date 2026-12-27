@@ -11,6 +11,7 @@ local E = ...
 local R = E.real
 E.module("play/house")
 E.module("play/check")
+E.module("play/fit")
 local K, P, C = E.check, E.player, E.controls
 E.defineApi() E.sealLua() E.loader.game() E.loader.addons() E.loader.login()
 E.advance(8000)
@@ -86,6 +87,7 @@ function clickThrough(w, bring, depth)
                     E.step = label
                     P.click(c)
                     E.advance(200)
+                    if E.fit and not w:IsHidden() then E.fit.scan(w, name) end
                     n, again = n + 1, true      -- the click may have made or shown more
                     if depth < 3 then
                         for _, other in ipairs(windows()) do
