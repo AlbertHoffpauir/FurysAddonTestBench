@@ -74,7 +74,7 @@ namespace FurysTools
                 "Copies the version, your folders, your tools and the newest log lines, without your Windows user name. Paste it where you ask for help.");
             copy.Click += (s, e) => Guard(CopyDetails);
             update = Place(this, look.MakeButton("Check for updates", new Rectangle(376, 540, 170, ButtonHeight), look.Normal), BottomLeft,
-                "Asks furyous.me for the newest version. This is the only time the program goes online, and nothing is replaced until you say yes.");
+                "Asks toolset.furyous.me for the newest version. This is the only time the program goes online, and nothing is replaced until you say yes.");
             update.Click += (s, e) => CheckForUpdates();
             desktop = Place(this, look.MakeButton("", new Rectangle(554, 540, 200, ButtonHeight), look.Normal), BottomLeft);
             desktop.Click += (s, e) => Guard(SwitchDesktop);
@@ -391,7 +391,7 @@ namespace FurysTools
             update.Enabled = false;
             try
             {
-                Say("Asking furyous.me for the newest version...");
+                Say("Asking toolset.furyous.me for the newest version...");
                 Release newest = await Task.Run(() => Updater.Newest());
                 if (IsDisposed) return;
                 if (!newest.IsNewer)
@@ -419,7 +419,7 @@ namespace FurysTools
         void OfferPage(string why)
         {
             Report("No update: " + why);
-            string ask = why + " Nothing was changed.\n\nOpen furyous.me to download the newest version yourself?";
+            string ask = why + " Nothing was changed.\n\nOpen toolset.furyous.me to download the newest version yourself?";
             if (MessageBox.Show(this, ask, Program.Title, MessageBoxButtons.OKCancel, MessageBoxIcon.Information) == DialogResult.OK) Places.Open(Updater.Page);
         }
 

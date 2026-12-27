@@ -12,7 +12,7 @@ Auto Export, and the Inventory Toolset Excel export.
   program, its shortcuts, choices and logs. Your Excel files, the character board, your Account Sync backups and your
   addons stay. It works from a copy in your Temp folder, `FurysTools-uninstall.exe`, which Windows clears in time.
 - **Copy details for help** copies the version, folders, tools and newest log lines, without your Windows user name.
-- It goes online only when you click **Check for updates**. That asks furyous.me for the newest version, and a yes
+- It goes online only when you click **Check for updates**. That asks toolset.furyous.me for the newest version, and a yes
   from you downloads it, checks its size and SHA-256 against the site's version file, and swaps it in. If that can't
   be done, nothing changes and it offers to open the site, where you download the same single file yourself.
 - It opens a web page only when you click a button that says so.

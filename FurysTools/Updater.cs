@@ -1,4 +1,4 @@
-// Updates: reads the newest version from furyous.me, downloads it, checks it and puts it in this program's place.
+// Updates: reads the newest version from toolset.furyous.me, downloads it, checks it and puts it in this program's place.
 // Nothing here runs until the player clicks Check for updates, and nothing is replaced until they say yes.
 //
 // The site has FurysTools.exe and, beside it, FurysTools.json: {"version": "0.2.0", "size": 123, "sha256": "..."}.
@@ -43,7 +43,7 @@ namespace FurysTools
                 if (r.Sha256.Length == 64 && r.Size > 0) return r;
             }
             catch (Exception) { }   // every kind of broken file ends in the same message
-            throw new UpdateProblem("The version file on furyous.me can't be read right now.");
+            throw new UpdateProblem("The version file on toolset.furyous.me can't be read right now.");
         }
     }
 
@@ -55,7 +55,8 @@ namespace FurysTools
         // The tests put a server on this PC in FURYS_TOOLS_SITE. Any other address in it is ignored.
         static readonly Uri Site = FindSite();
 
-        public static string Page { get { return Site.AbsoluteUri; } }
+        // Opened when the update can't be done here: the page where the same file can be downloaded by hand.
+        public static string Page { get { return new Uri(Site, "windows-tools/").AbsoluteUri; } }
 
         static string Exe { get { return Application.ExecutablePath; } }
         static string NewFile { get { return Exe + NewEnding; } }
@@ -65,7 +66,7 @@ namespace FurysTools
         {
             Uri own;
             if (Uri.TryCreate(Environment.GetEnvironmentVariable("FURYS_TOOLS_SITE"), UriKind.Absolute, out own) && own.IsLoopback) return own;
-            return new Uri("https://furyous.me/");
+            return new Uri("https://toolset.furyous.me/");
         }
 
         public static Release Newest()
@@ -80,7 +81,7 @@ namespace FurysTools
         // Downloads the new program beside this one and checks it. A file that fails the check is deleted.
         public static void Download(Release r)
         {
-            if (r.Size > MaxProgram) throw new UpdateProblem("The version file on furyous.me doesn't look right.");
+            if (r.Size > MaxProgram) throw new UpdateProblem("The version file on toolset.furyous.me doesn't look right.");
             bool good = false;
             try
             {
@@ -145,7 +146,7 @@ namespace FurysTools
                 using (var answer = (HttpWebResponse)request.GetResponse())
                 using (Stream from = answer.GetResponseStream())
                 {
-                    if (answer.StatusCode != HttpStatusCode.OK) throw new UpdateProblem("furyous.me doesn't have the new version ready.");
+                    if (answer.StatusCode != HttpStatusCode.OK) throw new UpdateProblem("toolset.furyous.me doesn't have the new version ready.");
                     var part = new byte[65536];
                     long left = limit + 1;
                     int n;
@@ -158,7 +159,7 @@ namespace FurysTools
             }
             catch (WebException e)
             {
-                throw new UpdateProblem(e.Response == null ? "furyous.me couldn't be reached." : "furyous.me doesn't have the new version ready.", e);
+                throw new UpdateProblem(e.Response == null ? "toolset.furyous.me couldn't be reached." : "toolset.furyous.me doesn't have the new version ready.", e);
             }
         }
     }
