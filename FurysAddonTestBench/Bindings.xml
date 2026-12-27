@@ -1,0 +1,12 @@
+<Bindings>
+    <Layer name="SI_KEYBINDINGS_LAYER_GENERAL">
+        <Category name="Fury's Addon Test Bench">
+            <Action name="FURYSADDONTESTBENCH_WINDOW">
+                <Down>FurysAddonTestBench.ToggleWindow()</Down>
+            </Action>
+            <Action name="FURYSADDONTESTBENCH_RECORD">
+                <Down>FurysAddonTestBench.RecordOrStop()</Down>
+            </Action>
+        </Category>
+    </Layer>
+</Bindings>

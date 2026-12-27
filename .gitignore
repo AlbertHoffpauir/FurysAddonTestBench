@@ -1,0 +1,8 @@
+# Built files
+AddonCheckerExe/bin/
+AddonCheckerExe/obj/
+AddonCheckerExe/out/
+bench/bin/lua
+bench/local.sh
+__pycache__/
+*.pyc

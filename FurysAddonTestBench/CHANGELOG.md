@@ -1,0 +1,10 @@
+# Fury's Addon Test Bench changelog
+
+## 2026.12.27.01
+- The addon checker is an addon of its own now: Fury's Addon Test Bench. Until now it came inside Fury's Quality of Life as Fury's QoL Addon Toolset.
+- New command: /fbench. /fchecker keeps working.
+- Coming from the one inside Quality of Life: your settings, recordings, errors, freezes and sessions are copied over. While the old one is still on, this one waits and offers to turn it off for you; two of them can't measure at once.
+- The Windows helper is now FurysAddonTestBench.exe 1.3.0. It writes its results for this addon, and for the old one too while that is still installed. Results an older helper wrote into the old folder are read while that folder is on.
+- Size: one more file (Moved.lua) for the move out of Quality of Life; it runs once at login and does nothing after that.
+
+Earlier versions (2026.12.24.01 to 2026.12.26.03) were part of Fury's Quality of Life.
