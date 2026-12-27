@@ -5,7 +5,7 @@
                 <Label name="$(parent)Title" text="Search your bank" />
                 <Label name="$(parent)Hello" text="SI_LANGCHECK_HELLO" />
                 <EditBox name="$(parent)Search" defaultText="Type a name" />
-                <!-- check-ok -->
+                <!-- check-ok made for this test -->
                 <Label name="$(parent)Kept" text="Kept in English" />
                 <Button name="$(parent)Close">
                     <OnMouseEnter>LangCheck.Tip(self, "Closes the window")</OnMouseEnter>

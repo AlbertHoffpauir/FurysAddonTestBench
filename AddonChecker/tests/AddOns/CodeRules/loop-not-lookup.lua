@@ -36,7 +36,7 @@ local function FindBoth(list, wanted)
 end
 local function FindMarked(list, wanted)
     for i = 1, #list do
-        for j = 1, #wanted do -- lean-ok
+        for j = 1, #wanted do -- lean-ok: made for this test
             if list[i] == wanted[j] then
                 return i
             end

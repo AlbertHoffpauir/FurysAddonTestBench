@@ -347,14 +347,16 @@ local function FillCounts(results, rows)
     for level = 1, 3 do
         parts[level] = LevelColor(level):Colorize(string.format(S[COUNT_KEYS[level]], T.Num(n[level])))
     end
-    local files, lines, more = 0, 0, 0
+    local files, lines, more, onPurpose = 0, 0, 0, 0
     for _, addon in ipairs(results.addons) do
         if sv.addon == "all" or tostring(addon.name) == sv.addon then
             files = files + (tonumber(addon.files) or 0)
             lines = lines + (tonumber(addon.lines) or 0)
             more = more + (tonumber(addon.more) or 0)
+            onPurpose = onPurpose + (tonumber(addon.onPurpose) or 0)
         end
     end
+    if onPurpose > 0 then parts[4] = T.MUTED:Colorize(string.format(S.N_ON_PURPOSE, T.Num(onPurpose))) end
     local text = table.concat(parts, "  ·  ")
     if more > 0 then text = text .. "  " .. T.MUTED:Colorize(string.format(S.N_MORE, T.Num(more))) end
     counts:SetText(text)

@@ -8,7 +8,7 @@ It is the Windows part of [Fury's Addon Test Bench](../README.md), and works on 
 
 **AI disclosure:** This helper's code was written with the assistance of AI, working from my designs and direction. I test every release before it goes up, and I maintain it. Please report problems here on GitHub.
 
-Version 1.3.1, a public test version. Rules 1.1.0, for game version 101051.
+Version 1.4.0, a public test version. Rules 1.1.0, for game version 101051.
 
 ## Get it
 
@@ -120,7 +120,16 @@ Some rules only make sense with a limit: **Line too wide** is over 140 character
 
 ## Marking a line as fine
 
-Put `-- check-ok` at the end of a line, or on the line above it, and no rule reports that line. `-- check-ok wide-line global-name` silences only those rules (rule names separated by spaces or commas). Anything else after check-ok counts as a reason and silences every rule on that line.
+Some findings are on purpose. Say so in the code, with the reason, at the end of the line or in a comment of its own right above it:
+
+```lua
+pcall(Catch, text)   -- check-ok no-pcall: it must never raise an error of its own
+```
+
+- The rule's name comes first, then a colon and the reason. Several names go with commas between them. Without a name, the mark covers every rule on that line.
+- The reason needs at least two words. A mark without one doesn't count: the finding stays in the list, and a note says where the mark is.
+- In XML files it is `<!-- check-ok rule-name: the reason -->`.
+- Nothing is hidden quietly: the results always say how many findings are marked as on purpose.
 
 ## Your own rules file
 

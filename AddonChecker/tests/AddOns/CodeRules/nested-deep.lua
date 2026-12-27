@@ -19,7 +19,7 @@ local function TooDeep(list) -- hit
         end
     end
 end
-local function Allowed(list) -- lean-ok
+local function Allowed(list) -- lean-ok: made for this test
     for i = 1, #list do
         if list[i] then
             while list[i] > 10 do

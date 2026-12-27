@@ -1,5 +1,10 @@
 # Fury's Addon Test Bench changelog
 
+## 2026.12.27.03
+- Windows helper 1.4.0: a line marked as fine in the code (check-ok) now needs a reason, or the mark doesn't count. The results say how many findings are marked as on purpose, in the helper, in the fix list and in this window.
+- A mark at the end of one line no longer covers the line below it.
+- Loads after Fury's Command Center when both are on, like the other Fury addons.
+
 ## 2026.12.27.02
 - The Windows helper (1.3.1) and three texts in game no longer say "addon checker": the helper's last line now says which command to type, and the key binding, the Start here tip and the guide use this addon's name.
 

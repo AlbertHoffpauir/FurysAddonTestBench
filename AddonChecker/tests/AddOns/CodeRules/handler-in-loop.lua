@@ -3,7 +3,7 @@ local function Build(rows)
         rows[i]:SetHandler("OnMouseEnter", function() end) -- hit
     end
     for i = 1, #rows do
-        rows[i]:SetHandler("OnMouseExit", nil) -- lean-ok
+        rows[i]:SetHandler("OnMouseExit", nil) -- lean-ok: made for this test
     end
     while #rows > 10 do
         table.remove(rows):SetHandler("OnMouseUp", nil) -- hit

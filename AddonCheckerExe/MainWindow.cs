@@ -502,7 +502,8 @@ namespace FurysAddonChecker
             countMust.Text = result.Count("must") + " must fix";
             countMust.ForeColor = look.Bad;
             countShould.Text = result.Count("should") + " should fix";
-            countTidy.Text = result.Count("tidy") + " tidy";
+            int onPurpose = result.Reports.Sum(r => r.OnPurpose);
+            countTidy.Text = result.Count("tidy") + " tidy" + (onPurpose > 0 ? "  \u00b7  " + onPurpose + " on purpose" : "");
             dot1.Visible = dot2.Visible = true;
         }
 

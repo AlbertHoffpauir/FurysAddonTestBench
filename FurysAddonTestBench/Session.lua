@@ -49,7 +49,7 @@ local function RefreshSoon()
     refreshSoon = true
     zo_callLater(function()
         refreshSoon = false
-        pcall(C.RefreshView, "session")   -- check-ok no-pcall
+        pcall(C.RefreshView, "session")   -- check-ok no-pcall: a broken window must not stop the recording
     end, 500)
 end
 

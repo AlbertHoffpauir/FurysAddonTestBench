@@ -1182,7 +1182,7 @@ namespace FurysAddonChecker
     public sealed class AddonReport
     {
         public string Name, Folder, Version, Title;
-        public int Files, Lines;
+        public int Files, Lines, OnPurpose;      // OnPurpose: findings left out because the code marks them, with a reason
         public readonly List<Finding> Findings = new List<Finding>();
         public readonly List<string> Notes = new List<string>();
         public readonly SortedDictionary<string, int> Counts = new SortedDictionary<string, int>(StringComparer.Ordinal);
@@ -2348,7 +2348,7 @@ namespace FurysAddonChecker
                         if (b == "for" || b == "while") loop = true;
                     }
                     string raw = f.Lines[k.Line - 1];
-                    if (loop && raw.IndexOf("lean-ok", StringComparison.Ordinal) < 0) Add("handler-in-loop", f.Rel, k.Line, raw);
+                    if (loop) Add("handler-in-loop", f.Rel, k.Line, raw);
                 }
             }
         }
@@ -2430,8 +2430,6 @@ namespace FurysAddonChecker
         // Nesting depth per function, and loops inside loops that only look for one match.
         void Blocks(LuaFile f, int maxDepth)
         {
-            var ok = new Dictionary<int, bool>();
-            foreach (Tok k in f.All) if (k.Kind == Tok.Comment && k.Text.Contains("lean-ok")) ok[k.Line] = true;
             List<Tok> code = f.Code;
             var stack = new List<Frame>();
             for (int idx = 0; idx < code.Count; idx++)
@@ -2487,7 +2485,7 @@ namespace FurysAddonChecker
                     stack.RemoveAt(stack.Count - 1);
                     if (fr.Kind == "function")
                     {
-                        if (fr.Max > maxDepth && !ok.ContainsKey(fr.Line))
+                        if (fr.Max > maxDepth)
                             Add("nested-deep", f.Rel, fr.Line, f.Lines[fr.Line - 1], fr.Name, fr.Max.ToString(CultureInfo.InvariantCulture), maxDepth.ToString(CultureInfo.InvariantCulture));
                         continue;
                     }
@@ -2506,7 +2504,7 @@ namespace FurysAddonChecker
                         string nxt = idx + 1 < code.Count ? code[idx + 1].Text : "";
                         under.Flag = nxt == "end" ? "hit" : null;
                     }
-                    else if ((fr.Kind == "for" || fr.Kind == "while") && fr.Flag == "hit" && loops >= 1 && !ok.ContainsKey(fr.Line))
+                    else if ((fr.Kind == "for" || fr.Kind == "while") && fr.Flag == "hit" && loops >= 1)
                         Add("loop-not-lookup", f.Rel, fr.Line, f.Lines[fr.Line - 1]);
                 }
             }
@@ -2582,6 +2580,10 @@ namespace FurysAddonChecker
 
         // ---- suppressions, order, counts
         static readonly Regex CheckOk = new Regex(@"check-ok\b([^\n]*)", RegexOptions.Compiled);
+        static readonly Regex LeanOk = new Regex(@"lean-ok\b:?([^\n]*)", RegexOptions.Compiled);
+        static readonly Regex RuleName = new Regex(@"^([a-z0-9-]+)(?:\s*(:)|[\s,]+|$)", RegexOptions.Compiled);
+        // At least two words, or a few signs of a language that writes no spaces.
+        static readonly Regex Reason = new Regex(@"\p{L}\S*\s+\S*\p{L}|[\u3040-\u30ff\u4e00-\u9fff]{4}", RegexOptions.Compiled);
 
         void Finish()
         {
@@ -2590,10 +2592,15 @@ namespace FurysAddonChecker
             lines[addon.Manifest.Rel] = addon.Manifest.Lines;
             foreach (var x in xmlLines) lines[x.Key] = x.Value;
             var kept = new List<Finding>();
+            var noReason = new List<string>();
             foreach (Finding x in report.Findings)
             {
                 string[] text;
-                if (x.Line > 0 && lines.TryGetValue(x.File, out text) && (Suppressed(text, x.Line, x.Rule) || Suppressed(text, x.Line - 1, x.Rule))) continue;
+                if (x.Line > 0 && lines.TryGetValue(x.File, out text) && OnPurpose(text, x, Rules, noReason))
+                {
+                    report.OnPurpose++;
+                    continue;
+                }
                 bool skip = false;
                 foreach (SkipEntry s in Rules.Skips)
                 {
@@ -2613,17 +2620,51 @@ namespace FurysAddonChecker
                 report.Counts.TryGetValue(x.Rule, out c);
                 report.Counts[x.Rule] = c + 1;
             }
+            if (report.OnPurpose > 0) report.Notes.Add("On purpose: " + report.OnPurpose.ToString(CultureInfo.InvariantCulture) + " left out, marked check-ok with a reason in the code.");
+            if (noReason.Count > 0) report.Notes.Add("A check-ok without a reason doesn't count: " + string.Join(", ", noReason.ToArray()) + ".");
         }
 
-        static bool Suppressed(string[] text, int line, string rule)
+        // A finding is on purpose when its line, or a comment of its own right above it, says so and why.
+        static bool OnPurpose(string[] text, Finding x, Catalog rules, List<string> noReason)
+        {
+            return Marked(text, x.Line, x, rules, noReason) || (OnlyComment(text, x.Line - 1) && Marked(text, x.Line - 1, x, rules, noReason));
+        }
+
+        static bool OnlyComment(string[] text, int line)
+        {
+            if (line < 1 || line > text.Length) return false;
+            string t = text[line - 1].TrimStart();
+            return t.StartsWith("--", StringComparison.Ordinal) || t.StartsWith("<!--", StringComparison.Ordinal) || t.StartsWith("#", StringComparison.Ordinal);
+        }
+
+        static bool Marked(string[] text, int line, Finding x, Catalog rules, List<string> noReason)
         {
             if (line < 1 || line > text.Length) return false;
             Match m = CheckOk.Match(text[line - 1]);
-            if (!m.Success) return false;
+            if (!m.Success)
+            {
+                // The older mark for these three rules, on the line itself.
+                if (line != x.Line || (x.Rule != "handler-in-loop" && x.Rule != "nested-deep" && x.Rule != "loop-not-lookup")) return false;
+                m = LeanOk.Match(text[line - 1]);
+                if (!m.Success) return false;
+            }
+            bool names = false, mine = false;
             string rest = m.Groups[1].Value.Trim();
-            if (rest.Length == 0) return true;
-            foreach (string id in rest.Split(new[] { ' ', ',' }, StringSplitOptions.RemoveEmptyEntries)) if (id == rule) return true;
-            return !Regex.IsMatch(rest, @"^[a-z0-9-]+([ ,]+[a-z0-9-]+)*$");
+            for (Match id = RuleName.Match(rest); id.Success; id = RuleName.Match(rest))
+            {
+                bool colon = id.Groups[2].Value == ":";
+                // A name with a colon that is no rule here may be one in another rules file. It silences nothing here.
+                if (rules.Get(id.Groups[1].Value) == null && !(colon && id.Groups[1].Value.Contains("-"))) break;
+                names = true;
+                if (id.Groups[1].Value == x.Rule) mine = true;
+                rest = rest.Substring(id.Length).Trim();
+                if (colon) break;
+            }
+            if (names && !mine) return false;
+            if (Reason.IsMatch(rest)) return true;
+            string place = x.File + ":" + line.ToString(CultureInfo.InvariantCulture);
+            if (!noReason.Contains(place)) noReason.Add(place);
+            return false;
         }
 
         public static int LevelRank(string level)
@@ -2669,6 +2710,7 @@ namespace FurysAddonChecker
                 sb.Append(a == 0 ? "\n" : ",\n");
                 sb.Append("    { \"name\": ").Append(Q(r.Name)).Append(", \"version\": ").Append(Q(r.Version ?? ""));
                 sb.Append(", \"files\": ").Append(r.Files).Append(", \"lines\": ").Append(r.Lines);
+                sb.Append(", \"onPurpose\": ").Append(r.OnPurpose);
                 sb.Append(",\n      \"counts\": {");
                 bool first = true;
                 foreach (var kv in r.Counts)
@@ -2711,13 +2753,14 @@ namespace FurysAddonChecker
         // The fix list: a few lines for the AI assistant, then one row per finding, tabs between columns.
         public static string FixList(List<AddonReport> reports, string helper, Catalog c, DateTime checkedAt, Func<AddonReport, Finding, bool> keep)
         {
-            int must = 0, should = 0, tidy = 0;
+            int must = 0, should = 0, tidy = 0, onPurpose = 0;
             var rows = new List<string>();
             bool several = reports.Count > 1;
             var names = new List<string>();
             foreach (AddonReport r in reports)
             {
                 names.Add((r.Name + " " + (r.Version ?? "")).Trim());
+                onPurpose += r.OnPurpose;
                 foreach (Finding x in r.Findings)
                 {
                     if (keep != null && !keep(r, x)) continue;
@@ -2734,6 +2777,7 @@ namespace FurysAddonChecker
             sb.Append("FIX LIST: ").Append(string.Join(", ", names.ToArray())).Append('\n');
             sb.AppendFormat(CultureInfo.InvariantCulture, "Checked {0} by Fury's Addon Test Bench {1}, rules {2}. {3} must fix, {4} should fix, {5} tidy.\n",
                 checkedAt.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture), helper, c.Version, must, should, tidy);
+            if (onPurpose > 0) sb.AppendFormat(CultureInfo.InvariantCulture, "Left out: {0} marked in the code as on purpose (check-ok).\n", onPurpose);
             sb.Append('\n');
             sb.Append("For an AI assistant: fix every line below, in the file and at the line given. Change nothing else.\n");
             sb.Append("Keep what the addon does the same unless a fix says otherwise. Do the MUST lines first.\n");
@@ -2772,6 +2816,7 @@ namespace FurysAddonChecker
                     body.Append(" },\n");
                 }
                 body.Append("      },\n");
+                if (r.OnPurpose > 0) body.Append("      onPurpose = ").Append(r.OnPurpose).Append(",\n");
                 if (r.Findings.Count > n) body.Append("      more = ").Append(r.Findings.Count - n).Append(",\n");
                 body.Append("    },\n");
             }

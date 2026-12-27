@@ -50,7 +50,7 @@ local function RefreshSoon()
     refreshSoon = true
     zo_callLater(function()
         refreshSoon = false
-        pcall(C.RefreshView, "errors")   -- check-ok no-pcall
+        pcall(C.RefreshView, "errors")   -- check-ok no-pcall: a broken window must not stop the catching
     end, 500)
 end
 
