@@ -19,6 +19,7 @@ namespace FurysAddonChecker
     static class Program
     {
         public const string Title = "Fury's Addon Test Bench";
+        public static readonly string Version = typeof(Program).Assembly.GetName().Version.ToString(3);
 
         [STAThread]
         static int Main(string[] args)

@@ -6,3 +6,6 @@ bench/bin/lua
 bench/local.sh
 __pycache__/
 *.pyc
+FurysTools/bin/
+FurysTools/obj/
+FurysTools/out/

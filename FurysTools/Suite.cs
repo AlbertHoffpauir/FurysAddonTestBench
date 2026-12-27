@@ -1,0 +1,96 @@
+// The list of tools: one entry per addon, with the buttons it gets.
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace FurysTools
+{
+    // How a tool's run ended: the line to show, and the file to open when it worked.
+    sealed class Outcome
+    {
+        public bool Ok;
+        public string Text, File;
+
+        public static Outcome Done(string text, string file) { return new Outcome { Ok = true, Text = text, File = file }; }
+        public static Outcome Failed(string text) { return new Outcome { Text = text }; }
+    }
+
+    // One button of a tool.
+    sealed class ToolAction
+    {
+        public string Id, Button, Tip;
+        public Func<Places, Outcome> Run;   // null for the Test Bench, which opens its own window
+    }
+
+    sealed class Tool
+    {
+        public string Id, Name, About;
+        public string Addon, AddonName, AddonPage;   // the addon it reads from; null when it needs none
+        public string NotYet;                        // set while the tool is not inside this version
+        public ToolAction[] Actions = new ToolAction[0];
+
+        public bool AddonMissing { get { return Addon != null && !Places.HasAddon(Addon); } }
+    }
+
+    static class Suite
+    {
+        public const string Bench = "bench";
+        const string Later = "Comes in a later test build. Keep using the one you have.";
+
+        static string Page(int id) { return "https://www.esoui.com/downloads/info" + id; }
+
+        public static readonly Tool[] Tools =
+        {
+            new Tool
+            {
+                Id = "account-sync", Name = "Account Sync", NotYet = Later,
+                About = "Copies your addon settings to your other accounts, with a backup first.",
+                Addon = "FurysAccountSync", AddonName = "Fury's Account Sync", AddonPage = Page(5106)
+            },
+            new Tool
+            {
+                Id = "bench", Name = "Addon Test Bench",
+                About = "Checks addon files for mistakes and lists what to fix. It only reads them.",
+                Actions = new[]
+                {
+                    new ToolAction { Id = Bench, Button = "Open", Tip = "Opens the Test Bench in its own window." }
+                }
+            },
+            new Tool
+            {
+                Id = "character", Name = "Character Toolset",
+                About = "Every account's characters on one board in your browser, or in one Excel file. No game needed.",
+                Addon = "FurysCharacterTracker", AddonName = "Fury's Character Toolset", AddonPage = Page(5078),
+                Actions = new[]
+                {
+                    new ToolAction { Id = "character-board", Button = "Open board", Run = CharacterTools.Board,
+                        Tip = "Builds the character board from your last login and opens it in your browser." },
+                    new ToolAction { Id = "character-excel", Button = "Export to Excel", Run = CharacterTools.Excel,
+                        Tip = "Saves ESO Characters with today's date in Documents\\Elder Scrolls Online and opens it." }
+                }
+            },
+            new Tool
+            {
+                Id = "calendar", Name = "Guild Toolset Calendar Helper", NotYet = Later,
+                About = "Brings your guild's sesh calendar into Guild Toolset's Calendar tab.",
+                Addon = "FurysGuildToolset", AddonName = "Fury's Guild Toolset", AddonPage = Page(5063)
+            },
+            new Tool
+            {
+                Id = "inventory", Name = "Inventory Toolset",
+                About = "Every item you own in one Excel file. In game, click Prepare the Excel file first.",
+                Addon = "FurysInventoryLedger", AddonName = "Fury's Inventory Toolset", AddonPage = Page(5099),
+                Actions = new[]
+                {
+                    new ToolAction { Id = "inventory-excel", Button = "Export to Excel", Run = InventoryTools.Excel,
+                        Tip = "Saves ESO Inventory with today's date on your Desktop and opens it." }
+                }
+            }
+        };
+
+        public static ToolAction FindAction(string id)
+        {
+            return Tools.SelectMany(t => t.Actions).FirstOrDefault(a => string.Equals(a.Id, id, StringComparison.OrdinalIgnoreCase));
+        }
+    }
+}

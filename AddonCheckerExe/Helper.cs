@@ -125,7 +125,7 @@ namespace FurysAddonChecker
 
     static class Helper
     {
-        public static readonly string Version = Assembly.GetExecutingAssembly().GetName().Version.ToString(3);
+        public static readonly string Version = Program.Version;
         public static readonly Encoding Utf8 = new UTF8Encoding(false);
 
         // Where the game reads the results: the in-game addon's folder and the Lua name of its table. The second

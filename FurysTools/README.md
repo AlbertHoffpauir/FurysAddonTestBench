@@ -1,0 +1,22 @@
+# Fury's Tools: every Windows tool in one program
+
+The source of `FurysTools.exe`, one place on your PC for the Windows tools that go with Fury's addons. **This is a
+test build.** Inside so far: the Addon Test Bench, the Character Toolset board and Excel export, and the Inventory
+Toolset Excel export.
+
+- Nothing is on until you turn it on, and you can turn it off again.
+- **Set it up** copies the program to `Documents\Elder Scrolls Online\Fury's Tools`, the same folder for everyone.
+  Your choices (`choices.json`) and `log.txt` are there too.
+- **Copy details for help** copies the version, folders, tools and newest log lines, without your Windows user name.
+- This version never goes online. It opens a web page only when you click a button that says so.
+- It never changes your addons or their saved data. It writes only the files listed at the top of `Program.cs`.
+- An optional personal list of other programs can sit in your own Windows app folder. See `PersonalList.cs`.
+- It needs nothing installed: it uses the .NET Framework 4.8 that Windows 10 and 11 come with.
+
+Build it yourself with the .NET SDK 8 or newer, on any system:
+
+    cd FurysTools
+    dotnet build -c Release -o out
+
+`Viewer/viewer.html` is a copy of the page in Fury's Character Toolset (`WindowsTools/Viewer`). Change it there and
+copy it here.
