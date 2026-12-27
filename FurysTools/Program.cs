@@ -1,5 +1,6 @@
 // Fury's Tools: every Windows tool for Fury's Elder Scrolls Online addons in one program.
-// This version never goes online. It opens a web page in your browser only when you click a button that says so.
+// It goes online only when you click Check for updates (see Updater.cs), and opens a web page in your browser only
+// when you click a button that says so.
 //
 // Files it writes: its own folder Documents\Elder Scrolls Online\Fury's Tools (choices and log), and what each
 // tool makes: "ESO Characters <date>.csv" and "Fury's Character Tracker.html" in Documents\Elder Scrolls Online,

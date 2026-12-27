@@ -8,7 +8,10 @@ Toolset Excel export.
 - **Set it up** copies the program to `Documents\Elder Scrolls Online\Fury's Tools`, the same folder for everyone.
   Your choices (`choices.json`) and `log.txt` are there too.
 - **Copy details for help** copies the version, folders, tools and newest log lines, without your Windows user name.
-- This version never goes online. It opens a web page only when you click a button that says so.
+- It goes online only when you click **Check for updates**. That asks furyous.me for the newest version, and a yes
+  from you downloads it, checks its size and SHA-256 against the site's version file, and swaps it in. If that can't
+  be done, nothing changes and it offers to open the site, where you download the same single file yourself.
+- It opens a web page only when you click a button that says so.
 - It never changes your addons or their saved data. It writes only the files listed at the top of `Program.cs`.
 - An optional personal list of other programs can sit in your own Windows app folder. See `PersonalList.cs`.
 - It needs nothing installed: it uses the .NET Framework 4.8 that Windows 10 and 11 come with.

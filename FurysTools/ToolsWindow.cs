@@ -7,6 +7,7 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using FurysAddonChecker;
 
@@ -27,6 +28,7 @@ namespace FurysTools
         readonly ToolTip tip;
         Panel list;
         TextBox logBox;
+        Button update;
         bool personalHidden;   // until the window is opened again
 
         bool Testing { get { return selfTest != ""; } }
@@ -71,6 +73,9 @@ namespace FurysTools
             Button copy = Place(this, look.MakeButton("Copy details for help", new Rectangle(178, 540, 190, ButtonHeight), look.Normal), BottomLeft,
                 "Copies the version, your folders, your tools and the newest log lines, without your Windows user name. Paste it where you ask for help.");
             copy.Click += (s, e) => Guard(CopyDetails);
+            update = Place(this, look.MakeButton("Check for updates", new Rectangle(376, 540, 170, ButtonHeight), look.Normal), BottomLeft,
+                "Asks furyous.me for the newest version. This is the only time the program goes online, and nothing is replaced until you say yes.");
+            update.Click += (s, e) => CheckForUpdates();
             logBox = Place(this, new TextBox
             {
                 Bounds = new Rectangle(Side, 584, 860, 100), Multiline = true, ScrollBars = ScrollBars.Vertical, ReadOnly = true,
@@ -80,6 +85,7 @@ namespace FurysTools
 
         void Open()
         {
+            Updater.CleanUp();
             FillList();
             Say(choices.On.Count == 0 ? "Turn on the tools you want. You can turn them off again any time." : "Click a tool to run it.");
             if (Testing) RunSelfTest();
@@ -314,6 +320,45 @@ namespace FurysTools
             if (MessageBox.Show(this, ask, Program.Title, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
             PersonalList.Write(PersonalList.Read().Where(o => o.Name != p.Name || o.Path != p.Path));
             Later(FillList);
+        }
+
+        // ---- updates ----
+
+        // Going online happens away from the window, so a slow connection never freezes it.
+        async void CheckForUpdates()
+        {
+            update.Enabled = false;
+            try
+            {
+                Say("Asking furyous.me for the newest version...");
+                Release newest = await Task.Run(() => Updater.Newest());
+                if (IsDisposed) return;
+                if (!newest.IsNewer)
+                {
+                    Report("You have the newest version, " + Program.Version + ".");
+                    return;
+                }
+                string ask = "Version " + newest.Version + " is out. You have " + Program.Version + ".\n\nUpdate now? Fury's Tools closes and opens again.";
+                if (MessageBox.Show(this, ask, Program.Title, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
+                Say("Downloading version " + newest.Version + "...");
+                await Task.Run(() => Updater.Download(newest));
+                if (IsDisposed) return;
+                Updater.Swap();
+                Report("Updated from " + Program.Version + " to " + newest.Version + ".");
+                using (Process.Start(new ProcessStartInfo(Application.ExecutablePath) { UseShellExecute = false })) { }
+                Close();
+            }
+            catch (UpdateProblem e) { if (!IsDisposed) Guard(() => OfferPage(e.Message)); }
+            catch (Exception e) { if (!IsDisposed) Guard(() => { throw new InvalidOperationException(e.Message, e); }); }
+            finally { if (!IsDisposed) update.Enabled = true; }
+        }
+
+        // When it can't update itself, the player downloads the same single file by hand.
+        void OfferPage(string why)
+        {
+            Report("No update: " + why);
+            string ask = why + " Nothing was changed.\n\nOpen furyous.me to download the newest version yourself?";
+            if (MessageBox.Show(this, ask, Program.Title, MessageBoxButtons.OKCancel, MessageBoxIcon.Information) == DialogResult.OK) Places.Open(Updater.Page);
         }
 
         // ---- messages, log, help ----
