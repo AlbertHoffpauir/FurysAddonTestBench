@@ -102,12 +102,24 @@ namespace FurysTools
 
         // ---- Excel ----
 
-        public static Outcome Excel(Places places)
+        public static List<string> SavedFiles { get { return SavedRows.Existing(Addon); } }
+
+        public static Outcome Excel(Places places) { return Save(Dated(places)); }
+
+        // Always the same file. While Excel has it open it can't be replaced, and a dated one is saved beside it.
+        public static Outcome SaveAlways(Places places)
+        {
+            try { return Save(Path.Combine(places.EsoFolder, "ESO Characters.csv")); }
+            catch (IOException) { return Save(Dated(places)); }
+        }
+
+        static string Dated(Places places) { return Path.Combine(places.EsoFolder, "ESO Characters " + SavedRows.Stamp + ".csv"); }
+
+        static Outcome Save(string target)
         {
             int leftOut;
-            List<string> rows = Rows(SavedRows.Existing(Addon), out leftOut);
+            List<string> rows = Rows(SavedFiles, out leftOut);
             if (rows.Count <= 1) return Outcome.Failed(NoData);
-            string target = Path.Combine(places.EsoFolder, "ESO Characters " + SavedRows.Stamp + ".csv");
             SavedRows.WriteCsv(target, rows);
             string note = leftOut == 0 ? "" : " Left out " + SavedRows.Count(leftOut, "account", "accounts")
                 + " saved by another version of the addon: log in on each once to add them.";

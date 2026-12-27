@@ -16,6 +16,12 @@ namespace FurysTools
         public static Outcome Failed(string text) { return new Outcome { Text = text }; }
     }
 
+    // A reason for the player, not a fault in the program.
+    sealed class ToolProblem : Exception
+    {
+        public ToolProblem(string text) : base(text) { }
+    }
+
     // One button of a tool.
     sealed class ToolAction
     {
@@ -30,6 +36,9 @@ namespace FurysTools
         public string Addon, AddonName, AddonPage;   // the addon it reads from; null when it needs none
         public string NotYet;                        // set while the tool is not inside this version
         public ToolAction[] Actions = new ToolAction[0];
+        public Func<bool> IsOnNow;                   // set when the tool runs by itself: is it on in Windows?
+        public Action<bool> Switch;                  // and what turns it on or off there
+        public Func<string> Note = () => "";         // a second line about it, "\n" first
 
         public bool AddonMissing { get { return Addon != null && !Places.HasAddon(Addon); } }
     }
@@ -74,6 +83,13 @@ namespace FurysTools
                     new ToolAction { Id = "character-excel", Button = "Export to Excel", Run = CharacterTools.Excel,
                         Tip = "Saves ESO Characters with today's date in Documents\\Elder Scrolls Online and opens it." }
                 }
+            },
+            new Tool
+            {
+                Id = "auto-export", Name = "Character Toolset Auto Export",
+                About = "Saves ESO Characters.csv by itself after you click Export to Excel in game.",
+                Addon = "FurysCharacterTracker", AddonName = "Fury's Character Toolset", AddonPage = Page(5078),
+                IsOnNow = () => AutoExport.IsOn, Switch = AutoExport.Switch, Note = () => AutoExport.Note
             },
             new Tool
             {

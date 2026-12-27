@@ -331,9 +331,9 @@ namespace FurysTools
                 Main = Main, Others = others.CheckedItems.Cast<string>().ToList(), Files = addons.CheckedItems.Cast<ListViewItem>().Select(r => r.Text).ToList(),
                 LayoutFrom = layoutBox.Checked ? characterBox.SelectedItem as string : null
             };
-            if (order.Main == null) throw new SyncProblem("There is no account to copy from yet. Log in once with your main account.");
-            if (order.Others.Count == 0) throw new SyncProblem("Tick at least one account under 'Copy to these accounts' first.");
-            if (order.Files.Count == 0 && order.LayoutFrom == null) throw new SyncProblem("Tick at least one addon, or the chat, meters, quest tracker and HUD box.");
+            if (order.Main == null) throw new ToolProblem("There is no account to copy from yet. Log in once with your main account.");
+            if (order.Others.Count == 0) throw new ToolProblem("Tick at least one account under 'Copy to these accounts' first.");
+            if (order.Files.Count == 0 && order.LayoutFrom == null) throw new ToolProblem("Tick at least one addon, or the chat, meters, quest tracker and HUD box.");
             // The folder is read again, so the preview matches the files as they are right now.
             Busy(() =>
             {
@@ -377,7 +377,7 @@ namespace FurysTools
         {
             if (plan == null)
             {
-                throw new SyncProblem("Press Preview first. It works out what would change, and Apply then writes exactly that. " +
+                throw new ToolProblem("Press Preview first. It works out what would change, and Apply then writes exactly that. " +
                     "Ticking or unticking anything after a preview needs a new preview.");
             }
             NeedGameClosed();
@@ -406,12 +406,12 @@ namespace FurysTools
 
         void RestoreOne()
         {
-            if (addons.SelectedItems.Count == 0) throw new SyncProblem("Click the addon in the list first, so its row is highlighted. Then press this button again.");
+            if (addons.SelectedItems.Count == 0) throw new ToolProblem("Click the addon in the list first, so its row is highlighted. Then press this button again.");
             string name = addons.SelectedItems[0].Text, zip = PickBackup("Pick the backup to take " + name + " from");
             if (zip == null || !Ask("Put " + name + " back the way it was in:\n" + Path.GetFileName(zip) + "\n\nThis is that addon's whole saved " +
                 "file, for every account, settings and data. Anything it saved after that backup is lost. Every other addon stays as it is. " +
                 "Your files as they are now are backed up first.")) return;
-            if (Restore(zip, name) == 0) throw new SyncProblem("That backup doesn't hold " + name + ". Nothing was changed.");
+            if (Restore(zip, name) == 0) throw new ToolProblem("That backup doesn't hold " + name + ". Nothing was changed.");
             Tell(name + " is back the way it was in that backup. Untick it before the next Apply if it should stay that way.");
             Load();
         }
@@ -419,7 +419,7 @@ namespace FurysTools
         string PickBackup(string title)
         {
             NeedGameClosed();
-            if (!SyncBackup.Any(server)) throw new SyncProblem("There are no backups yet. A backup is made every time you press Apply.");
+            if (!SyncBackup.Any(server)) throw new ToolProblem("There are no backups yet. A backup is made every time you press Apply.");
             using (var dlg = new OpenFileDialog { InitialDirectory = server.Backups, Filter = "Backups (*.zip)|*.zip", Title = title })
             {
                 return dlg.ShowDialog(this) == DialogResult.OK ? dlg.FileName : null;
@@ -441,7 +441,7 @@ namespace FurysTools
                 {
                     Say("That backup couldn't be put back: " + e.Message + " Putting your files back the way they were.");
                     SyncBackup.Restore(server, now);
-                    throw new SyncProblem("That backup couldn't be put back, so nothing was changed. " + e.Message);
+                    throw new ToolProblem("That backup couldn't be put back, so nothing was changed. " + e.Message);
                 }
             });
             return count;
@@ -466,7 +466,7 @@ namespace FurysTools
         // The game writes its saved files when it closes, so anything changed before that would be lost.
         void NeedGameClosed()
         {
-            if (ShowGame()) throw new SyncProblem("The game is running. Close it completely first, then try again.");
+            if (ShowGame()) throw new ToolProblem("The game is running. Close it completely first, then try again.");
         }
 
         // This log names accounts, so it is a file of its own and never part of Copy details for help.
@@ -501,7 +501,7 @@ namespace FurysTools
         void Guard(Action work)
         {
             try { work(); }
-            catch (SyncProblem e) { Tell(e.Message); }
+            catch (ToolProblem e) { Tell(e.Message); }
             catch (Exception e) { Tell("Something went wrong: " + e.Message); }
         }
     }

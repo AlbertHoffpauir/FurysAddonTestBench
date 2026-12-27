@@ -6,10 +6,12 @@
 // tool makes: "ESO Characters <date>.csv" and "Fury's Character Tracker.html" in Documents\Elder Scrolls Online,
 // "ESO Inventory <date>.csv" on the Desktop, and the Addon Test Bench's own files. Account Sync changes the game's
 // SavedVariables when you press Apply or restore a backup, and keeps its backups and choices next to that folder.
+// Auto Export, while on, saves "ESO Characters.csv" there and has a task in Windows' Task Scheduler.
 // Set it up adds a Start menu entry, and a desktop shortcut if you say yes.
 //
 //   -Tool <id>          runs one tool without the main window (for a shortcut): account-sync, bench,
 //                       character-board, character-excel or inventory-excel
+//                       (auto-export-watch is what Auto Export's task starts)
 //   -SelfTest <folder>  for troubleshooting: runs the exports into <folder>, opens nothing, and saves a log and
 //                       pictures of the window there
 using System;
@@ -36,6 +38,7 @@ namespace FurysTools
             Application.SetCompatibleTextRenderingDefault(false);
             try
             {
+                if (tool == AutoExport.WatchId) return AutoExport.Watch();
                 if (tool != "") return RunOne(tool);
                 if (selfTest != "") selfTest = Path.GetFullPath(selfTest);
                 using (var window = new ToolsWindow(selfTest))

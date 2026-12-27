@@ -117,7 +117,7 @@ namespace FurysTools
             list.Invalidate();   // nothing of the old rows stays on screen, least of all of a hidden section
         }
 
-        bool IsOn(Tool t) { return t.NotYet == null && choices.On.Contains(t.Id); }
+        bool IsOn(Tool t) { return t.IsOnNow != null ? t.IsOnNow() : t.NotYet == null && choices.On.Contains(t.Id); }
 
         void Heading(string text, ref int top)
         {
@@ -172,7 +172,7 @@ namespace FurysTools
                 return;
             }
             bool on = IsOn(t), missing = t.AddonMissing;
-            Panel row = Row(t.Name, missing ? t.About + "\nNeeds the addon " + t.AddonName + ", which isn't on this PC." : t.About, !on, ref top);
+            Panel row = Row(t.Name, missing ? t.About + "\nNeeds the addon " + t.AddonName + ", which isn't on this PC." : t.About + t.Note(), !on, ref top);
             var buttons = new List<Button>();
             if (missing) buttons.Add(MakeButton("Get the addon", look.Normal, "Opens the addon's ESOUI page in your browser.", () => Places.Open(t.AddonPage)));
             else if (on) buttons.AddRange(t.Actions.Select(a => MakeButton(a.Button, look.Main, a.Tip, () => Run(t, a))));
@@ -184,7 +184,8 @@ namespace FurysTools
 
         void Switch(Tool t, bool on)
         {
-            if (on) choices.On.Add(t.Id);
+            if (t.Switch != null) t.Switch(on);
+            else if (on) choices.On.Add(t.Id);
             else choices.On.Remove(t.Id);
             SaveChoices();
             Later(FillList);   // the clicked button goes away with the old list, so its click has to end first
@@ -253,12 +254,14 @@ namespace FurysTools
         {
             string target = Places.SharedProgram;
             Directory.CreateDirectory(Places.Shared);
+            bool waiting = AutoExport.Stop();
             try { File.Copy(Application.ExecutablePath, target, true); }
             catch (Exception e) when (File.Exists(target) && (e is IOException || e is UnauthorizedAccessException))
             {
                 Info("The Fury's Tools in that folder is open. Close it, then click Set it up again.");
                 return;
             }
+            finally { if (waiting) AutoExport.Resume(); }
             Report("Fury's Tools " + Program.Version + " is in its folder.");
             AddToStartMenu();
             if (!File.Exists(Shortcuts.Desktop) && MessageBox.Show(this, "Put a shortcut on your desktop too?", Program.Title,
@@ -395,6 +398,7 @@ namespace FurysTools
                 await Task.Run(() => Updater.Download(newest));
                 if (IsDisposed) return;
                 Updater.Swap();
+                if (AutoExport.Stop()) AutoExport.Resume();   // on the new version
                 Report("Updated from " + Program.Version + " to " + newest.Version + ".");
                 using (Process.Start(new ProcessStartInfo(Application.ExecutablePath) { UseShellExecute = false })) { }
                 Close();
@@ -431,6 +435,7 @@ namespace FurysTools
         void Guard(Action work)
         {
             try { work(); }
+            catch (ToolProblem e) { Info(e.Message); }
             catch (Exception e)
             {
                 Problems++;
@@ -485,7 +490,7 @@ namespace FurysTools
             Guard(() =>
             {
                 Picture("selftest-window-first.png");
-                foreach (Tool t in Suite.Tools.Where(t => t.NotYet == null)) choices.On.Add(t.Id);
+                foreach (Tool t in Suite.Tools.Where(t => t.NotYet == null && t.Switch == null)) choices.On.Add(t.Id);
                 FillList();
                 var places = new Places { EsoFolder = selfTest, Desktop = selfTest };
                 foreach (ToolAction a in Suite.Tools.SelectMany(t => t.Actions).Where(a => a.Run != null))

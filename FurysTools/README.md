@@ -1,8 +1,8 @@
 # Fury's Tools: every Windows tool in one program
 
 The source of `FurysTools.exe`, one place on your PC for the Windows tools that go with Fury's addons. **This is a
-test build.** Inside so far: Account Sync, the Addon Test Bench, the Character Toolset board and Excel export, and
-the Inventory Toolset Excel export.
+test build.** Inside so far: Account Sync, the Addon Test Bench, the Character Toolset board, Excel export and
+Auto Export, and the Inventory Toolset Excel export.
 
 - Nothing is on until you turn it on, and you can turn it off again.
 - **Set it up** copies the program to `Documents\Elder Scrolls Online\Fury's Tools`, the same folder for everyone,
@@ -17,6 +17,9 @@ the Inventory Toolset Excel export.
   restore a backup: it shows the changes first, backs up the whole SavedVariables folder, and puts everything back if
   a file can't be written. It uses the same backups and remembered choices as the script version. Its own log,
   `account-sync-log.txt`, names your accounts, so Copy details for help never includes it.
+- **Character Toolset Auto Export** saves `ESO Characters.csv` a few seconds after you click Export to Excel in game.
+  While it is on, a second copy of the program waits in the background, started at sign-in by the task "Fury's Character
+  Toolset Auto Export" in Windows' Task Scheduler. It takes the place of the script version's task. Turn off removes it.
 - Every file it writes is listed at the top of `Program.cs`.
 - An optional personal list of other programs can sit in your own Windows app folder. See `PersonalList.cs`.
 - It needs nothing installed: it uses the .NET Framework 4.8 that Windows 10 and 11 come with.

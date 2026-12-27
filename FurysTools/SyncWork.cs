@@ -80,12 +80,6 @@ namespace FurysTools
         static string Text(IEnumerable<string> values) { return "[" + string.Join(", ", values.Select(Json.Quote)) + "]"; }
     }
 
-    // A reason for the player, not a fault in the program.
-    sealed class SyncProblem : Exception
-    {
-        public SyncProblem(string text) : base(text) { }
-    }
-
     static class SyncBackup
     {
         const string Pattern = "SavedVariables *.zip";
@@ -125,7 +119,7 @@ namespace FurysTools
                 foreach (ZipArchiveEntry entry in archive.Entries.Where(e => e.Name != "" && (only == null || SyncFolder.Same(e.FullName, only))))
                 {
                     string target = Path.GetFullPath(Path.Combine(root, entry.FullName));
-                    if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase)) throw new SyncProblem("That zip isn't a backup made by Account Sync.");
+                    if (!target.StartsWith(root, StringComparison.OrdinalIgnoreCase)) throw new ToolProblem("That zip isn't a backup made by Account Sync.");
                     Directory.CreateDirectory(Path.GetDirectoryName(target));
                     entry.ExtractToFile(target, true);
                     count++;
@@ -152,7 +146,7 @@ namespace FurysTools
         {
             foreach (FileChange c in plan)
             {
-                if (SavedFile.ReadText(c.Path) != c.OldText) throw new SyncProblem(c.Name + " changed since the preview. Press Preview again.");
+                if (SavedFile.ReadText(c.Path) != c.OldText) throw new ToolProblem(c.Name + " changed since the preview. Press Preview again.");
             }
             string backup = SyncBackup.Make(server);
             say("Backed up the SavedVariables folder to " + backup);
@@ -168,7 +162,7 @@ namespace FurysTools
             {
                 say("Problem: " + e.Message + " Putting every file back from the backup.");
                 SyncBackup.Restore(server, backup);
-                throw new SyncProblem("Nothing was changed: " + e.Message + " Everything was put back from the backup.");
+                throw new ToolProblem("Nothing was changed: " + e.Message + " Everything was put back from the backup.");
             }
             SyncBackup.Prune(server);
             return backup;
