@@ -87,7 +87,7 @@ function clickThrough(w, bring, depth)
                     E.step = label
                     P.click(c)
                     E.advance(200)
-                    if E.fit and not w:IsHidden() then E.fit.scan(w, name) end
+                    if E.fit and not w:IsHidden() then E.fit.scan(w, name) E.fit.over(w, name) end
                     n, again = n + 1, true      -- the click may have made or shown more
                     if depth < 3 then
                         for _, other in ipairs(windows()) do

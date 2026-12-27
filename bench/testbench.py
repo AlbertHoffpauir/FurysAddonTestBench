@@ -41,6 +41,7 @@ TOLD = [
     ("fail", "WRONG RESULT", "a check expected something else"),
     ("misuse", "REFUSED BY THE GAME", "the game would refuse or ignore this"),
     ("fit", "TEXT DOES NOT FIT", "a text is wider than its room"),
+    ("over", "TEXT OVER TEXT", "a text lies over another text or over a button"),
     ("look", "WORTH A LOOK", "for a person to judge"),
 ]
 QUIET = ("engine", "game", "blind", "unknown")    # the bench's own limits: counted, listed with --all
@@ -331,7 +332,7 @@ def main():
             results.append((lang, key, result, crash))
             tell(results[-1:], a.all)
     bad = sum(1 for _, _, r, c in results if c is not None) + sum(
-        1 for _, _, r, c in results if r for f in r["findings"] if f["kind"] in ("error", "setup", "fail", "misuse", "fit") and not limit(f, r))
+        1 for _, _, r, c in results if r for f in r["findings"] if f["kind"] in ("error", "setup", "fail", "misuse", "fit", "over") and not limit(f, r))
     quiet = sum(f["n"] for _, _, r, _ in results if r for f in r["findings"] if f["kind"] in QUIET)
     page(a.report, names, results)
     say("")

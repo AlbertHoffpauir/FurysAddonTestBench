@@ -1,6 +1,7 @@
 -- fit.lua: does the text fit? Looks at every shown label under a window and says where a text is cut off, runs out
 -- of its box, or sticks out of its window. Only worth its name with the real letter widths (BENCH_REAL); with guessed
--- widths it stays silent. What it cannot see: text drawn over other text, and anything about colour or looks.
+-- widths it stays silent. F.over then says where one text lies over another text or over a button. What it cannot
+-- see: anything about colour or looks, and which of two parts the game draws on top.
 local E = ...
 local R = E.real
 local C = E.controls
@@ -60,6 +61,95 @@ function F.scan(top, where)
                         n = n + 1
                         E.finding("fit", name .. " " .. what:match("^%S+ %S+"), ("%s: %s %s."):format(where or top:GetName(), name, what))
                     end
+                end
+            end
+        end
+    end
+    return n
+end
+
+-- ---------------------------------------------------------------- text over text, text over a button
+-- Where the letters are, not the label's box: a label is often wider or higher than its text, and a wrapped text
+-- can run below its box.
+local function letters(c)
+    local tw, th = c:GetTextWidth(), c:GetTextHeight()
+    if tw <= 0 or th <= 0 then return end
+    local l, t, r, b = c:GetLeft(), c:GetTop(), c:GetRight(), c:GetBottom()
+    local w = r - l
+    if w > 0 and tw > w then tw = w end
+    local h = c.GetHorizontalAlignment and c:GetHorizontalAlignment()
+    local x = l
+    if w > 0 and h == TEXT_ALIGN_RIGHT then x = r - tw elseif w > 0 and h == TEXT_ALIGN_CENTER then x = l + (w - tw) / 2 end
+    local v = c.GetVerticalAlignment and c:GetVerticalAlignment()
+    local y = t
+    if b - t > th and v == TEXT_ALIGN_BOTTOM then y = b - th elseif b - t > th and v == TEXT_ALIGN_CENTER then y = t + (b - t - th) / 2 end
+    return x, y, x + tw, y + th
+end
+local function within(c, other)      -- c sits inside other (a button's own label, a row's own text)
+    local p = c:GetParent()
+    while p do
+        if p == other then return true end
+        p = p:GetParent()
+    end
+    return false
+end
+local function scroller(c, top)
+    local p = c:GetParent()
+    while p and p ~= top do
+        if p:GetType() == CT_SCROLL then return p end
+        p = p:GetParent()
+    end
+end
+local OVER = 4           -- interface units two parts must share each way before it counts
+local overSeen = {}
+
+function F.over(top, where)
+    if not (E.realGame and E.realGame.fonts) then return 0 end
+    local parts = {}
+    for _, c in ipairs(P.under(top)) do
+        if not c:IsHidden() and (c.GetAlpha == nil or c:GetAlpha() > 0) then
+            local kind = c:GetType()
+            local parent = c:GetParent()
+            -- a button's own text is the button: its box stands for it
+            if kind == CT_LABEL and c:GetText() and c:GetText() ~= "" and not (parent and parent:GetType() == CT_BUTTON) then
+                local l, t, r, b = letters(c)
+                if l then parts[#parts + 1] = { c = c, l = l, t = t, r = r, b = b, text = c:GetText(), scroll = scroller(c, top) } end
+            elseif kind == CT_BUTTON and c:GetWidth() > 0 and c:GetHeight() > 0 then
+                parts[#parts + 1] = { c = c, l = c:GetLeft(), t = c:GetTop(), r = c:GetRight(), b = c:GetBottom(), button = true,
+                    scroll = scroller(c, top) }
+            end
+        end
+    end
+    -- what scrolls shows only inside its scroll box: the rest of it is cut away and covers nothing
+    local kept = {}
+    for _, part in ipairs(parts) do
+        local sc = part.scroll
+        if sc then
+            part.l, part.t = math.max(part.l, sc:GetLeft()), math.max(part.t, sc:GetTop())
+            part.r, part.b = math.min(part.r, sc:GetRight()), math.min(part.b, sc:GetBottom())
+        end
+        if part.r > part.l and part.b > part.t then kept[#kept + 1] = part end
+    end
+    parts = kept
+    table.sort(parts, function(a, b) return a.t < b.t end)
+    local n = 0
+    for i, a in ipairs(parts) do
+        for j = i + 1, #parts do
+            local b = parts[j]
+            if b.t >= a.b - OVER then break end
+            if not (a.button and b.button)
+                and math.min(a.r, b.r) - math.max(a.l, b.l) > OVER and math.min(a.b, b.b) - math.max(a.t, b.t) > OVER
+                and not within(a.c, b.c) and not within(b.c, a.c) then
+                local x, y = a.button and b or a, a.button and a or b      -- x is always a text
+                local xn = x.c:GetName() ~= "" and x.c:GetName() or "a label without a name"
+                local yn = y.c:GetName() ~= "" and y.c:GetName() or (y.button and "a button without a name" or "a label without a name")
+                local key = xn .. "\0" .. yn .. "\0" .. x.text .. "\0" .. (y.text or "")
+                if not overSeen[key] then
+                    overSeen[key] = true
+                    n = n + 1
+                    local what = y.button and ("lies over the button %s"):format(yn) or ("lies over the text %q (%s)"):format(short(y.text), yn)
+                    E.finding("over", key, ("%s: %s %q %s; they share %d by %d."):format(where or top:GetName(), xn,
+                        short(x.text), what, math.min(a.r, b.r) - math.max(a.l, b.l), math.min(a.b, b.b) - math.max(a.t, b.t)))
                 end
             end
         end
