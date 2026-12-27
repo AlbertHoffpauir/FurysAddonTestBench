@@ -493,9 +493,11 @@ local function frame()
             E.call(u.fn, now)
         end
     end
-    for t in R.pairs(AN.playing) do
+    local playing = {}          -- a copy: a handler may start or stop a timeline while these are walked
+    for t in R.pairs(AN.playing) do playing[#playing + 1] = t end
+    for _, t in ipairs(playing) do
         local ts = tstate[t]
-        if ts.playing and ts.ends <= now then
+        if AN.playing[t] and ts.playing and ts.ends <= now then
             ts.progress = ts.backward and 0 or 1
             for _, cb in ipairs(ts.callbacks) do E.call(cb.fn, t) end
             stopTimeline(t, true)
