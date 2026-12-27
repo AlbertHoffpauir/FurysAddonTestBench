@@ -134,7 +134,7 @@ namespace FurysTools
                 Bounds = new Rectangle(0, top, list.ClientSize.Width - SystemInformation.VerticalScrollBarWidth, RowHeight), BackColor = look.Stripe
             }, TopWide);
             Place(row, look.MakeLabel(name, new Rectangle(14, 7, row.Width - 28, 20), dim ? look.Sub : look.Text, look.Bold), TopWide);
-            Place(row, look.MakeLabel(about, new Rectangle(14, 27, row.Width - 28, 37), dim ? look.Muted : look.Sub, look.Body), TopWide);
+            Place(row, look.MakeLabel(about, new Rectangle(14, 27, row.Width - 28, 38), dim ? look.Muted : look.Sub, look.Body), TopWide);
             top += RowHeight + RowGap;
             return row;
         }
@@ -239,7 +239,7 @@ namespace FurysTools
         void SetUpRow(ref int top)
         {
             Panel row = Row("Put Fury's Tools in its own folder",
-                "Copies it to Documents\\Elder Scrolls Online\\Fury's Tools, the same place for everyone, and adds it to your Start menu.", false, ref top);
+                "Copies it to Documents\\Elder Scrolls Online\\Fury's Tools and adds it to your Start menu.", false, ref top);
             Buttons(row,
                 MakeButton("Set it up", look.Main, "Copies the program, adds it to your Start menu and opens the copy. You can delete the downloaded file after that.", SetUp),
                 MakeButton("Not now", look.Normal, "Hides this. The program runs from where it is.", () =>
