@@ -32,6 +32,8 @@ K.same("shielded", L.shield, "6,000")
 K.has("healing received", L.healed, "38k")
 K.same("biggest hit", L.biggest, "2,000")
 K.same("how it ended", rec.details.result, "Killed")
--- The list by attack counts only hits that did damage: 19 and 4 here. Reported, not judged: it may be meant that way.
+-- The list by attack counts a hit that a shield soaked whole as a hit with 0 damage (Tank Toolset 2026.12.27.03; before
+-- that it left such hits out: 19 and 4 here). MEASURED: the game sends such a hit with 0 damage, beside the shield's own line.
 local a = rec.details.abilities[1]
-E.finding("look", "tank ability list under a shield", ("Fights tab, damage by attack: %s shows %d hits, %d blocked, while the line above says 5 / 20. A blocked hit that a shield soaks whole is in the top line and not in this list."):format(a.name, a.hits, a.blocked))
+K.same("damage by attack: hits", a.hits, 20)
+K.same("damage by attack: blocked", a.blocked, 5)
