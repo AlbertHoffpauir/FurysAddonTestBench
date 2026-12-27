@@ -111,7 +111,15 @@ local function relative(v, control)
     if v == nil then return nil end
     local s = S[control]
     local name = controlName(v, s.parent, control)
-    return C.byName[name] or name   -- a name: the control comes later in the file, the layout looks it up then
+    local found = C.byName[name]
+    if found then return found end
+    -- MEASURED in the game (Dec 27): a part anchored to a part that comes later in the file is anchored to its
+    -- parent instead; the game does not look the name up again.
+    E.count("anchors to a control that does not exist yet (the game uses the parent)")
+    if S[control].by then
+        E.finding("misuse", "anchor to later part " .. name, ("%s is anchored to %s, which is made later (or never). The game anchors it to its parent instead."):format(S[control].name, name))
+    end
+    return nil
 end
 
 -- ---------------------------------------------------------------- handlers written in a window file
@@ -145,7 +153,7 @@ function ATTR.mouseEnabled(c, v) S[c].mouse = bool(v) end
 function ATTR.keyboardEnabled(c, v) S[c].keyboard = bool(v) end
 function ATTR.movable(c, v) S[c].movable = bool(v) end
 function ATTR.clampedToScreen(c, v) S[c].clamped = bool(v) end
-function ATTR.resizeToFitDescendents(c, v) S[c].fit = bool(v) end
+function ATTR.resizeToFitDescendents(c, v) c:SetResizeToFitDescendents(bool(v)) end
 function ATTR.excludeFromResizeToFitExtents(c, v) S[c].excludeFit = bool(v) end
 function ATTR.resizeHandleSize(c, v) S[c].resize = num(v, "resizeHandleSize") end
 function ATTR.tier(c, v) S[c].tier = constant(v, "DT_", "tier") end

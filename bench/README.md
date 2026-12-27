@@ -6,7 +6,9 @@ the game written in C. Then it plays: logs in, fights made-up fights with known 
 What a run proves: the addons' own code ran without an error on the game's own interface code, and a journey's numbers
 came out as the journey's author worked them out by hand. What it can't prove: anything the stand-in for the C part
 answers differently from the real game. Every such assumption is marked `PROBE:` in the code, and the calls that only
-got a default answer are listed with every run. Nothing here replaces a test in the game until the two were compared.
+got a default answer are listed with every run. Where the game itself was asked (a small test addon ran its questions
+once in the real game, version 12.1.7), the code says `MEASURED:` and the list is below. Nothing here replaces a test
+in the game for the parts that were not compared.
 
 ## Parts
 
@@ -39,7 +41,9 @@ Options (environment):
 - `BENCH_SCRIPT=<journey.lua>`             what all.sh and game.py run after the plan is made (none = a plain login)
 - `BENCH_SAVED=<SavedVariables folder>`   start with saved data (none = a fresh install)
 - `BENCH_SETTINGS=<UserSettings.txt>`     a real client's settings
-- `BENCH_REAL=<SavedVariables/FurysTestBenchProbe.lua>`  the real game's constants and event numbers from the test addon
+- `BENCH_REAL=<SavedVariables/FurysTestBenchProbe.lua>`  the test addon's answers from a real game: the real numbers of
+  the constants and events, the width of every letter and the line height in 166 fonts, the screen size and interface
+  scale, the player's time zone. Without it those are guesses and the rest of the measured rules still hold.
 - `BENCH_LIBS=<folder>`                   where the libraries are (a copy of the game's AddOns folder will do)
 - `BENCH_FURY=<folder>`                   where the clones of Fury's addon repositories are
 - A `local.sh` beside `all.sh` can set these for one machine; it is not kept in the repository.
@@ -85,6 +89,34 @@ that nothing defines (`unknown`).
 - `IsPlayerActivated()` is true from EVENT_PLAYER_ACTIVATED on; the game's menu waits for it before it shows.
 - A control has `OnShow` / `OnHide` beside OnEffectivelyShown / -Hidden; the game's menu builds its list in OnShow.
 - `SetText` inside an edit box's own OnTextChanged runs the handler again (LibAddonMenu's slider guards against it).
+
+## Measured in the game (Dec 27, 2026, version 12.1.7, PC)
+
+Each of these was a guess of the bench first, and most of the guesses were wrong.
+
+- `SetAnchor` on a point the control already has an anchor on replaces that anchor. Only an anchor on a third, new
+  point is dropped. A window file's own anchors replace the inherited ones.
+- No anchor at all: the control sits at the screen's corner. Two anchors stretch a control only between opposite
+  edges; otherwise it keeps its size and the second anchor places it.
+- Scale multiplies the control's own size and its children's sizes and offsets.
+- Fitting to children: the box around the visible children plus padding, and only a frame later (0 at once).
+- A part anchored to a part that comes later in the file is anchored to its parent instead.
+- `GetAlpha` answers the inherited value. Only buttons take the mouse when nothing is said. An empty label is 0 high.
+- A slider's `SetMinMax` pulls its value into range and tells `OnValueChanged`; a bar's value stops at its maximum.
+- 50 methods of the documentation do not exist (`engine/measured.lua`), nor do 25 functions that are window manager
+  methods only. `loadstring`, `gcinfo`, `table.setn`, `io`, `require` are nil; `print`, `newproxy`, `LoadString` exist.
+- `%f` in a pattern is read as the letter f. `"|n"` is no line break in a label. A lone `|` and a tab take no room.
+- `GetStringWidth` answers in screen pixels, `GetTextWidth` in interface units; of a wrapped text it is the widest line.
+- An addon that so much as reads the name of a private or protected function gets "Attempt to access a private
+  function ... from insecure code". `CopyToClipboard` is private.
+- `RegisterForEvent` under a name that already has that event answers false; the first function stays.
+- `os.date` and `os.time{...}` go by the player's time zone.
+- The console voice chat files are in the game's file list but not loaded on a PC.
+- `zo_strformat`: the forms of `<<1>>` that were asked (plural m, he/she/it, C, G, N, R, r, p, i, X, t).
+
+Not settled: which function runs after `RegisterForUpdate` twice under one name (one measurement with interval 0: both
+calls answered false and the newer function ran); `error()` adds a stack trace to its text in the game and not here;
+`utf8` exists in the game and not here; texts with accents are within about 3% of the game's width, not exact.
 
 ## Group sharing in two runs
 

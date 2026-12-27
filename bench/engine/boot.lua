@@ -65,6 +65,7 @@ E.module("engine/pure")       -- bits, case, digit grouping, ids: the helpers th
 E.module("engine/controls")   -- windows and their parts, layout
 E.module("engine/xml")        -- window files
 E.module("engine/managers")   -- events, timers, animations, the mouse and the keyboard
+E.module("engine/measured")   -- where the game differs from its documentation (measured in the game)
 E.module("engine/saved")      -- saved data, as the game reads and writes it
 E.module("engine/loader")     -- the game's code, then the addons, in the game's order
 E.module("world/world")       -- the player, bags, guilds, mail, a group: what the game calls answer

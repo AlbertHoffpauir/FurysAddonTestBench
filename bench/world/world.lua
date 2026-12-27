@@ -26,7 +26,10 @@ do
         W.cvars["Language.2"] = W.language
     end
 end
-A.GetAPIVersion = function() return E.plan.api or 101052 end
+A.GetAPIVersion = function()   -- with the test addon's file from the real game: that game's number
+    local screen = E.realGame and E.realGame.cases and E.realGame.cases.screen
+    return E.plan.api or (screen and tonumber(screen["#5"] or screen[5])) or 101052
+end
 A.GetDisplayName = function() return W.account end
 A.GetCurrentCharacterId = function() return W.characterId end
 A.GetWorldName = function() return "NA Megaserver" end
@@ -54,7 +57,7 @@ A.IsDebugBuild = function() return false end
 A.IsMinSpecMachine = function() return false end
 A.GetGuiHidden = function() return false end
 A.GuiRender3DPositionToWorldPosition = function(x, y, z) return x, y, z end
-A.GetUIGlobalScale = function() return 1 end
+A.GetUIGlobalScale = function() return E.text.scale or 1 end
 A.GetScreenDimensions = function() return E.controls.screenW, E.controls.screenH end
 A.GetUICustomScale = function() return 1 end
 A.GetUIMousePosition = function() return E.mouseX or 0, E.mouseY or 0 end
@@ -160,3 +163,60 @@ do
         E.count("constants the documentation leaves out, given a made-up value")
     end
 end
+
+-- Times as text. MEASURED in the English game (Dec 27): colons "1:02:05", descriptive "1 hour, 2 minutes, and 5
+-- seconds", the largest unit rounded up ("2 minutes" for 90 s), the clock "2:05 P.M.". PROBE: every other style (they
+-- answer in the nearest measured form and are counted), other languages.
+local UNITS = { { 86400, "day" }, { 3600, "hour" }, { 60, "minute" }, { 1, "second" } }
+local function largest(seconds, short)
+    for _, u in ipairs(UNITS) do
+        if seconds >= u[1] or u[1] == 1 then
+            local n = math.ceil(seconds / u[1])
+            if short then return n .. u[2]:sub(1, 1) end
+            return n .. " " .. u[2] .. (n == 1 and "" or "s")
+        end
+    end
+end
+A.FormatTimeSeconds = function(seconds, style, precision)
+    seconds = math.max(0, tonumber(seconds) or 0)
+    local whole = math.floor(seconds)
+    local d, h, m, s = math.floor(whole / 86400), math.floor(whole % 86400 / 3600), math.floor(whole % 3600 / 60), whole % 60
+    if style == TIME_FORMAT_STYLE_CLOCK_TIME then
+        if precision == TIME_FORMAT_PRECISION_TWENTY_FOUR_HOUR then return ("%d:%02d"):format(h, m), 60 - s end
+        local h12 = h % 12
+        if h12 == 0 then h12 = 12 end
+        return ("%d:%02d %s"):format(h12, m, h < 12 and "A.M." or "P.M."), 60 - s
+    elseif style == TIME_FORMAT_STYLE_DESCRIPTIVE then
+        local parts = {}
+        for i, n in ipairs({ d, h, m, s }) do
+            if n > 0 then parts[#parts + 1] = n .. " " .. UNITS[i][2] .. (n == 1 and "" or "s") end
+        end
+        if #parts == 0 then return "0 seconds", 1 end
+        if #parts == 1 then return parts[1], 1 end
+        if #parts == 2 then return parts[1] .. " and " .. parts[2], 1 end
+        return table.concat(parts, ", ", 1, #parts - 1) .. ", and " .. parts[#parts], 1
+    elseif style == TIME_FORMAT_STYLE_SHOW_LARGEST_UNIT_DESCRIPTIVE or style == TIME_FORMAT_STYLE_SHOW_LARGEST_UNIT then
+        return largest(seconds, style == TIME_FORMAT_STYLE_SHOW_LARGEST_UNIT), 1
+    elseif style == TIME_FORMAT_STYLE_DESCRIPTIVE_MINIMAL or style == TIME_FORMAT_STYLE_DESCRIPTIVE_SHORT
+        or style == TIME_FORMAT_STYLE_DESCRIPTIVE_MINIMAL_HIDE_ZEROES then
+        E.count("time as text in a style that was not measured (short words)")
+        local parts = {}
+        for i, n in ipairs({ d, h, m, s }) do if n > 0 then parts[#parts + 1] = n .. UNITS[i][2]:sub(1, 1) end end
+        return #parts > 0 and table.concat(parts, " ") or "0s", 1
+    end
+    if style ~= TIME_FORMAT_STYLE_COLONS then E.count("time as text in a style that was not measured (shown with colons)") end
+    if d > 0 then return ("%d:%02d:%02d:%02d"):format(d, h, m, s), 1 end
+    if h > 0 then return ("%d:%02d:%02d"):format(h, m, s), 1 end
+    return ("%d:%02d"):format(m, s), 1
+end
+A.FormatTimeMilliseconds = function(ms, style, precision, direction)
+    return A.FormatTimeSeconds((tonumber(ms) or 0) / 1000, style, precision, direction)
+end
+
+-- MEASURED in the game (Dec 27, version 12.1.7).
+A.GetMinUICanvasWidth = function() return 1920 end
+A.GetMinUICanvasHeight = function() return 1080 end
+A.GetSkyshardDiscoveryDistanceM = function() return 250 end
+A.GetHighestItemStyleId = function() return 162 end
+A.zo_plainstrfind = function(text, find) return string.find(text, find, 1, true) ~= nil end
+A.PlainStringFind = A.zo_plainstrfind   -- the game's own name for it

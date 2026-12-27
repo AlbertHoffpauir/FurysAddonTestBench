@@ -13,6 +13,14 @@ C.all = {}
 C.updating = {}              -- the controls that ever had an OnUpdate handler
 C.version = 0                -- goes up on every change that can move something: layouts are worked out again after it
 C.screenW, C.screenH = E.plan.width or 1920, E.plan.height or 1080
+do  -- with the test addon's file from the real game, the bench is that player's screen: its size and interface scale
+    local screen = E.realGame and E.realGame.cases and E.realGame.cases.screen
+    if screen then
+        local w, h, k = tonumber(screen["#1"] or screen[1]), tonumber(screen["#2"] or screen[2]), tonumber(screen["#3"] or screen[3])
+        if w and h and not E.plan.width then C.screenW, C.screenH = w, h end
+        if k and k > 0 then T.scale = k end
+    end
+end
 
 -- ---------------------------------------------------------------- classes
 local TYPE_CLASS = {
@@ -117,7 +125,12 @@ function C.new(name, parent, ctype, class_, owner)
     end
     E.count("controls made")
     -- PROBE: a button, a text box and a slider take the mouse without being told to (the test addon measures it).
-    if ctype == D.const.CT_BUTTON or ctype == D.const.CT_EDITBOX or ctype == D.const.CT_SLIDER then s.mouse = true end
+    -- MEASURED starting values (Dec 27): only a button takes the mouse; every kind is on draw tier 0; draw layer 1,
+    -- but 2 for a label and 0 for a texture, a backdrop and a line.
+    if ctype == D.const.CT_BUTTON then s.mouse = true end
+    s.tier = 0
+    if ctype == D.const.CT_LABEL then s.layer = 2
+    elseif ctype == D.const.CT_TEXTURE or ctype == D.const.CT_BACKDROP or ctype == D.const.CT_LINE then s.layer = 0 end
     if s.by then E.count("controls made by " .. s.by) end
     touch()
     return c
@@ -152,6 +165,19 @@ local function anchorTarget(s, a)
     if to == nil or not S[to] then return 0, 0, C.screenW, C.screenH end
     return rect(to)
 end
+-- MEASURED: a scale shrinks the control's own size and everything inside it, sizes and offsets alike; the control's
+-- own offsets go by the scale of what is around it.
+local function scaleOf(c)
+    local k = 1
+    while c do
+        local s = S[c]
+        if not s then break end
+        if s.scale and s.scale ~= 1 then k = k * s.scale end
+        c = s.parent
+    end
+    return k
+end
+C.scaleOf = scaleOf
 -- left, top, right, bottom on screen
 rect = function(c)
     local s = S[c]
@@ -171,44 +197,55 @@ rect = function(c)
         end
         local a1, a2 = s.anchors[1], s.anchors[2]
         local haveW, haveH = w > 0, h > 0
+        local outer = s.parent and scaleOf(s.parent) or 1
+        local own = outer * (s.scale or 1)
+        if own ~= 1 then w, h = w * own, h * own end
         if not a1 then
-            local pl, pt = 0, 0
-            if s.parent then pl, pt = rect(s.parent) end
+            local pl, pt = 0, 0   -- MEASURED: a control with no anchor sits at the corner of the screen, not of its parent
             if not (haveW and haveH) then
                 local nw, nh = natural(c, s, haveW and w or nil)
-                if not haveW then w = nw end
-                if not haveH then h = nh end
+                if not haveW then w = nw * own end
+                if not haveH then h = nh * own end
             end
             l, t = pl, pt
             r, b = l + w, t + h
         else
             local tl, tt, tr, tb = anchorTarget(s, a1)
             local rfx, rfy = fraction(a1.rel)
-            local x1, y1 = tl + (tr - tl) * rfx + a1.x, tt + (tb - tt) * rfy + a1.y
+            local x1, y1 = tl + (tr - tl) * rfx + a1.x * outer, tt + (tb - tt) * rfy + a1.y * outer
             if a1.xp then x1 = x1 + (tr - tl) * a1.xp end   -- an offset in percent (xml.lua)
             if a1.yp then y1 = y1 + (tb - tt) * a1.yp end
             local fx1, fy1 = fraction(a1.point)
             local x2, y2, fx2, fy2
+            local secondX, secondY
             if a2 then
                 local ul, ut, ur, ub = anchorTarget(s, a2)
                 local sfx, sfy = fraction(a2.rel)
-                x2, y2 = ul + (ur - ul) * sfx + a2.x, ut + (ub - ut) * sfy + a2.y
+                x2, y2 = ul + (ur - ul) * sfx + a2.x * outer, ut + (ub - ut) * sfy + a2.y * outer
                 if a2.xp then x2 = x2 + (ur - ul) * a2.xp end
                 if a2.yp then y2 = y2 + (ub - ut) * a2.yp end
                 fx2, fy2 = fraction(a2.point)
-                if fx2 ~= fx1 then w = (x2 - x1) / (fx2 - fx1) haveW = true end
-                if fy2 ~= fy1 then h = (y2 - y1) / (fy2 - fy1) haveH = true end
+                -- MEASURED: with a size set, two anchors stretch the control only between opposite edges; an edge and
+                -- a middle (TOPLEFT + RIGHT) keep the size, and the second anchor decides the place on that axis.
+                if fx2 ~= fx1 then
+                    if not haveW or math.abs(fx2 - fx1) == 1 then w = (x2 - x1) / (fx2 - fx1) haveW = true else secondX = true end
+                end
+                if fy2 ~= fy1 then
+                    if not haveH or math.abs(fy2 - fy1) == 1 then h = (y2 - y1) / (fy2 - fy1) haveH = true else secondY = true end
+                end
             end
             if not (haveW and haveH) then
                 local nw, nh = natural(c, s, haveW and w or nil)
-                if not haveW then w = nw end
-                if not haveH then h = nh end
+                if not haveW then w = nw * own end
+                if not haveH then h = nh * own end
             end
             if s.minW and w < s.minW then w = s.minW end
             if s.maxW and s.maxW > 0 and w > s.maxW then w = s.maxW end
             if s.minH and h < s.minH then h = s.minH end
             if s.maxH and s.maxH > 0 and h > s.maxH then h = s.maxH end
             l, t = x1 - w * fx1, y1 - h * fy1
+            if secondX then l = x2 - w * fx2 end
+            if secondY then t = y2 - h * fy2 end
             r, b = l + w, t + h
         end
     end
@@ -228,33 +265,53 @@ natural = function(c, s, limit)
             if s.maxLines and s.maxLines > 0 and lines > s.maxLines then lines = s.maxLines end
             return limit, lines * lineH
         end
+        if s.text == "" then return 0, 0 end   -- MEASURED: a label without text is 0 high
         local lines = T.lines(s.text, font, 0)
         return width, lines * lineH
     end
-    if s.fit then   -- resizeToFitDescendents: as big as the children need
-        local right, bottom = 0, 0
+    if s.fit then   -- resizeToFitDescendents
+        -- MEASURED: the size is the box around the children that are not hidden (from the leftmost left edge to the
+        -- rightmost right edge, so an offset before the first child does not count) plus the padding, and it is
+        -- only worked out a frame later: read at once it is still 0.
+        if (s.fitFrame or 0) >= E.clock.frame then return 0, 0 end
+        local function place(child, depth)   -- left, top, width, height, measured from this control's corner
+            local cs = S[child]
+            local cw, ch = cs.w, cs.h
+            if cw <= 0 or ch <= 0 then
+                local nw, nh = natural(child, cs, cw > 0 and cw or nil)
+                if cw <= 0 then cw = nw end
+                if ch <= 0 then ch = nh end
+            end
+            local a = cs.anchors[1]
+            if not a then return 0, 0, cw, ch end
+            local fx, fy = fraction(a.point)
+            local to = a.to
+            if R.type(to) == "string" then to = C.byName[to] end
+            local bx, by = 0, 0
+            if to ~= nil and to ~= c and S[to] and S[to].parent == c and depth < 8 then
+                local tl, tt, tw, th = place(to, depth + 1)
+                local rx, ry = fraction(a.rel)
+                bx, by = tl + tw * rx, tt + th * ry
+            end
+            return bx + a.x - cw * fx, by + a.y - ch * fy, cw, ch
+        end
+        local left, top, right, bottom
         if not s.fitting then
             s.fitting = true
-            local sl, st = s.l or 0, s.t or 0
             for _, child in ipairs(s.children) do
                 local cs = S[child]
                 if not cs.hidden and not cs.excludeFit then
-                    local cw, ch = cs.w, cs.h
-                    if cw <= 0 or ch <= 0 then
-                        local nw, nh = natural(child, cs, cw > 0 and cw or nil)
-                        if cw <= 0 then cw = nw end
-                        if ch <= 0 then ch = nh end
-                    end
-                    local a = cs.anchors[1]
-                    local ox, oy = a and a.x or 0, a and a.y or 0
-                    if a and a.to ~= nil and a.to ~= c then ox, oy = 0, 0 end
-                    if ox + cw > right then right = ox + cw end
-                    if oy + ch > bottom then bottom = oy + ch end
+                    local l, t, w, h = place(child, 0)
+                    if not left or l < left then left = l end
+                    if not top or t < top then top = t end
+                    if not right or l + w > right then right = l + w end
+                    if not bottom or t + h > bottom then bottom = t + h end
                 end
             end
             s.fitting = nil
         end
-        return right + (s.padR or 0), bottom + (s.padB or 0)
+        if not left then return 0, 0 end
+        return right - left + (s.padR or 0), bottom - top + (s.padB or 0)
     end
     return 0, 0
 end
@@ -400,7 +457,16 @@ end
 function Control:ToggleHidden() self:SetHidden(not S[self].hidden) end
 
 function Control:SetAlpha(a) S[self].alpha = tonumber(a) or 1 end
-function Control:GetAlpha() return S[self].alpha end
+-- MEASURED: GetAlpha is what is left after the parents' alpha (0 inside a window with alpha 0), for every kind of
+-- control. GetControlAlpha is the control's own.
+function Control:GetAlpha()
+    local s = S[self]
+    local a = s.alpha
+    local p = s.parent
+    while p and S[p] do a = a * (S[p].alpha or 1) p = S[p].parent end
+    return a
+end
+function Control:GetControlAlpha() return S[self].alpha end
 function Control:GetControlAlpha() return S[self].alpha end
 function Control:SetScale(v) S[self].scale = tonumber(v) or 1 touch() end
 function Control:GetScale() return S[self].scale end
@@ -416,7 +482,13 @@ function Control:SetDrawLevel(v) S[self].level = v or 0 end
 function Control:GetDrawLevel() return S[self].level end
 function Control:SetExcludeFromResizeToFitExtents(on) S[self].excludeFit = on and true or false touch() end
 function Control:GetExcludeFromResizeToFitExtents() return S[self].excludeFit or false end
-function Control:SetResizeToFitDescendents(on) S[self].fit = on and true or false touch() end
+function Control:SetResizeToFitDescendents(on)
+    local s = S[self]
+    s.fit = on and true or false
+    s.fitFrame = E.clock.frame
+    touch()
+    if s.fit and E.after then E.after(1, touch) end   -- the size is there from the next frame on
+end
 function Control:GetResizeToFitDescendents() return S[self].fit or false end
 function Control:SetResizeToFitPadding(x, y) local s = S[self] s.padR, s.padB = x or 0, y or 0 touch() end
 function Control:GetResizeToFitPadding() local s = S[self] return s.padR or 0, s.padB or 0 end
@@ -487,9 +559,13 @@ function Control:SetAnchor(point, to, rel, x, y, constrains)
     end
     point = point or D.const.TOPLEFT
     local a = { point = point, to = to, rel = rel or point, x = number(x, "SetAnchor", self), y = number(y, "SetAnchor", self), constrains = constrains }
+    -- MEASURED in the game (Dec 27): an anchor on a point the control already has an anchor on takes that one's place.
+    for i = 1, #s.anchors do
+        if s.anchors[i].point == point then s.anchors[i] = a touch() return end
+    end
     if #s.anchors >= 2 then
         if E.currentAddon() then
-            E.finding("misuse", "third anchor " .. s.name, s.name .. " gets a third anchor. A control holds two; the game drops this one. ClearAnchors() is missing before it.")
+            E.finding("misuse", "third anchor " .. s.name, s.name .. " gets a third anchor on a new point. A control holds two; the game drops this one. ClearAnchors() is missing before it.")
         end
         return
     end
@@ -563,11 +639,17 @@ end
 function Label:GetFont() return S[self].font or "" end
 function Label:GetTextWidth()
     local s = S[self]
-    local w = T.width(s.text, s.font)
     local l, _, r = rect(self)
     local have = r - l
-    if (s.w > 0 or #s.anchors == 2) and have > 0 and w > have then return have end
-    return w
+    local limited = (s.w > 0 or #s.anchors == 2) and have > 0
+    if limited and s.maxLines == 1 then
+        local w = T.width((R.gsub(s.text, "%s+$", "")), s.font)
+        if w > have then return T.cut(s.text, s.font, have) end
+        return w
+    end
+    if not limited then return (T.width((R.gsub(s.text, "%s+$", "")), s.font)) end
+    local _, widest = T.lines(s.text, s.font, have)
+    return widest
 end
 function Label:GetTextHeight()
     local s = S[self]
@@ -578,12 +660,15 @@ function Label:GetTextHeight()
     return lines * T.lineHeight(s.font)
 end
 function Label:GetTextDimensions() return Label.GetTextWidth(self), Label.GetTextHeight(self) end
-function Label:GetStringWidth(text) return (T.width(text or "", S[self].font)) end
+-- MEASURED: GetStringWidth is in screen pixels: the interface width times the interface scale.
+function Label:GetStringWidth(text) return (T.width(text or "", S[self].font)) * (T.scale or 1) end
 function Label:GetFontHeight() return T.lineHeight(S[self].font) end
 function Label:GetNumLines()
     local s = S[self]
     local l, _, r = rect(self)
-    return T.lines(s.text, s.font, (s.w > 0 or #s.anchors == 2) and (r - l) or 0)
+    local lines = T.lines(s.text, s.font, (s.w > 0 or #s.anchors == 2) and (r - l) or 0)
+    if s.maxLines and s.maxLines > 0 and lines > s.maxLines then lines = s.maxLines end   -- MEASURED
+    return lines
 end
 function Label:WasTruncated()
     local s = S[self]
@@ -674,7 +759,18 @@ function Edit:IsEditEnabled() return S[self].editable ~= false end
 
 -- ---------------------------------------------------------------- sliders, bars, scroll areas
 local Slider = class("SliderControl")
-function Slider:SetMinMax(min, max) local s = S[self] s.min, s.max = number(min, "SetMinMax", self), number(max, "SetMinMax", self) end
+function Slider:SetMinMax(min, max)
+    local s = S[self]
+    s.min, s.max = number(min, "SetMinMax", self), number(max, "SetMinMax", self)
+    -- MEASURED: a value now outside the new range moves to its nearest end, and OnValueChanged says so.
+    local v = s.value or 0
+    if v < s.min then v = s.min end
+    if v > s.max then v = s.max end
+    if (s.value or 0) ~= v then
+        s.value = v
+        C.fire(self, "OnValueChanged", v, D.const.EVENT_REASON_SOFTWARE or 1)
+    end
+end
 function Slider:GetMinMax() local s = S[self] return s.min or 0, s.max or 0 end
 function Slider:SetValueStep(v) S[self].step = v end
 function Slider:GetValueStep() return S[self].step or 0 end
@@ -703,6 +799,8 @@ function Bar:GetMinMax() local s = S[self] return s.min or 0, s.max or 1 end
 function Bar:SetValue(v)
     local s = S[self]
     v = number(v, "SetValue", self)
+    if s.max and v > s.max then v = s.max end   -- MEASURED: a bar does not go past its maximum
+    if s.min and v < s.min then v = s.min end
     if s.value ~= v then s.value = v C.fire(self, "OnValueChanged", v) end
 end
 function Bar:GetValue() return S[self].value or 0 end

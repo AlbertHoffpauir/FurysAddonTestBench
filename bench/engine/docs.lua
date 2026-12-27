@@ -26,6 +26,10 @@ do
         local results = box.FurysTestBenchProbe_SV and box.FurysTestBenchProbe_SV.results
         if results then
             E.realGame = results
+            -- The player's time zone, from what os.time made of "Dec 27, 2026, noon" in the game.
+            local helpers = results.cases and results.cases["texts: helpers"]
+            local noon = helpers and tonumber(helpers["os.time of a table"])
+            if noon then E.clock.zone = 1798372800 - noon end
             local changed, added = 0, 0
             for _, list in ipairs({ results.constants or {}, results.more and results.more.constants or {} }) do
                 for name, value in R.pairs(list) do
@@ -56,8 +60,18 @@ end
 -- PROBE: SETTING_TYPE_MAX_VALUE, CURT_ITERATION_BEGIN and some 240 more of that kind are not in the documentation.
 -- They are the smallest and largest value of the constants with that prefix; worked out when first asked for.
 local SUFFIX = { _MAX_VALUE = "max", _MIN_VALUE = "min", _ITERATION_END = "max", _ITERATION_BEGIN = "min" }
+D.privateFns = {}
 R.setmetatable(G, { __index = function(_, name)
     if R.type(name) ~= "string" then return nil end
+    -- MEASURED: an addon that so much as reads a private function's name gets this error (the game's words); the
+    -- game's own code reads and calls it freely. So private functions are kept out of the plain globals.
+    local private = D.privateFns[name]
+    if private then
+        if E.insecure() and not E.secureCall then
+            R.error(("Attempt to access a %s function '%s' from insecure code"):format(D.access[name] or "private", name), 2)
+        end
+        return private
+    end
     for suffix, pick in R.pairs(SUFFIX) do
         if name:sub(-#suffix) == suffix then
             local prefix = name:sub(1, -#suffix - 1) .. "_"
@@ -121,17 +135,8 @@ local function stub(name, spec)
     end
 end
 
--- A private function can never be called by an addon; a protected one only through CallSecureProtected, and not in
--- combat. The game tells by looking for addon code on the stack. PROBE: the exact words of the error.
-local function guarded(name, f, access)
-    return function(...)
-        if E.insecure() and not E.secureCall then
-            R.error(("Attempt to access a private function '%s' from insecure code"):format(name), 2)
-        end
-        return f(...)
-    end
-end
-
+-- A protected function can be called by an addon only through CallSecureProtected, and not in combat. The game tells
+-- by looking for addon code on the stack. Private and protected functions live in D.privateFns (see the lookup above).
 -- Called once the world has filled E.api: makes every documented function a global.
 function E.defineApi()
     E.modelled, E.documented = 0, 0
@@ -139,11 +144,12 @@ function E.defineApi()
         local f = E.api[name]
         E.documented = E.documented + 1
         if f then E.modelled = E.modelled + 1 else f = stub(name, spec) end
-        if D.access[name] then f = guarded(name, f, D.access[name]) end
-        R.rawset(G, name, f)
+        -- MEASURED: protected ones too are refused on reading (all 40 of them); CallSecureProtected takes the name.
+        if E.notGlobal and E.notGlobal[name] then   -- a window manager method only (measured.lua)
+        elseif D.access[name] then D.privateFns[name] = f else R.rawset(G, name, f) end
     end
     for name, f in R.pairs(E.api) do
-        if not D.api[name] then R.rawset(G, name, f) end   -- VM functions the documentation leaves out
+        if not D.api[name] and not (E.notGlobal and E.notGlobal[name]) then R.rawset(G, name, f) end   -- VM functions the documentation leaves out
     end
 end
 

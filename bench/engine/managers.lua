@@ -130,7 +130,7 @@ function EM:RegisterForUpdate(name, every, fn, once)
     end
     if updates[name] then
         if addon and not name:match("^CallLaterFunction") then
-            E.finding("misuse", "RegisterForUpdate twice " .. name, ("RegisterForUpdate(%q) while that name is still running: the game keeps the old timer and drops this one."):format(name))
+            E.finding("misuse", "RegisterForUpdate twice " .. name, ("RegisterForUpdate(%q) while that name is still running: the game answers false. Which of the two functions then runs is not settled (one measurement with interval 0: the newer one)."):format(name))
         end
         return false
     end
@@ -536,5 +536,5 @@ A.GetFrameDeltaTimeSeconds = function() return E.frameMs / 1000 end
 A.GetFrameDeltaNormalizedForTargetFramerate = function() return 1 end
 A.GetTimeStamp = function() return os.time() end
 A.GetTimeStamp32 = A.GetTimeStamp
-A.GetSecondsSinceMidnight = function() return (os.time() - 6 * 3600) % 86400 end
+A.GetSecondsSinceMidnight = function() return (os.time() + (E.clock.zone or 0)) % 86400 end
 A.GetFramerate = function() return 1000 / E.frameMs end

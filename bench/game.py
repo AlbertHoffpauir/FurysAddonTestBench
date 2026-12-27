@@ -124,6 +124,11 @@ def file_list(folder, name=None):
         if m:
             head.setdefault(m[1], m[2].strip())
         elif line and line[0] not in ";#":
+            # MEASURED (Dec 27, PC): the game's console voice chat is listed in its manifest but not loaded on a PC
+            # (ZO_VoiceChat_Manager is nil there). PROBE: that this holds for every "Console" folder; the console
+            # scenes file needs the voice chat, so it cannot load either.
+            if "\\Console\\" in line:
+                continue
             files.append(line.replace("\\", "/"))
     return files, head
 

@@ -113,32 +113,32 @@ function E.guard(on, what)
 end
 
 -- ---------------------------------------------------------------- patterns
--- PROBE: the game's Lua does not know %f (frontier). A pattern with it never matches, and there is no error.
+-- MEASURED in the game (Dec 27): its Lua does not know %f (frontier) and reads it as a plain letter f. So
+-- "%f[%a]%a+" looks for an f followed by letters: it finds "fox" in "THE (quick) fox" and nothing in "hello world".
 -- (Paid for twice: Guild Toolset RecruitJoins and Quality of Life GroupFinderListings, Dec 27.)
 local function frontier(pattern, where)
     if R.type(pattern) == "string" and R.find(pattern, "%f", 1, true) and R.find(pattern, "%%f%[") then
         local addon = E.currentAddon()
         if addon then
-            E.finding("misuse", "frontier " .. pattern, ("%s uses %%f in a pattern (%q). The game's Lua does not know %%f: this never matches, without an error."):format(where, pattern))
+            E.finding("misuse", "frontier " .. pattern, ("%s uses %%f in a pattern (%q). The game's Lua does not know %%f and reads it as the letter f, so this does not find what it was written for."):format(where, pattern))
         end
-        return true
+        -- "%%f" is an escaped percent sign and a letter: leave it; a lone "%f" becomes "f"
+        local out = R.gsub(pattern, "%%(.)", function(ch) if ch == "f" then return "f" end end)
+        return out
     end
 end
 string.find = function(s, pattern, init, plain)
-    if not plain and frontier(pattern, "string.find") then return nil end
+    if not plain then pattern = frontier(pattern, "string.find") or pattern end
     return R.find(s, pattern, init, plain)
 end
 string.match = function(s, pattern, init)
-    if frontier(pattern, "string.match") then return nil end
-    return R.match(s, pattern, init)
+    return R.match(s, frontier(pattern, "string.match") or pattern, init)
 end
 string.gmatch = function(s, pattern)
-    if frontier(pattern, "string.gmatch") then return function() return nil end end
-    return R.gmatch(s, pattern)
+    return R.gmatch(s, frontier(pattern, "string.gmatch") or pattern)
 end
 string.gsub = function(s, pattern, repl, n)
-    if frontier(pattern, "string.gsub") then return s, 0 end
-    return R.gsub(s, pattern, repl, n)
+    return R.gsub(s, frontier(pattern, "string.gsub") or pattern, repl, n)
 end
 
 -- ---------------------------------------------------------------- what the game takes away
@@ -148,7 +148,13 @@ function E.sealLua()
     G.io, G.require, G.module, G.package, G.dofile, G.loadfile, G.load, G.newproxy = nil, nil, nil, nil, nil, nil, nil, nil
     G.os = keepOs
     G.debug = { traceback = R.traceback }
-    G.print = nil            -- the game has d() for chat; print does not exist
+    -- MEASURED (Dec 27): print and newproxy exist in the game; loadstring and gcinfo do not.
+    G.print = function() E.count("print (the game has it; nothing shows in chat)") end
+    G.newproxy = R.newproxy
+    local load = R.loadstring or loadstring
+    G.LoadString = function(text, name) return load(text, name) end   -- the game's own name; "/script" runs on it
+    G.loadstring, G.gcinfo, G.LoadUntrustedString = nil, nil, nil
+    table.setn = nil
     G.arg = nil
     string.dump = nil
     G.tostring = E.tostring
@@ -185,10 +191,16 @@ end
 E.clock = { ms = 1000000, wall = 1798365600, frame = 0 }   -- 2026-12-27 10:00 UTC
 if E.plan.wall then E.clock.wall = E.plan.wall end
 function E.now() return E.clock.ms end
+-- MEASURED: os.date and os.time of a table go by the player's own time zone. E.clock.zone = seconds east of UTC:
+-- 0 by default, the player's own under BENCH_REAL (set in docs.lua once the answers are read).
 keepOs.time = function(t)
-    if t then return R.time(t) end
+    if t then return R.time(t) - (E.clock.zone or 0) end
     return E.clock.wall + math.floor((E.clock.ms - 1000000) / 1000)
 end
 keepOs.clock = function() return (E.clock.ms - 1000000) / 1000 end
 keepOs.rawclock = function() return E.clock.ms end
-keepOs.date = function(format, t) return R.date(format, t or keepOs.time()) end
+keepOs.date = function(format, t)
+    t = t or keepOs.time()
+    if R.type(format) == "string" and format:sub(1, 1) ~= "!" then return R.date("!" .. format, t + (E.clock.zone or 0)) end
+    return R.date(format or "!%c", t)
+end

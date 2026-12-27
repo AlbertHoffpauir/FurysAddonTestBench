@@ -9,18 +9,20 @@
 -- A journey should let events arrive after login (W.history, W.historyFill): they come with the "updated" message
 -- the history library waits for. Events put in before login are "what the game kept from the session before".
 -- PROBE: how the real game answers requests (waiting time, pieces, gaps, events held back), the messages it sends at
--- login, and the numbers of the request and update flags (set here to separate bits).
+-- login. (The numbers of the request and update flags are the game's own, measured Dec 27.)
 -- Not here: gaps, events held back ("redacted"), the cache size settings doing anything, the server's time limit.
 local E = ...
 local R = E.real
 local A, W, G = E.api, E.world, _G
-local FLAGS = {
-    GUILD_HISTORY_CATEGORY_UPDATE_FLAG_NEW_INFO = 1, GUILD_HISTORY_CATEGORY_UPDATE_FLAG_REFRESHED = 2,
-    GUILD_HISTORY_CATEGORY_UPDATE_FLAG_RESPONSE_RECEIVED = 4,
-    GUILD_HISTORY_REQUEST_FLAG_CHUNKS_DIRTY = 1, GUILD_HISTORY_REQUEST_FLAG_COMPLETE = 2,
-    GUILD_HISTORY_REQUEST_FLAG_CREATED_FROM_ADDON = 4, GUILD_HISTORY_REQUEST_FLAG_QUEUED = 8,
-    GUILD_HISTORY_REQUEST_FLAG_QUEUED_FROM_ADDON = 16, GUILD_HISTORY_REQUEST_FLAG_RESPONSE_PENDING = 32,
-    GUILD_HISTORY_REQUEST_FLAG_RESPONSE_PENDING_FROM_ADDON = 64,
+local FLAGS = {   -- MEASURED in the game (Dec 27); the documentation gives no numbers
+    GUILD_HISTORY_CATEGORY_UPDATE_FLAG_RESPONSE_RECEIVED = 1, GUILD_HISTORY_CATEGORY_UPDATE_FLAG_NEW_INFO = 2,
+    GUILD_HISTORY_CATEGORY_UPDATE_FLAG_REFRESHED = 4,
+    GUILD_HISTORY_REQUEST_FLAG_CREATED_FROM_ADDON = 1, GUILD_HISTORY_REQUEST_FLAG_COMPLETE = 2,
+    GUILD_HISTORY_REQUEST_FLAG_CHUNKS_DIRTY = 4, GUILD_HISTORY_REQUEST_FLAG_RESPONSE_PENDING = 8,
+    GUILD_HISTORY_REQUEST_FLAG_RESPONSE_PENDING_FROM_ADDON = 16, GUILD_HISTORY_REQUEST_FLAG_QUEUED = 32,
+    GUILD_HISTORY_REQUEST_FLAG_QUEUED_FROM_ADDON = 64,
+    GUILD_HISTORY_DATA_READY_STATE_INVALID_REQUEST = 0, GUILD_HISTORY_DATA_READY_STATE_ON_COOLDOWN = 1,
+    GUILD_HISTORY_DATA_READY_STATE_RESPONSE_PENDING = 2, GUILD_HISTORY_DATA_READY_STATE_READY = 3,
 }
 for name, value in R.pairs(FLAGS) do R.rawset(G, name, value) end
 
