@@ -2,7 +2,7 @@
 --   "Bench Traders"  40 members, the player is its guildmaster (every permission), it owns a trader
 --   "Bench Raiders"  12 members, the player is a plain member (chat, deposit, buy and sell)
 -- A journey can change W.guilds before it looks (add a member, change a rank) and fire the game's event itself.
--- Not here yet: guild history, the bank's items, the store's listings, applications, the blacklist (all answer "none").
+-- Guild history is in world/history.lua. Not here yet: the bank's items, the store's listings, applications, the blacklist (all answer "none").
 local E = ...
 local R = E.real
 local A, W = E.api, E.world

@@ -119,8 +119,28 @@ counts: 18 of 30 in LibFury's charges code (crux, whip), 11 of 20 in its group s
 `W.mail.sent`; `W.mailArrives{...}` puts a mail in the inbox. Every named mail goes through at once (PROBE).
 `play/mail_send.lua` checks it. Not here: guild mail, returned mail, paying a COD.
 
+## Guild history, and logging in again
+
+`world/history.lua` keeps made-up history for a guild (joins, leaves, bank gold and items, sales), newest first, the
+way the game keeps it on the player's machine. The real history library runs on it unchanged: it asks for history,
+gets its answer half a second later, links up and hands the events to the addon.
+
+`E.saved.write(folder)` is a logout: it writes what every addon saved, in the game's form. A second run started with
+`BENCH_SAVED=<that folder>` is the same player logging in again. `play/guild_history.lua` uses it for three logins:
+
+    BENCH_PLAN="part=setup keep=/tmp/gh" BENCH_SCRIPT=play/guild_history.lua ./all.sh /tmp/h1.lua
+    BENCH_SAVED=/tmp/gh BENCH_PLAN="part=read keep=/tmp/gh" BENCH_SCRIPT=play/guild_history.lua ./all.sh /tmp/h2.lua
+    BENCH_SAVED=/tmp/gh BENCH_PLAN="part=again keep=/tmp/gh" BENCH_SCRIPT=play/guild_history.lua ./all.sh /tmp/h3.lua
+
+Six known events must be in the addon's log after the second login; after the third, the same six from the saved
+data, none twice, plus one new one. Two planted bugs were tried: one that only shows after a reload (two saved fields
+swapped) fails the third login, one that counts events twice fails the second.
+
+What it does not show: how the real game hands history out (in pieces, with waiting, with gaps, with events held
+back). Here everything is already there in one stretch. A pass means "given these events, the log is right".
+
 ## What is not built yet
 
-Skill lines and passives, scribed skills, enchants and traits, the craft bag, guild mail, trades, guild history and guild bank, the
+Skill lines and passives, scribed skills, enchants and traits, the craft bag, guild mail, the guild store and guild bank, history that arrives in pieces or with gaps, the
 map, houses; dragging and mouse reach
 (clicks call a control's handlers); fights from recordings.

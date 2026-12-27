@@ -95,3 +95,25 @@ function V.cycle(names)
     end
     return kept, notes
 end
+
+-- Logout: writes every loaded addon's saved tables to <folder>/<Addon>.lua, the way the game leaves them, so a second
+-- run started with that folder as its saved data is the same player logging in again (or a /reloadui).
+function V.write(folder)
+    local notes = {}
+    for _, a in ipairs(E.plan.addons) do
+        local parts = {}
+        for name in ((a.head and a.head.SavedVariables) or ""):gmatch("%S+") do
+            local value = R.rawget(G, name)
+            if value ~= nil then
+                local text, n = V.text(name, value)
+                parts[#parts + 1] = text
+                for _, note in ipairs(n) do notes[#notes + 1] = note end
+            end
+        end
+        if #parts > 0 then
+            local f = R.io.open(folder .. "/" .. a.name .. ".lua", "w")
+            if f then f:write(table.concat(parts, "\n")) f:close() else notes[#notes + 1] = "could not write " .. a.name end
+        end
+    end
+    return notes
+end

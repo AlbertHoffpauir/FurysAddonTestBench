@@ -1,7 +1,7 @@
 #!/bin/sh
 # night.sh [folder]: everything the bench can do, one line per run, and every error and failed check below it.
 # A login in all 7 languages, every settings control in all 7, every window (fresh and, with BENCH_SAVED set, with
-# saved data), a guild and a bag journey, and the fights. About 30 minutes. The summary is <folder>/summary.txt; exit code 1 when anything failed.
+# saved data), guild, bag, mail and guild history journeys, and the fights. About 30 minutes. The summary is <folder>/summary.txt; exit code 1 when anything failed.
 HERE="$(cd "$(dirname "$0")" && pwd)"
 [ -f "$HERE/local.sh" ] && . "$HERE/local.sh"
 OUT="${1:-/tmp/bench-night}"
@@ -37,6 +37,12 @@ BENCH_SAVED= BENCH_SCRIPT=play/qol_cod_split.lua "$ALL" "$OUT/cod-split.lua" en 
 line "mail: COD tip split adds up" "$OUT/cod-split.lua"
 BENCH_SAVED= BENCH_SCRIPT=play/mail_send.lua "$ALL" "$OUT/mail-send.lua" en > "$OUT/mail-send.out" 2>&1
 line "mail: send with COD, inbox" "$OUT/mail-send.lua"
+rm -rf "$OUT/history-saved"; mkdir -p "$OUT/history-saved"   # three logins of one player: setup, read, read again after a reload
+for part in setup read again; do
+    [ "$part" = setup ] && keep= || keep="$OUT/history-saved"
+    BENCH_SAVED="$keep" BENCH_PLAN="part=$part keep=$OUT/history-saved" BENCH_SCRIPT=play/guild_history.lua "$ALL" "$OUT/history-$part.lua" en > "$OUT/history-$part.out" 2>&1
+    line "guild history: $part" "$OUT/history-$part.lua"
+done
 if [ -n "$SAVED" ]; then
     export BENCH_SAVED="$SAVED"
     "$ALL" "$OUT/login-saved.lua" en > "$OUT/login-saved.out" 2>&1

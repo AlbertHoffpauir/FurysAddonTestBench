@@ -74,6 +74,7 @@ E.module("world/groupdata")   -- the game's channel for addon data in a group
 E.module("world/guilds")      -- two made-up guilds with members and ranks
 E.module("world/bags")        -- a made-up backpack and bank
 E.module("world/mail")        -- an outbox, sent mail, an inbox
+E.module("world/history")     -- guild history: events of each guild, newest first
 E.module("world/addons")      -- the list of installed addons
 E.module("play/player")       -- the bench's hands and eyes
 
