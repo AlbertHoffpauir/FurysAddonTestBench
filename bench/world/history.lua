@@ -172,3 +172,7 @@ function A.DestroyGuildHistoryRequest(id)
     H.requests[id] = nil
     return had
 end
+
+-- When traders change hands. PROBE: the real times; 0 is what the game says while the guild system is down, and addons
+-- then fall back on their own idea of the week.
+function A.GetGuildKioskCycleTimes() return 0, 0, 0 end

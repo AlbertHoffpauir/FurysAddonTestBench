@@ -136,6 +136,10 @@ Six known events must be in the addon's log after the second login; after the th
 data, none twice, plus one new one. Two planted bugs were tried: one that only shows after a reload (two saved fields
 swapped) fails the third login, one that counts events twice fails the second.
 
+`play/guild_trader_week.lua` (two logins) gives the guild a week of store sales, bank gold and bids for a trader and
+checks the week's totals against sums worked out by hand: sales, tax, each seller's line, which bid won and what the
+trader cost. Bids count for the week after they were placed; a planted bug that drops that rule fails eight checks.
+
 What it does not show: how the real game hands history out (in pieces, with waiting, with gaps, with events held
 back). Here everything is already there in one stretch. A pass means "given these events, the log is right".
 

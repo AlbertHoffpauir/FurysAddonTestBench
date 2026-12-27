@@ -43,6 +43,12 @@ for part in setup read again; do
     BENCH_SAVED="$keep" BENCH_PLAN="part=$part keep=$OUT/history-saved" BENCH_SCRIPT=play/guild_history.lua "$ALL" "$OUT/history-$part.lua" en > "$OUT/history-$part.out" 2>&1
     line "guild history: $part" "$OUT/history-$part.lua"
 done
+rm -rf "$OUT/trader-saved"; mkdir -p "$OUT/trader-saved"
+for part in setup read; do
+    [ "$part" = setup ] && keep= || keep="$OUT/trader-saved"
+    BENCH_SAVED="$keep" BENCH_PLAN="part=$part keep=$OUT/trader-saved" BENCH_SCRIPT=play/guild_trader_week.lua "$ALL" "$OUT/trader-$part.lua" en > "$OUT/trader-$part.out" 2>&1
+    line "guild trader week: $part" "$OUT/trader-$part.lua"
+done
 if [ -n "$SAVED" ]; then
     export BENCH_SAVED="$SAVED"
     "$ALL" "$OUT/login-saved.lua" en > "$OUT/login-saved.out" 2>&1
