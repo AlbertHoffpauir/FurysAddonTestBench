@@ -12,13 +12,25 @@ namespace FurysTools
 {
     static class SavedRows
     {
-        // Every "<mark>|..." text in a saved file, however the game laid the file out.
+        // Every "<mark>|..." text in a saved file, however the game laid the file out. The game writes a list's rows in any
+        // order ([2] can stand above [1]), so each list is put back in the order of its numbers: its header row is [1].
         public static IEnumerable<string> Find(string text, string mark)
         {
-            foreach (Match m in Regex.Matches(text, "\"" + mark + @"\|((?:[^""\\]|\\.)*)"""))
+            var list = new List<KeyValuePair<int, string>>();
+            int end = 0;
+            foreach (Match m in Regex.Matches(text, @"(?:\[(\d+)\]\s*=\s*)?""" + mark + @"\|((?:[^""\\]|\\.)*)"""))
             {
-                yield return Regex.Replace(m.Groups[1].Value, @"\\(.)", Unescape);
+                // Anything but a comma between two rows: another list starts here.
+                if (list.Count > 0 && text.Substring(end, m.Index - end).Trim(' ', '\t', '\r', '\n', ',').Length > 0)
+                {
+                    foreach (var row in list.OrderBy(r => r.Key)) yield return row.Value;
+                    list.Clear();
+                }
+                int number = m.Groups[1].Success ? int.Parse(m.Groups[1].Value) : list.Count + 1;
+                list.Add(new KeyValuePair<int, string>(number, Regex.Replace(m.Groups[2].Value, @"\\(.)", Unescape)));
+                end = m.Index + m.Length;
             }
+            foreach (var row in list.OrderBy(r => r.Key)) yield return row.Value;
         }
 
         // Text inside a saved file is written the Lua way: \t is a tab, \" a quote, \\ a backslash.
