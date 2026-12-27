@@ -25,6 +25,8 @@ for role in tank healer dps; do run boss_dies_adds_left role=$role "$@"; done
 run crux "$@"
 run crux order=late "$@"
 run crux order=before "$@"
+run cast_stopped "$@"
+run cast_stopped spend=1 "$@"
 run whip "$@"
 run whip order=before "$@"
 run charge_cap "$@"

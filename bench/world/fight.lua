@@ -322,7 +322,8 @@ A.GetSlotCooldownInfo = function(slot, bar)
     return remain, 1000, remain > 0, ACTION_TYPE_ABILITY
 end
 A.GetSlotAbilityCost = function(slot, mechanic, bar) local id = slotted(slot, bar) return id and ability(id).cost or 0 end
-function F.press(slot)
+-- stopped = true: the shared pause begins, but the skill does not begin (the journey says with F.stopped what stopped it).
+function F.press(slot, stopped)
     local id = slotted(slot)
     E.fire("EVENT_ACTION_SLOT_ABILITY_USED", slot)
     if not id or now() < F.pauseEnds then return false end      -- nothing there, or still in the pause: the press waits
@@ -335,8 +336,18 @@ function F.press(slot)
         local kind = a.mechanic or MAGICKA
         F.setPower(F.player, kind, F.player.power[kind][1] - a.cost)
     end
+    if stopped then return true end
     combatEvent(ACTION_RESULT_BEGIN, a, F.player, F.tags.reticleover, 0)
     return true
+end
+-- MEASURED (recording Dec 27, 2026: a channelled skill staggered by an enemy): 75 ms after the shared pause began the
+-- game sent a combat event marked as an error, result ACTION_RESULT_STAGGERED, naming the skill, from the player to the
+-- player with value 0. No ACTION_RESULT_BEGIN came for that press, and the charges the skill would have spent stayed.
+-- PROBE: other results (stunned, interrupted, knocked back) were not recorded.
+function F.stopped(slot, result)
+    local a, me = ability(slotted(slot)), F.player
+    E.fire("EVENT_COMBAT_EVENT", result or ACTION_RESULT_STAGGERED, true, a.name, 0, a.slotType or ACTION_SLOT_TYPE_OTHER, me.raw, me.type,
+        me.raw, me.type, 0, 0, DAMAGE_TYPE_NONE, false, me.id, me.id, a.id, 0)
 end
 function F.swap()
     F.bar = F.bar == HOTBAR_CATEGORY_PRIMARY and HOTBAR_CATEGORY_BACKUP or HOTBAR_CATEGORY_PRIMARY
