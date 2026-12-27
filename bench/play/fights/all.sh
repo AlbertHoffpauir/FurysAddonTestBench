@@ -4,10 +4,14 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 [ -f "$HERE/../../local.sh" ] && . "$HERE/../../local.sh"
 OUT="${BENCH_OUT:-/tmp/bench-fights}"
 mkdir -p "$OUT"
+bad=0
+NOTE=""
 run() {
     name="$1"; shift
     python3 "$HERE/run.py" "$HERE/$name.lua" "$OUT/$name$1.lua" "$@" > "$OUT/$name$1.out" 2>&1
-    printf '%-34s %s\n' "$name $1" "$("$HERE/../../bin/lua" "$HERE/result.lua" "$OUT/$name$1.lua" 2>&1 | tail -1)"
+    last="$("$HERE/../../bin/lua" "$HERE/result.lua" "$OUT/$name$1.lua" 2>&1 | tail -1)"
+    printf '%-34s %s%s\n' "$name $1" "$last" "$NOTE"
+    case "$last" in *"failed 0") ;; *) [ -z "$NOTE" ] && bad=1 ;; esac
     "$HERE/../../bin/lua" "$HERE/result.lua" "$OUT/$name$1.lua" 2>/dev/null | grep -E "^(FAIL|ERROR|LOOK|MISUSE)" | sed 's/^/    /'
 }
 run shield_blocks "$@"
@@ -17,7 +21,14 @@ for role in tank healer dps; do run boss_dies_adds_left role=$role "$@"; done
 run crux "$@"
 run crux order=late "$@"
 run crux order=before "$@"
+run whip "$@"
+run whip order=before "$@"
+# Group sharing takes two runs: the healer sends, then the tank reads what the healer sent.
+run share part=send data="$OUT/share-data.lua" "$@"
+run share part=read data="$OUT/share-data.lua" "$@"
 # These two failed when they were written (LibFury 2026.12.27.04, DPS Toolset 2026.12.27.02), and the addon is the reason:
 # order=same (a PROBE: does the game ever do it?) and boxes=off (a kept fight without a box on says nothing about charges).
+NOTE="   (fails on purpose, see above)"
 run crux order=same "$@"
 run crux boxes=off "$@"
+exit $bad

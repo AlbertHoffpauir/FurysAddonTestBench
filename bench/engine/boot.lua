@@ -70,6 +70,7 @@ E.module("engine/loader")     -- the game's code, then the addons, in the game's
 E.module("world/world")       -- the player, bags, guilds, mail, a group: what the game calls answer
 E.module("world/fight")       -- units, hits, heals, effects, bosses
 E.module("world/skills")      -- what the game says about a skill: made up by a journey, or real from the cache
+E.module("world/groupdata")   -- the game's channel for addon data in a group
 E.module("world/addons")      -- the list of installed addons
 E.module("play/player")       -- the bench's hands and eyes
 

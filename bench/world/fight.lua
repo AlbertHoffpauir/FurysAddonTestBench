@@ -211,8 +211,9 @@ function F.heal(h)
     if not alive(to, "heals") then return end
     local health = to.power[HEALTH]
     local over = math.max(0, health[1] + h.value - health[2])
-    -- PROBE: the hit value of a heal is the whole heal, overflow the part above full health
-    combatEvent(HEAL[h.kind or "normal"], a, h.from, to, h.value, 0, DAMAGE_TYPE_NONE, over)
+    -- The hit value of a heal is the part that landed, overflow the part above full health: LibCombat adds the two
+    -- for "absolute" healing. PROBE: confirm with a recording.
+    combatEvent(HEAL[h.kind or "normal"], a, h.from, to, h.value - over, 0, DAMAGE_TYPE_NONE, over)
     F.setPower(to, HEALTH, health[1] + h.value)
 end
 -- A damage shield: F.shield{ on=, value=, from=, id=, seconds= }. It is an effect of its caster on the unit, and what it

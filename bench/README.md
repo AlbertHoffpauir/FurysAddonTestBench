@@ -24,12 +24,13 @@ The game's code is NOT in here and must never be copied here: `git clone https:/
 
     ./all.sh <report.lua> [language]                 every library and Fury addon, a login
     python3 game.py <report.lua> <lang> <folders>     the same for any addon folders (load order is worked out)
-    BENCH_SCRIPT=play/settings_open.lua ./all.sh <report.lua>   the same addons, then every settings page is opened
     python3 play/fights/run.py play/fights/<journey>.lua <report.lua> [role=tank|healer|dps]
     bin/lua play/fights/result.lua <report.lua>       checks passed and failed, findings
     BENCH_SCRIPT=play/settings_open.lua ./all.sh <report.lua>    opens every addon settings page
     BENCH_SCRIPT=play/settings_click.lua ./all.sh <report.lua>   and uses every control on it once
     BENCH_SCRIPT=play/windows.lua ./all.sh <report.lua>          types every addon chat command, clicks through every window that comes up
+    play/fights/all.sh                                every fight journey, one line each
+    ./night.sh [folder]                               everything above in all 7 languages; <folder>/summary.txt, exit code 1 on any error
     bin/lua play/show.lua <report.lua> 40 error       findings of one kind
     bin/lua play/gaps.lua <report.lua>                the bench's own gaps with their call stacks
 
@@ -85,7 +86,14 @@ that nothing defines (`unknown`).
 - A control has `OnShow` / `OnHide` beside OnEffectivelyShown / -Hidden; the game's menu builds its list in OnShow.
 - `SetText` inside an edit box's own OnTextChanged runs the handler again (LibAddonMenu's slider guards against it).
 
+## Group sharing in two runs
+
+One run is one player. `play/fights/share.lua part=send data=<file>` plays a healer whose addons share with the group
+and writes down what they handed the game (`world/groupdata.lua`); `part=read data=<file>` plays the tank in the same
+fight, and the healer in the group "sends" exactly that at the same moments. It shows both ends agree to the number.
+It does not show that the game delivers the data, or how often it lets an addon send (PROBE).
+
 ## What is not built yet
 
-Skill lines and passives, scribed skills, gear, bags, bank, mail, guilds, the map, houses; the hands and eyes that click every window; the compare
-script for the test addon's answers; fights from recordings.
+Skill lines and passives, scribed skills, gear, bags, bank, mail, guilds, the map, houses; dragging and mouse reach
+(clicks call a control's handlers); fights from recordings.
