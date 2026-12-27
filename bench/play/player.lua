@@ -36,3 +36,37 @@ function P.under(top, out)
     end
     return out
 end
+
+-- A right click: the same handlers with the right button. A button's OnClicked gets it too.
+local RIGHT = 2
+function P.rightClickable(c)
+    if c:IsHidden() or not c:IsMouseEnabled() then return false end
+    return C.has(c, "OnMouseUp") or (c:GetType() == CT_BUTTON and C.has(c, "OnClicked") and (not c.IsEnabled or c:IsEnabled()))
+end
+function P.rightClick(c)
+    if not P.rightClickable(c) then return false end
+    C.fire(c, "OnMouseEnter")
+    C.fire(c, "OnMouseDown", RIGHT, false, false, false, false)
+    C.fire(c, "OnMouseUp", RIGHT, true, false, false, false, false)
+    -- PROBE: a button tells OnClicked about a right click only when it was told to listen to that button
+    C.fire(c, "OnMouseExit")
+    E.count("right clicks")
+    return true
+end
+-- Typing into a text box: click into it, the text arrives, Enter. PROBE: the text arrives in one piece here, in
+-- the game letter by letter (OnTextChanged once per letter).
+function P.type(edit, text)
+    if edit:IsHidden() or edit:GetType() ~= CT_EDITBOX then return false end
+    E.call(edit.TakeFocus, edit)
+    E.call(edit.SetText, edit, text)
+    C.fire(edit, "OnEnter")
+    E.call(edit.LoseFocus, edit)
+    E.count("texts typed")
+    return true
+end
+-- The lines of the menu that is open now (the game's right-click menu), as the game keeps them.
+function P.menu()
+    local menu = R.rawget(_G, "ZO_Menu")
+    if not menu or menu:IsHidden() or R.type(menu.items) ~= "table" then return {} end
+    return menu.items
+end

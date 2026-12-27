@@ -2,7 +2,8 @@
 -- typed after them), then every control in it that takes a click is clicked once. What a click does to the window
 -- (another tab, a pop-up, more rows) is clicked too, up to a limit per window.
 -- A click here is the handlers the game runs for a click (play/player.lua). Whether the mouse could reach the control
--- is NOT checked. Text is not typed, nothing is dragged, right clicks and menus are not used yet.
+-- is NOT checked. After the left clicks: a right click on everything that takes one, every line of the menu it opens,
+-- and a short text into every text box. Nothing is dragged, no key is pressed, the mouse wheel is not turned.
 -- Left alone: the settings pages (play/settings_click.lua does those) and controls whose name holds "Close" until
 -- the end, so a window is not shut before its other controls were clicked.
 --   BENCH_SCRIPT=play/windows.lua ./all.sh <report.lua>     then  bin/lua play/fights/result.lua <report.lua>
@@ -40,6 +41,7 @@ table.sort(commands, function(a, b) return a.name < b.name end)
 local LIMIT = tonumber(E.plan.clicks or 400)
 local clicked = {}              -- control -> true: once is enough
 local total, seen, atLogin = 0, {}, {}
+local righted, typedIn, menuLines = {}, {}, 0
 for _, w in ipairs(windows()) do atLogin[w] = true end
 
 -- Back to the plain game screen, as with Escape: the scene's windows go, and what else came up is closed.
@@ -85,7 +87,7 @@ function clickThrough(w, bring, depth)
                     P.click(c)
                     E.advance(200)
                     n, again = n + 1, true      -- the click may have made or shown more
-                    if depth < 2 then
+                    if depth < 3 then
                         for _, other in ipairs(windows()) do
                             if not had[other] and other ~= w then clickThrough(other, nil, depth + 1) end
                         end
@@ -97,6 +99,48 @@ function clickThrough(w, bring, depth)
         if w:IsHidden() then
             if bring then bring() end
             if w:IsHidden() then again = false else gone = nil end
+        end
+    end
+    -- Second round, when the left clicks are done: a right click on everything that takes one, with every line of
+    -- the menu it opens picked once; then a text into every text box, and the text taken out again.
+    if not w:IsHidden() or (bring and (bring() or true) and not w:IsHidden()) then
+        for _, c in ipairs(P.under(w)) do
+            if w:IsHidden() then break end
+            if not righted[c] and P.rightClickable(c) and not (c:GetName() or ""):find("Close") then
+                righted[c] = true
+                local label = name .. " > right click on " .. (c:GetName() ~= "" and c:GetName() or "a control without a name")
+                E.step = label
+                P.rightClick(c)
+                E.advance(200)
+                n = n + 1
+                local lines = #P.menu()
+                for i = 1, math.min(lines, 12) do
+                    if i > 1 then P.rightClick(c) E.advance(200) end
+                    local item = P.menu()[i]
+                    local line = item and item.item
+                    if line then
+                        E.step = label .. ", menu line " .. i
+                        C.fire(line, "OnMouseUp", 1, true)
+                        E.advance(200)
+                        menuLines = menuLines + 1
+                    end
+                end
+                if lines > 0 and R.rawget(_G, "ClearMenu") then E.call(ClearMenu) end
+            end
+        end
+        for _, c in ipairs(P.under(w)) do
+            if w:IsHidden() then break end
+            if not typedIn[c] and c:GetType() == CT_EDITBOX and not c:IsHidden() then
+                typedIn[c] = true
+                local was = c:GetText()
+                E.step = name .. " > typing into " .. (c:GetName() ~= "" and c:GetName() or "a text box without a name")
+                P.type(c, "Test 123")
+                E.advance(300)
+                P.type(c, "")
+                E.advance(300)
+                if not c:IsHidden() then E.call(c.SetText, c, was) end
+                n = n + 1
+            end
         end
     end
     if not w:IsHidden() then
@@ -140,4 +184,4 @@ end
 E.step = nil
 local n = 0
 for _ in R.pairs(seen) do n = n + 1 end
-E.finding("look", "windows clicked", ("%d chat commands typed, %d windows clicked through, %d clicks."):format(#commands, n, total))
+E.finding("look", "windows clicked", ("%d chat commands typed, %d windows gone through, %d clicks, right clicks and texts typed, %d menu lines picked."):format(#commands, n, total, menuLines))
