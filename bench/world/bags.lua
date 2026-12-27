@@ -30,7 +30,7 @@ for _, i in ipairs(ITEMS) do
         icon = "/esoui/art/icons/icon_missing.dds" }
 end
 W.items = byId
-W.bags = { [BAG_BACKPACK] = { size = 110, slots = {} }, [BAG_BANK] = { size = 240, slots = {} } }
+W.bags = { [BAG_BACKPACK] = { size = 110, slots = {} }, [BAG_BANK] = { size = 240, slots = {} }, [BAG_WORN] = { size = 22, slots = {} } }
 local function put(bag, slot, id, count) W.bags[bag].slots[slot] = { id = id, count = count } end
 if R.tostring(E.plan.bags) ~= "0" then
     local counts = { 150, 200, 37, 12, 1, 1, 1, 1, 30, 1, 1, 64 }
@@ -38,7 +38,26 @@ if R.tostring(E.plan.bags) ~= "0" then
     put(BAG_BANK, 0, 990001, 200) put(BAG_BANK, 1, 990001, 75) put(BAG_BANK, 2, 990003, 100)
     put(BAG_BANK, 3, 990005, 1) put(BAG_BANK, 4, 990011, 1) put(BAG_BANK, 5, 990012, 20)
 end
-local unknownLinks = 0
+-- Worn gear and sets, for journeys. W.set{ id=, name=, max=, bonuses = { { need, text }, ... } } makes a set known,
+-- W.item{ id=, name=, set = <set id>, equip = EQUIP_TYPE_... } an item, W.wear(EQUIP_SLOT_..., id) puts it on.
+-- Nothing is worn at login. Enchants, traits and perfected sets are not here yet.
+W.sets = {}
+function W.set(set) W.sets[set.id] = set return set end
+function W.item(i)
+    byId[i.id] = { id = i.id, name = i.name, type = i.type or ITEMTYPE_ARMOR, quality = i.quality or 4, value = i.value or 0, max = 1,
+        equip = i.equip or EQUIP_TYPE_CHEST, weapon = i.weapon or WEAPONTYPE_NONE, armor = i.armor or ARMORTYPE_LIGHT,
+        setId = i.set, icon = "/esoui/art/icons/icon_missing.dds" }
+    return byId[i.id]
+end
+function W.wear(slot, id)
+    W.bags[BAG_WORN].slots[slot] = id and { id = id, count = 1 } or nil
+    E.fire("EVENT_INVENTORY_SINGLE_SLOT_UPDATE", BAG_WORN, slot, id ~= nil, 0, 0, 1)
+end
+local function wornOf(setId)
+    local n = 0
+    for _, s in R.pairs(W.bags[BAG_WORN].slots) do if byId[s.id] and byId[s.id].setId == setId then n = n + 1 end end
+    return n
+end
 local function at(bag, slot) local b = W.bags[bag] return b and b.slots[slot] end
 local function item(bag, slot) local s = at(bag, slot) return s and byId[s.id], s end
 local function linked(link)
@@ -102,9 +121,19 @@ function A.GetItemLinkArmorType(link) local i = linked(link) return i and i.armo
 function A.GetItemLinkWeaponType(link) local i = linked(link) return i and i.weapon or WEAPONTYPE_NONE end
 function A.GetItemLinkSetInfo(link)
     local i = linked(link)
+    local set = i and i.setId and W.sets[i.setId]
+    if set then return true, set.name, #set.bonuses, wornOf(set.id), set.max, set.id, 0 end
     if not i or not i.set then return false, "", 0, 0, 0, 0, 0 end
     return true, i.set, 2, 0, 5, 990, 0
 end
+function A.GetItemLinkSetBonusInfo(link, _, index)
+    local i = linked(link)
+    local bonus = i and i.setId and W.sets[i.setId] and W.sets[i.setId].bonuses[index]
+    if not bonus then return 0, "", false end
+    return bonus[1], ("(%d items) %s"):format(bonus[1], bonus[2]), false
+end
+function A.GetItemSetName(setId) local set = W.sets[setId] return set and set.name or "" end
+function A.GetItemSetUnperfectedSetId() return 0 end
 function A.GetItemLinkStacks(link)
     local i = linked(link)
     if not i then return 0, 0, 0, 0, 0, 0 end

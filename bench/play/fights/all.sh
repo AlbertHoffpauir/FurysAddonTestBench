@@ -20,6 +20,7 @@ run() {
 run shield_blocks "$@"
 run two_bosses "$@"
 run healer_shields "$@"
+run spell_power_cure "$@"
 for role in tank healer dps; do run boss_dies_adds_left role=$role "$@"; done
 run crux "$@"
 run crux order=late "$@"

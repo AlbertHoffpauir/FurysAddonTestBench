@@ -103,7 +103,8 @@ change the roster and send the game's event. `play/guild_member_leaves.lua` is t
 
 `world/bags.lua` puts 12 made-up stacks in the backpack and 6 in the bank (item ids from 990001 up); the plan value
 `bags=0` logs in with empty bags. A link of an item the bench does not know answers its id and nothing else, and is
-counted. `play/bags_find.lua` is the first journey on it. Plan values go in with `BENCH_PLAN="bags=0 guilds=0"`.
+counted. `play/bags_find.lua` is the first journey on it. Worn gear and sets: `W.set`, `W.item`, `W.wear` (used by
+`play/fights/spell_power_cure.lua`); nothing is worn at login. Plan values go in with `BENCH_PLAN="bags=0 guilds=0"`.
 
 ## How much do the fights really check?
 
@@ -114,6 +115,6 @@ counts: 18 of 30 in LibFury's charges code (crux, whip), 8 of 20 in its group sh
 
 ## What is not built yet
 
-Skill lines and passives, scribed skills, worn gear, the craft bag, mail, trades, guild history and guild bank, the
+Skill lines and passives, scribed skills, enchants and traits, the craft bag, mail, trades, guild history and guild bank, the
 map, houses; dragging and mouse reach
 (clicks call a control's handlers); fights from recordings.
