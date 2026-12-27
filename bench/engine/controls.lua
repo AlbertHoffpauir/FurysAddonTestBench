@@ -270,6 +270,7 @@ function C.fire(c, handler, ...)
     end
     return ran
 end
+function C.by(c) local s = S[c] return s and s.by end      -- the addon whose code made the control (nil: the game)
 function C.has(c, handler)
     local list = S[c] and S[c].handlers[handler]
     if not list then return false end

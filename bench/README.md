@@ -29,6 +29,7 @@ The game's code is NOT in here and must never be copied here: `git clone https:/
     bin/lua play/fights/result.lua <report.lua>       checks passed and failed, findings
     BENCH_SCRIPT=play/settings_open.lua ./all.sh <report.lua>    opens every addon settings page
     BENCH_SCRIPT=play/settings_click.lua ./all.sh <report.lua>   and uses every control on it once
+    BENCH_SCRIPT=play/windows.lua ./all.sh <report.lua>          types every addon chat command, clicks through every window that comes up
     bin/lua play/show.lua <report.lua> 40 error       findings of one kind
     bin/lua play/gaps.lua <report.lua>                the bench's own gaps with their call stacks
 
