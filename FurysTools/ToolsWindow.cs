@@ -7,6 +7,7 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using FurysAddonChecker;
@@ -261,13 +262,19 @@ namespace FurysTools
             string target = Places.SharedProgram;
             Directory.CreateDirectory(Places.Shared);
             bool waiting = AutoExport.Stop();
-            try { File.Copy(Application.ExecutablePath, target, true); }
-            catch (Exception e) when (File.Exists(target) && (e is IOException || e is UnauthorizedAccessException))
+            bool copied;
+            Cursor = Cursors.WaitCursor;
+            try { copied = CopyTo(target); }
+            finally
+            {
+                Cursor = Cursors.Default;
+                if (waiting) AutoExport.Resume();
+            }
+            if (!copied)
             {
                 Info("The Fury's Tools in that folder is open. Close it, then click Set it up again.");
                 return;
             }
-            finally { if (waiting) AutoExport.Resume(); }
             Report("Fury's Tools " + Program.Version + " is in its folder.");
             AddToStartMenu();
             if (File.Exists(Shortcuts.Desktop))
@@ -279,6 +286,25 @@ namespace FurysTools
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes) AddShortcut(Shortcuts.Desktop, "desktop");
             using (Process.Start(new ProcessStartInfo(target) { UseShellExecute = false })) { }
             Close();
+        }
+
+        // A copy that was just told to stop needs a moment until Windows lets go of its file.
+        static bool CopyTo(string target)
+        {
+            const int Tries = 24, Wait = 250;
+            for (int i = 1; ; i++)
+            {
+                try
+                {
+                    File.Copy(Application.ExecutablePath, target, true);
+                    return true;
+                }
+                catch (Exception e) when (File.Exists(target) && (e is IOException || e is UnauthorizedAccessException))
+                {
+                    if (i == Tries) return false;
+                }
+                Thread.Sleep(Wait);
+            }
         }
 
         // Once only: someone who takes it off the Start menu doesn't get it back.

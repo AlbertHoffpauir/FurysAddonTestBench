@@ -5,6 +5,6 @@ namespace FurysAddonChecker
     static class Program
     {
         public const string Title = "Fury's Addon Test Bench";
-        public const string Version = "1.3.1";
+        public const string Version = "1.4.0";
     }
 }
