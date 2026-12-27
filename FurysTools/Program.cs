@@ -2,13 +2,14 @@
 // It goes online only when you click Check for updates (see Updater.cs), and opens a web page in your browser only
 // when you click a button that says so.
 //
-// Files it writes: its own folder Documents\Elder Scrolls Online\Fury's Tools (choices and log), and what each
+// Files it writes: its own folder Documents\Elder Scrolls Online\Fury's Tools (choices and logs), and what each
 // tool makes: "ESO Characters <date>.csv" and "Fury's Character Tracker.html" in Documents\Elder Scrolls Online,
-// "ESO Inventory <date>.csv" on the Desktop, and the Addon Test Bench's own files. Set it up adds a Start menu entry, and
-// a desktop shortcut if you say yes.
+// "ESO Inventory <date>.csv" on the Desktop, and the Addon Test Bench's own files. Account Sync changes the game's
+// SavedVariables when you press Apply or restore a backup, and keeps its backups and choices next to that folder.
+// Set it up adds a Start menu entry, and a desktop shortcut if you say yes.
 //
-//   -Tool <id>          runs one tool without the main window (for a shortcut): bench, character-board,
-//                       character-excel or inventory-excel
+//   -Tool <id>          runs one tool without the main window (for a shortcut): account-sync, bench,
+//                       character-board, character-excel or inventory-excel
 //   -SelfTest <folder>  for troubleshooting: runs the exports into <folder>, opens nothing, and saves a log and
 //                       pictures of the window there
 using System;
@@ -35,7 +36,6 @@ namespace FurysTools
             Application.SetCompatibleTextRenderingDefault(false);
             try
             {
-                if (tool == Suite.Bench) return RunBench();
                 if (tool != "") return RunOne(tool);
                 if (selfTest != "") selfTest = Path.GetFullPath(selfTest);
                 using (var window = new ToolsWindow(selfTest))
@@ -52,17 +52,16 @@ namespace FurysTools
             }
         }
 
-        // The Test Bench has a window of its own and runs beside this one, so a long check never holds the list up.
-        static int RunBench()
-        {
-            using (var window = new FurysAddonChecker.MainWindow("", "")) Application.Run(window);
-            return 0;
-        }
-
         static int RunOne(string id)
         {
             ToolAction action = Suite.FindAction(id);
             if (action == null) throw new ArgumentException("There is no tool called \"" + id + "\".");
+            if (action.Window != null)
+            {
+                // A tool with its own window runs beside the list, so a long job never holds the list up.
+                using (Form window = action.Window()) Application.Run(window);
+                return 0;
+            }
             Outcome done = action.Run(Places.Default());
             ToolLog.Add(done.Text);
             if (done.Ok) Places.Open(done.File);

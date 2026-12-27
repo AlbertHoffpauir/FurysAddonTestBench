@@ -1,8 +1,8 @@
 # Fury's Tools: every Windows tool in one program
 
 The source of `FurysTools.exe`, one place on your PC for the Windows tools that go with Fury's addons. **This is a
-test build.** Inside so far: the Addon Test Bench, the Character Toolset board and Excel export, and the Inventory
-Toolset Excel export.
+test build.** Inside so far: Account Sync, the Addon Test Bench, the Character Toolset board and Excel export, and
+the Inventory Toolset Excel export.
 
 - Nothing is on until you turn it on, and you can turn it off again.
 - **Set it up** copies the program to `Documents\Elder Scrolls Online\Fury's Tools`, the same folder for everyone,
@@ -13,7 +13,11 @@ Toolset Excel export.
   from you downloads it, checks its size and SHA-256 against the site's version file, and swaps it in. If that can't
   be done, nothing changes and it offers to open the site, where you download the same single file yourself.
 - It opens a web page only when you click a button that says so.
-- It never changes your addons or their saved data. It writes only the files listed at the top of `Program.cs`.
+- It never changes your addons. Only **Account Sync** changes their saved data, and only when you press Apply or
+  restore a backup: it shows the changes first, backs up the whole SavedVariables folder, and puts everything back if
+  a file can't be written. It uses the same backups and remembered choices as the script version. Its own log,
+  `account-sync-log.txt`, names your accounts, so Copy details for help never includes it.
+- Every file it writes is listed at the top of `Program.cs`.
 - An optional personal list of other programs can sit in your own Windows app folder. See `PersonalList.cs`.
 - It needs nothing installed: it uses the .NET Framework 4.8 that Windows 10 and 11 come with.
 
@@ -24,3 +28,6 @@ Build it yourself with the .NET SDK 8 or newer, on any system:
 
 `Viewer/viewer.html` is a copy of the page in Fury's Character Toolset (`WindowsTools/Viewer`). Change it there and
 copy it here.
+
+The toolbox in `icon.ico` is drawn from the [Lucide](https://lucide.dev) icon of that name (ISC License, Copyright (c)
+Lucide Icons and Contributors).

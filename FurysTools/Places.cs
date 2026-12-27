@@ -100,21 +100,26 @@ namespace FurysTools
     // log.txt in the shared folder: what ran and what went wrong. It keeps its newest 500 lines once it passes 200 KB.
     static class ToolLog
     {
+        const string Own = "log.txt";
         const int MaxBytes = 204800, KeepLines = 500;
 
-        static string FilePath { get { return Path.Combine(Places.Shared, "log.txt"); } }
+        static string FilePath { get { return Path.Combine(Places.Shared, Own); } }
 
-        public static void Add(string text)
+        public static void Add(string text) { AddTo(Own, text); }
+
+        // Adds a line to a log in the shared folder.
+        public static void AddTo(string name, string text)
         {
+            string file = Path.Combine(Places.Shared, name);
             try
             {
                 Directory.CreateDirectory(Places.Shared);
-                if (File.Exists(FilePath) && new FileInfo(FilePath).Length > MaxBytes)
+                if (File.Exists(file) && new FileInfo(file).Length > MaxBytes)
                 {
-                    string[] old = File.ReadAllLines(FilePath);
-                    File.WriteAllLines(FilePath, old.Skip(Math.Max(0, old.Length - KeepLines)));
+                    string[] old = File.ReadAllLines(file);
+                    File.WriteAllLines(file, old.Skip(Math.Max(0, old.Length - KeepLines)));
                 }
-                File.AppendAllText(FilePath, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss  ") + text + "\r\n", Helper.Utf8);
+                File.AppendAllText(file, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss  ") + text + "\r\n", Helper.Utf8);
             }
             catch (IOException) { }
             catch (UnauthorizedAccessException) { }

@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Windows.Forms;
 
 namespace FurysTools
 {
@@ -19,7 +20,8 @@ namespace FurysTools
     sealed class ToolAction
     {
         public string Id, Button, Tip;
-        public Func<Places, Outcome> Run;   // null for the Test Bench, which opens its own window
+        public Func<Places, Outcome> Run;   // makes a file and opens it
+        public Func<Form> Window;           // or the tool has a window of its own
     }
 
     sealed class Tool
@@ -34,7 +36,6 @@ namespace FurysTools
 
     static class Suite
     {
-        public const string Bench = "bench";
         const string Later = "Comes in a later test build. Keep using the one you have.";
 
         static string Page(int id) { return "https://www.esoui.com/downloads/info" + id; }
@@ -43,9 +44,13 @@ namespace FurysTools
         {
             new Tool
             {
-                Id = "account-sync", Name = "Account Sync", NotYet = Later,
+                Id = "account-sync", Name = "Account Sync",
                 About = "Copies your addon settings to your other accounts, with a backup first.",
-                Addon = "FurysAccountSync", AddonName = "Fury's Account Sync", AddonPage = Page(5106)
+                Actions = new[]
+                {
+                    new ToolAction { Id = "account-sync", Button = "Open", Window = () => new SyncWindow(),
+                        Tip = "Opens Account Sync in its own window. Nothing is copied until you have seen the preview and press Apply." }
+                }
             },
             new Tool
             {
@@ -53,7 +58,8 @@ namespace FurysTools
                 About = "Checks addon files for mistakes and lists what to fix. It only reads them.",
                 Actions = new[]
                 {
-                    new ToolAction { Id = Bench, Button = "Open", Tip = "Opens the Test Bench in its own window." }
+                    new ToolAction { Id = "bench", Button = "Open", Window = () => new FurysAddonChecker.MainWindow("", ""),
+                        Tip = "Opens the Test Bench in its own window." }
                 }
             },
             new Tool

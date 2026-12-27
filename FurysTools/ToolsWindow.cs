@@ -199,7 +199,7 @@ namespace FurysTools
 
         void Run(Tool t, ToolAction a)
         {
-            if (a.Run == null)
+            if (a.Window != null)
             {
                 using (Process.Start(new ProcessStartInfo(Application.ExecutablePath, "-Tool " + a.Id) { UseShellExecute = false })) { }
                 Report(t.Name + " opened.");
