@@ -8,7 +8,7 @@ It is the Windows part of [Fury's Addon Test Bench](../README.md), and works on 
 
 **AI disclosure:** This helper's code was written with the assistance of AI, working from my designs and direction. I test every release before it goes up, and I maintain it. Please report problems here on GitHub.
 
-Version 1.3.0, a public test version. Rules 1.1.0, for game version 101051.
+Version 1.3.1, a public test version. Rules 1.1.0, for game version 101051.
 
 ## Get it
 

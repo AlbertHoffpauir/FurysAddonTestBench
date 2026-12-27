@@ -655,7 +655,7 @@ namespace FurysAddonChecker
             }
             else if (Helper.WriteGameResults(result, folder))
             {
-                Log("Saved for the game. In game, press \"Read new results\" in the addon checker's window.");
+                Log("Saved for the game. In game, type " + Helper.GameCommand(folder) + " and press \"Read new results\".");
             }
             else if (!gameNoteShown)
             {

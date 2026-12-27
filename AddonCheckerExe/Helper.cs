@@ -246,6 +246,12 @@ namespace FurysAddonChecker
             return false;
         }
 
+        // The command that opens the in-game window that will read the results: the old addon's when only that is installed.
+        public static string GameCommand(string addOns)
+        {
+            return Directory.Exists(Path.Combine(addOns, GameFolders[0])) ? "/fbench" : "/fchecker";
+        }
+
         // True when written; false when the in-game part is not installed.
         public static bool WriteGameResults(CheckResult result, string addOns)
         {

@@ -1,5 +1,8 @@
 # Fury's Addon Test Bench changelog
 
+## 2026.12.27.02
+- The Windows helper (1.3.1) and three texts in game no longer say "addon checker": the helper's last line now says which command to type, and the key binding, the Start here tip and the guide use this addon's name.
+
 ## 2026.12.27.01
 - The addon checker is an addon of its own now: Fury's Addon Test Bench. Until now it came inside Fury's Quality of Life as Fury's QoL Addon Toolset.
 - New command: /fbench. /fchecker keeps working.

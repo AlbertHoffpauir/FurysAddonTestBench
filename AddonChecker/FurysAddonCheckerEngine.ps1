@@ -5,7 +5,7 @@
 # Works in Windows PowerShell 5.1 and in PowerShell 7 (Windows, Linux, Mac).
 
 $CheckerHome = $PSScriptRoot
-$CheckerVersion = '1.3.0'
+$CheckerVersion = '1.3.1'
 
 # Where the game reads the results: an addon folder inside AddOns, a file in it, and the Lua name of the table.
 # Before = the same addon while it was part of Fury's Quality of Life; whoever still has that one gets the results
@@ -177,7 +177,9 @@ function Write-CheckerGameResults {
     if (-not $written) {
         return "Not saved for the game: the in-game addon, Fury's Addon Test Bench, is not installed in this AddOns folder."
     }
-    return 'Saved for the game. In game, press "Read new results" in the addon checker''s window.'
+    $command = '/fchecker'
+    if (Test-Path -LiteralPath (Join-Path $AddOns $CheckerGameResults.Folder) -PathType Container) { $command = '/fbench' }
+    return "Saved for the game. In game, type $command and press ""Read new results""."
 }
 
 # The results files this helper writes itself.
