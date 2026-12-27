@@ -1,0 +1,74 @@
+# The bench: addons run with no game
+
+Runs the game's own interface code, the real libraries and the addons on a small engine that stands in for the part of
+the game written in C. Then it plays: logs in, fights made-up fights with known numbers, and says what went wrong.
+
+What a run proves: the addons' own code ran without an error on the game's own interface code, and a journey's numbers
+came out as the journey's author worked them out by hand. What it can't prove: anything the stand-in for the C part
+answers differently from the real game. Every such assumption is marked `PROBE:` in the code, and the calls that only
+got a default answer are listed with every run. Nothing here replaces a test in the game until the two were compared.
+
+## Parts
+
+- `engine/`  windows, layout, texts, timers, events, saved data, the loader. Knows no addon.
+- `world/`   what the game's calls answer: the client's settings, installed addons, units and fights.
+- `play/`    journeys, checks, and what is known about Fury's addons (`house.lua`, `roles.lua`).
+- The test addon for the real game (FurysTestBenchProbe) is kept outside this repository for now.
+- `bin/`     `build.sh` builds the Lua the bench runs on (see `bin/README.md`).
+- `game.py`  reads the game's documentation, converts window files, writes the plan a run starts from.
+
+The game's code is NOT in here and must never be copied here: `git clone https://github.com/esoui/esoui` next to it
+(game.py looks where ESOUI_SOURCE points, ~/esoui/esoui if it is not set). Converted files go to /tmp/fury-bench.
+
+## Running
+
+    ./all.sh <report.lua> [language]                 every library and Fury addon, a login
+    python3 game.py <report.lua> <lang> <folders>     the same for any addon folders (load order is worked out)
+    python3 play/fights/run.py play/fights/<journey>.lua <report.lua> [role=tank|healer|dps]
+    bin/lua play/fights/result.lua <report.lua>       checks passed and failed, findings
+    bin/lua play/show.lua <report.lua> 40 error       findings of one kind
+    bin/lua play/gaps.lua <report.lua>                the bench's own gaps with their call stacks
+
+Options (environment):
+
+- `BENCH_SAVED=<SavedVariables folder>`   start with saved data (none = a fresh install)
+- `BENCH_SETTINGS=<UserSettings.txt>`     a real client's settings
+- `BENCH_REAL=<SavedVariables/FurysTestBenchProbe.lua>`  the real game's constants and event numbers from the test addon
+- `BENCH_LIBS=<folder>`                   where the libraries are (a copy of the game's AddOns folder will do)
+- `BENCH_FURY=<folder>`                   where the clones of Fury's addon repositories are
+- A `local.sh` beside `all.sh` can set these for one machine; it is not kept in the repository.
+
+Skills: a journey makes its own up (`F.ability`). Real skill data is read from `<cache>/skills/skills.lua` when that file
+exists; nothing fills it yet. A skill the world does not know answers "" and is on the blind list.
+
+## Kinds of finding
+
+- `error`   a Lua error a player would see, in an addon
+- `misuse`  the game would refuse or ignore what the addon did
+- `fail`    a journey expected something else
+- `look`    for a person to judge
+- `known`   an error that is meant to happen (named in play/house.lua)
+- `setup`   an addon was not loaded because something it depends on is missing
+- `engine`  the bench itself could not follow. Never the addon's fault.
+
+Besides these every run lists the calls the world answered with a plain default (`blind`) and the capital-letter names
+that nothing defines (`unknown`).
+
+## Rules of the game learned so far (each one was a failure first)
+
+- `EVENT_MANAGER:RegisterForUpdate` has a 4th value: run once. The game's `zo_callLater` uses it.
+- `CreateControlFromVirtual(nil, ...)` is allowed; the control has no name (LibAddonMenu does it).
+- `internalassert` answers its first value; the game's code branches on it.
+- `tostring` of a table is "table: " and 16 digits with no "0x"; libraries cut ids out of it.
+- The game has constants its documentation leaves out (ACTION_RESULT_BEGIN, ACTION_RESULT_EFFECT_GAINED, ..._FADED,
+  length limits used in window files). The test addon lists them all.
+- A file may hold more than 200 local variables (LibCombat.lua): the game's Lua has a higher limit than plain Lua 5.1.
+- An addon whose DependsOn or PCDependsOn is missing is not loaded at all.
+- A window file may give an offset as a Lua expression, a size in percent, an anchor to a control made later.
+- The game's own window files hold typing mistakes (point="TOPELEFT", three anchors on one control); the game ignores
+  them, so the bench must too.
+
+## What is not built yet
+
+Skill lines and passives, scribed skills, gear, bags, bank, mail, guilds, the map, houses; the hands and eyes that click every window; the compare
+script for the test addon's answers; fights from recordings.

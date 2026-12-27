@@ -1,0 +1,3 @@
+-- player.lua: the bench's hands and eyes. (Trial version: only what the load test needs.)
+local E = ...
+E.player = {}

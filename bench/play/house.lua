@@ -1,0 +1,3 @@
+-- house.lua: what is known about the addons this bench is run on. Nothing here is a rule of the game.
+local E = ...
+E.expect("LibDebugLogger/TimeSync.lua", "LibDebugLogger raises this error on purpose at every login, to line its log up with the game's.")
