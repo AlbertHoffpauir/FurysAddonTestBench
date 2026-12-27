@@ -110,7 +110,7 @@ counted. `play/bags_find.lua` is the first journey on it. Worn gear and sets: `W
 
 `python3 mutate.py <addon folder> <file> <how many> <journey>...` plants one small bug at a time in a copy of an addon
 file and runs the journeys on it. A planted bug no check notices shows a line no right answer covers yet. First
-counts: 18 of 30 in LibFury's charges code (crux, whip), 8 of 20 in its group sharing code (share, three roles). Some planted
+counts: 18 of 30 in LibFury's charges code (crux, whip), 11 of 20 in its group sharing code (share: three roles, a returning sender, the drawn rows). Some planted
 "bugs" change nothing a player could see, so 100% is not the goal; the survivors are the to-do list.
 
 ## Mail
