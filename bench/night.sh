@@ -1,7 +1,7 @@
 #!/bin/sh
 # night.sh [folder]: everything the bench can do, one line per run, and every error and failed check below it.
 # A login in all 7 languages, every settings control in all 7, every window (fresh and, with BENCH_SAVED set, with
-# saved data), and the fights. About 20 minutes. The summary is <folder>/summary.txt; exit code 1 when anything failed.
+# saved data), a guild and a bag journey, and the fights. About 30 minutes. The summary is <folder>/summary.txt; exit code 1 when anything failed.
 HERE="$(cd "$(dirname "$0")" && pwd)"
 [ -f "$HERE/local.sh" ] && . "$HERE/local.sh"
 OUT="${1:-/tmp/bench-night}"
@@ -27,8 +27,14 @@ for lang in en de fr es ru jp zh; do
     BENCH_SAVED= BENCH_SCRIPT=play/settings_click.lua "$ALL" "$OUT/settings-$lang.lua" "$lang" > "$OUT/settings-$lang.out" 2>&1
     line "settings $lang" "$OUT/settings-$lang.lua"
 done
-BENCH_SAVED= BENCH_SCRIPT=play/windows.lua "$ALL" "$OUT/windows.lua" en > "$OUT/windows.out" 2>&1
-line "windows, fresh install" "$OUT/windows.lua"
+BENCH_SAVED= BENCH_PLAN="bags=0" BENCH_SCRIPT=play/windows.lua "$ALL" "$OUT/windows.lua" en > "$OUT/windows.out" 2>&1
+line "windows, fresh install, no items" "$OUT/windows.lua"
+BENCH_SAVED= BENCH_SCRIPT=play/guild_member_leaves.lua "$ALL" "$OUT/guild-leaves.lua" en > "$OUT/guild-leaves.out" 2>&1
+line "guild: officer leaves, returns" "$OUT/guild-leaves.lua"
+BENCH_SAVED= BENCH_SCRIPT=play/bags_find.lua "$ALL" "$OUT/bags-find.lua" en > "$OUT/bags-find.out" 2>&1
+line "bags: search finds the counts" "$OUT/bags-find.lua"
+BENCH_SAVED= BENCH_SCRIPT=play/qol_cod_split.lua "$ALL" "$OUT/cod-split.lua" en > "$OUT/cod-split.out" 2>&1
+line "mail: COD tip split adds up" "$OUT/cod-split.lua"
 if [ -n "$SAVED" ]; then
     export BENCH_SAVED="$SAVED"
     "$ALL" "$OUT/login-saved.lua" en > "$OUT/login-saved.out" 2>&1

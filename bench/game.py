@@ -449,5 +449,8 @@ if __name__ == "__main__":
     import sys
     out = sys.argv[1]
     more = {"script": os.path.abspath(os.environ["BENCH_SCRIPT"])} if os.environ.get("BENCH_SCRIPT") else {}   # a journey instead of the plain login
+    for pair in os.environ.get("BENCH_PLAN", "").split():      # plan values a journey or the world reads: "guilds=0 bags=0"
+        key, _, value = pair.partition("=")
+        more[key] = value
     path = plan(sys.argv[3:], sys.argv[2], out, **more)
     raise SystemExit(subprocess.run([LUA, os.path.join(HERE, "engine", "boot.lua"), path]).returncode)

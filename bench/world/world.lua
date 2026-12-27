@@ -108,6 +108,10 @@ W.guessed = { ACTION_RESULT_BEGIN = 2200, ACTION_RESULT_EFFECT_GAINED = 2240, AC
 for name, value in R.pairs(W.guessed) do
     if R.rawget(G, name) == nil then R.rawset(G, name, value) end
 end
+-- Limits the documentation names without a value, where a made-up value changes what an addon works out.
+-- A mail holds 6 items (the game's mail window has 6 places). PROBE: the test addon's constants replace these.
+W.limits = { MAIL_MAX_ATTACHED_ITEMS = 6 }
+for name, value in R.pairs(W.limits) do R.rawset(G, name, value) end
 -- A name the game's own window files give where a number belongs has a value in the real game too. PROBE: their real
 -- values. Every one found so far is the longest text an edit box takes; until the test addon's list is read in each
 -- gets 256: enough to type into, wrong as a limit. They are listed with the made-up key values below.

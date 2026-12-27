@@ -71,6 +71,8 @@ E.module("world/world")       -- the player, bags, guilds, mail, a group: what t
 E.module("world/fight")       -- units, hits, heals, effects, bosses
 E.module("world/skills")      -- what the game says about a skill: made up by a journey, or real from the cache
 E.module("world/groupdata")   -- the game's channel for addon data in a group
+E.module("world/guilds")      -- two made-up guilds with members and ranks
+E.module("world/bags")        -- a made-up backpack and bank
 E.module("world/addons")      -- the list of installed addons
 E.module("play/player")       -- the bench's hands and eyes
 

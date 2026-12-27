@@ -93,7 +93,20 @@ and writes down what they handed the game (`world/groupdata.lua`); `part=read da
 fight, and the healer in the group "sends" exactly that at the same moments. It shows both ends agree to the number.
 It does not show that the game delivers the data, or how often it lets an addon send (PROBE).
 
+## Guilds
+
+`world/guilds.lua` gives the player two made-up guilds (40 and 12 members, four ranks; guildmaster in one, plain
+member in the other); the plan value `guilds=0` logs in with none. `W.guildLeave`, `W.guildJoin` and `W.guildRank`
+change the roster and send the game's event. `play/guild_member_leaves.lua` is the first journey on it.
+
+## Bags
+
+`world/bags.lua` puts 12 made-up stacks in the backpack and 6 in the bank (item ids from 990001 up); the plan value
+`bags=0` logs in with empty bags. A link of an item the bench does not know answers its id and nothing else, and is
+counted. `play/bags_find.lua` is the first journey on it. Plan values go in with `BENCH_PLAN="bags=0 guilds=0"`.
+
 ## What is not built yet
 
-Skill lines and passives, scribed skills, gear, bags, bank, mail, guilds, the map, houses; dragging and mouse reach
+Skill lines and passives, scribed skills, worn gear, the craft bag, mail, trades, guild history and guild bank, the
+map, houses; dragging and mouse reach
 (clicks call a control's handlers); fights from recordings.
