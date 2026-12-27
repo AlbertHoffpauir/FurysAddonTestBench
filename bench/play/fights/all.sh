@@ -28,6 +28,7 @@ run crux order=before "$@"
 run whip "$@"
 run whip order=before "$@"
 run charge_cap "$@"
+run dps_fired "$@"
 # Group sharing takes two runs: the healer sends, then the tank reads what the healer sent.
 share() {
     run share part=send sender=$1 reader=$2 data="$OUT/share-$1.lua"

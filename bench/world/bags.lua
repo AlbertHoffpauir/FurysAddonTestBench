@@ -40,13 +40,13 @@ if R.tostring(E.plan.bags) ~= "0" then
 end
 -- Worn gear and sets, for journeys. W.set{ id=, name=, max=, bonuses = { { need, text }, ... } } makes a set known,
 -- W.item{ id=, name=, set = <set id>, equip = EQUIP_TYPE_... } an item, W.wear(EQUIP_SLOT_..., id) puts it on.
--- Nothing is worn at login. Enchants, traits and perfected sets are not here yet.
+-- Nothing is worn at login. A weapon can carry an enchant's name. Traits and perfected sets are not here yet.
 W.sets = {}
 function W.set(set) W.sets[set.id] = set return set end
 function W.item(i)
     byId[i.id] = { id = i.id, name = i.name, type = i.type or ITEMTYPE_ARMOR, quality = i.quality or 4, value = i.value or 0, max = 1,
         equip = i.equip or EQUIP_TYPE_CHEST, weapon = i.weapon or WEAPONTYPE_NONE, armor = i.armor or ARMORTYPE_LIGHT,
-        setId = i.set, icon = "/esoui/art/icons/icon_missing.dds" }
+        setId = i.set, enchant = i.enchant, icon = "/esoui/art/icons/icon_missing.dds" }
     return byId[i.id]
 end
 function W.wear(slot, id)
@@ -131,6 +131,12 @@ function A.GetItemLinkSetBonusInfo(link, _, index)
     local bonus = i and i.setId and W.sets[i.setId] and W.sets[i.setId].bonuses[index]
     if not bonus then return 0, "", false end
     return bonus[1], ("(%d items) %s"):format(bonus[1], bonus[2]), false
+end
+-- A weapon's enchant: W.item{ ..., enchant = "Name of the enchant" }.
+function A.GetItemLinkEnchantInfo(link)
+    local i = linked(link)
+    if not i or not i.enchant then return false, "", "" end
+    return true, i.enchant, ""
 end
 function A.GetItemSetName(setId) local set = W.sets[setId] return set and set.name or "" end
 function A.GetItemSetUnperfectedSetId() return 0 end
