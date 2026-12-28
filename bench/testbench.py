@@ -64,45 +64,53 @@ def stop(text):
 # ---------------------------------------------------------------- setting up
 def get_source():
     """The game's own interface code. It is ZeniMax's, so it is fetched from its public home, never shipped here."""
-    if os.path.isdir(os.path.join(SOURCE, "esoui")):
+    half = os.path.join(SOURCE, "not-complete.txt")
+    if os.path.isdir(os.path.join(SOURCE, "esoui")) and not os.path.isfile(half):
         return
     say("Getting the game's interface code from %s (once, a few minutes) ..." % SOURCE_URL)
     os.makedirs(os.path.dirname(SOURCE), exist_ok=True)
     env = dict(os.environ, GIT_LFS_SKIP_SMUDGE="1")
     done = None
-    if shutil.which("git"):
+    if shutil.which("git") and not os.path.isdir(SOURCE):
         done = subprocess.run(["git", "clone", "--depth", "1", SOURCE_URL, SOURCE], env=env)
     if (done is None or done.returncode != 0) and not get_source_zip():
-        stop("Could not get the game's interface code. Check the connection, or download %s yourself and set ESOUI_SOURCE "
-             "to its folder." % SOURCE_URL)
+        stop("Could not get the game's interface code. Or download %s yourself and set ESOUI_SOURCE to its folder." % SOURCE_URL)
 
 
 def get_source_zip():
-    """Without git: the same code as one zip from the same public home. True when it is in place."""
-    import urllib.request, zipfile, tempfile
-    part = SOURCE + ".part"
-    shutil.rmtree(part, ignore_errors=True)
-    shutil.rmtree(SOURCE, ignore_errors=True)
+    """Without git: the same code as one zip from the same public home. True when it is in place.
+    Files are written straight into their place (a virus scanner that still reads the fresh files makes Windows
+    refuse to rename their folder); the note not-complete.txt marks a download that did not end."""
+    import urllib.request, urllib.error, zipfile, tempfile
+    half = os.path.join(SOURCE, "not-complete.txt")
     try:
         with tempfile.TemporaryFile() as held:
-            with urllib.request.urlopen(SOURCE_URL + "/archive/refs/heads/live.zip", timeout=120) as got:
-                shutil.copyfileobj(got, held)
+            try:
+                with urllib.request.urlopen(SOURCE_URL + "/archive/refs/heads/live.zip", timeout=120) as got:
+                    shutil.copyfileobj(got, held)
+            except (urllib.error.URLError, TimeoutError, ConnectionError) as why:
+                say("The download did not work: %s. Check the connection and start again." % why)
+                return False
+            os.makedirs(SOURCE, exist_ok=True)
+            with open(half, "w") as f:
+                f.write("The download into this folder did not end. The next run starts it again.\n")
             with zipfile.ZipFile(held) as z:
                 commit = z.comment.decode("ascii", "replace").strip()
                 for info in z.infolist():
                     name = info.filename.split("/", 1)[-1]          # the zip's top folder is named after the branch
                     if info.is_dir() or not (name.startswith("esoui/") or name == "ESOUIDocumentation.txt") or ".." in name:
                         continue
-                    to = os.path.join(part, *name.split("/"))
+                    to = os.path.join(SOURCE, *name.split("/"))
                     os.makedirs(os.path.dirname(to), exist_ok=True)
                     with z.open(info) as a, open(to, "wb") as b:
                         shutil.copyfileobj(a, b)
-        with open(os.path.join(part, "commit.txt"), "w") as f:
+        with open(os.path.join(SOURCE, "commit.txt"), "w") as f:
             f.write(commit[:7] + "\n")
-        os.rename(part, SOURCE)
+        os.remove(half)
     except (OSError, zipfile.BadZipFile) as why:
-        say("The download did not work: %s" % why)
-        shutil.rmtree(part, ignore_errors=True)
+        say("The download came, but it could not be unpacked into %s: %s" % (SOURCE, why))
+        say("If a virus scanner or another program holds that folder, wait a minute and start again. "
+            "Or move this folder to a place you may write to.")
         return False
     return os.path.isdir(os.path.join(SOURCE, "esoui"))
 
@@ -326,18 +334,43 @@ def pick():
                   if os.path.isdir(os.path.join(root, n)) and manifest(os.path.join(root, n))]
     if not found:
         stop("Give the addon's folder: testbench.py <addon folder>. (No AddOns folder of the game was found on this machine.)")
-    for i, f in enumerate(found, 1):
-        say("%4d  %s" % (i, os.path.basename(f)))
-    try:
-        answer = input("Which addon? Type its number or its name, then Enter: ").strip()
-    except EOFError:
-        answer = ""
-    if answer.isdigit() and 1 <= int(answer) <= len(found):
-        return found[int(answer) - 1]
-    for f in found:
-        if os.path.basename(f).lower() == answer.lower():
-            return f
-    stop("Nothing in the list is called %r." % answer)
+    shown = found
+    while True:
+        if len(shown) <= 30:
+            for i, f in enumerate(shown, 1):
+                say("%4d  %s" % (i, os.path.basename(f)))
+            ask = "Which one? Type its number, or part of a name, then Enter: "
+        else:
+            ask = "%d addons are installed. Type part of your addon's name, then Enter (or * to list them all): " % len(shown)
+        try:
+            answer = input(ask).strip()
+        except EOFError:
+            answer = ""
+        if not answer:
+            stop("No addon was picked.")
+        if answer == "*":
+            for i, f in enumerate(shown, 1):
+                say("%4d  %s" % (i, os.path.basename(f)))
+            ask = "Which one? Type its number, or part of a name, then Enter: "
+            try:
+                answer = input(ask).strip()
+            except EOFError:
+                answer = ""
+            if not answer:
+                stop("No addon was picked.")
+        if answer.isdigit() and 1 <= int(answer) <= len(shown):
+            return shown[int(answer) - 1]
+        exact = [f for f in found if os.path.basename(f).lower() == answer.lower()]
+        if exact:
+            return exact[0]
+        match = [f for f in found if answer.lower() in os.path.basename(f).lower()]
+        if len(match) == 1:
+            return match[0]
+        if not match:
+            say("No installed addon has %r in its name." % answer)
+            shown = found
+        else:
+            shown = match
 
 
 def main():
