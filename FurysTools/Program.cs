@@ -1,17 +1,19 @@
 // Fury's Tools: every Windows tool for Fury's Elder Scrolls Online addons in one program.
-// It goes online only when you click Check for updates (see Updater.cs), and opens a web page in your browser only
-// when you click a button that says so.
+// It goes online when you click Check for updates (see Updater.cs) and when the Calendar Helper reads sesh (see
+// Calendar.cs), and opens a web page in your browser only when you click a button that says so.
 //
 // Files it writes: its own folder Documents\Elder Scrolls Online\Fury's Tools (choices and logs), and what each
 // tool makes: "ESO Characters <date>.csv" and "Fury's Character Tracker.html" in Documents\Elder Scrolls Online,
 // "ESO Inventory <date>.csv" on the Desktop, and the Addon Test Bench's own files. Account Sync changes the game's
 // SavedVariables when you press Apply or restore a backup, and keeps its backups and choices next to that folder.
 // Auto Export, while on, saves "ESO Characters.csv" there and has a task in Windows' Task Scheduler.
+// The Calendar Helper writes Guild Toolset's Data\Calendar.lua, keeps its own data in %LOCALAPPDATA%\Fury's Guild
+// Toolset Calendar, and has a task there too while it runs by itself.
 // Set it up adds a Start menu entry, a line in Windows' Installed apps, and a desktop shortcut if you say yes.
 //
-//   -Tool <id>          runs one tool without the main window (for a shortcut): account-sync, bench,
+//   -Tool <id>          runs one tool without the main window (for a shortcut): account-sync, bench, calendar,
 //                       character-board, character-excel or inventory-excel
-//                       (auto-export-watch is what Auto Export's task starts)
+//                       (auto-export-watch and calendar-read are what the Windows tasks start)
 //   -Uninstall          what Uninstall in Windows' Installed apps starts (see Uninstall.cs)
 //   -SelfTest <folder>  for troubleshooting: runs the exports into <folder>, opens nothing, and saves a log and
 //                       pictures of the window there
@@ -41,6 +43,7 @@ namespace FurysTools
             {
                 if (args.Length > 0 && args[0] == Uninstall.Argument) return Uninstall.Run(args.Length > 1 ? args[1] : "");
                 if (tool == AutoExport.WatchId) return AutoExport.Watch();
+                if (tool == Calendar.ReadId) return Calendar.ReadByItself();
                 if (tool != "") return RunOne(tool);
                 if (selfTest != "") selfTest = Path.GetFullPath(selfTest);
                 using (var window = new ToolsWindow(selfTest))

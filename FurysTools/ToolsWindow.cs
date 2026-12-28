@@ -124,7 +124,7 @@ namespace FurysTools
             list.Invalidate();   // nothing of the old rows stays on screen, least of all of a hidden section
         }
 
-        bool IsOn(Tool t) { return t.IsOnNow != null ? t.IsOnNow() : t.NotYet == null && choices.On.Contains(t.Id); }
+        bool IsOn(Tool t) { return t.IsOnNow != null ? t.IsOnNow() : choices.On.Contains(t.Id); }
 
         void Heading(string text, ref int top)
         {
@@ -173,11 +173,6 @@ namespace FurysTools
 
         void ToolRow(Tool t, ref int top)
         {
-            if (t.NotYet != null)
-            {
-                Row(t.Name, t.About + "\n" + t.NotYet, true, ref top);
-                return;
-            }
             bool on = IsOn(t), missing = t.AddonMissing;
             Panel row = Row(t.Name, missing ? t.About + "\nNeeds the addon " + t.AddonName + ", which isn't on this PC." : t.About + t.Note(), !on, ref top);
             var buttons = new List<Button>();
@@ -193,7 +188,11 @@ namespace FurysTools
         {
             if (t.Switch != null) t.Switch(on);
             else if (on) choices.On.Add(t.Id);
-            else choices.On.Remove(t.Id);
+            else
+            {
+                if (t.TurnOff != null) t.TurnOff();
+                choices.On.Remove(t.Id);
+            }
             SaveChoices();
             Later(FillList);   // the clicked button goes away with the old list, so its click has to end first
             Report(t.Name + (on ? " is on." : " is off. The files it made are still there."));
@@ -506,7 +505,7 @@ namespace FurysTools
             foreach (Tool t in Suite.Tools)
             {
                 string addon = t.Addon == null ? "" : t.AddonMissing ? ", addon not installed" : ", addon installed";
-                lines.Add(t.Name + ": " + (t.NotYet != null ? "not in this version" : IsOn(t) ? "on" : "off") + addon);
+                lines.Add(t.Name + ": " + (IsOn(t) ? "on" : "off") + addon);
             }
             lines.Add("Newest log lines:");
             lines.AddRange(ToolLog.Newest(30).Select(ShowPath));
@@ -527,7 +526,7 @@ namespace FurysTools
             Guard(() =>
             {
                 Picture("selftest-window-first.png");
-                foreach (Tool t in Suite.Tools.Where(t => t.NotYet == null && t.Switch == null)) choices.On.Add(t.Id);
+                foreach (Tool t in Suite.Tools.Where(t => t.Switch == null)) choices.On.Add(t.Id);
                 FillList();
                 var places = new Places { EsoFolder = selfTest, Desktop = selfTest };
                 foreach (ToolAction a in Suite.Tools.SelectMany(t => t.Actions).Where(a => a.Run != null))

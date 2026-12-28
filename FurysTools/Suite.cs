@@ -34,10 +34,10 @@ namespace FurysTools
     {
         public string Id, Name, About;
         public string Addon, AddonName, AddonPage;   // the addon it reads from; null when it needs none
-        public string NotYet;                        // set while the tool is not inside this version
         public ToolAction[] Actions = new ToolAction[0];
         public Func<bool> IsOnNow;                   // set when the tool runs by itself: is it on in Windows?
         public Action<bool> Switch;                  // and what turns it on or off there
+        public Action TurnOff;                       // more to stop when the player takes the tool off their list
         public Func<string> Note = () => "";         // a second line about it, "\n" first
 
         public bool AddonMissing { get { return Addon != null && !Places.HasAddon(Addon); } }
@@ -45,8 +45,6 @@ namespace FurysTools
 
     static class Suite
     {
-        const string Later = "Comes in a later test build. Keep using the one you have.";
-
         static string Page(int id) { return "https://www.esoui.com/downloads/info" + id; }
 
         public static readonly Tool[] Tools =
@@ -93,9 +91,15 @@ namespace FurysTools
             },
             new Tool
             {
-                Id = "calendar", Name = "Guild Toolset Calendar Helper", NotYet = Later,
+                Id = "calendar", Name = "Guild Toolset Calendar Helper",
                 About = "Brings your guild's sesh calendar into Guild Toolset's Calendar tab.",
-                Addon = "FurysGuildToolset", AddonName = "Fury's Guild Toolset", AddonPage = Page(5063)
+                Addon = Calendar.Addon, AddonName = "Fury's Guild Toolset", AddonPage = Page(5063),
+                TurnOff = () => Calendar.RunByItself(false), Note = () => Calendar.Note,
+                Actions = new[]
+                {
+                    new ToolAction { Id = "calendar", Button = "Open", Window = () => new CalendarWindow(),
+                        Tip = "Opens the Calendar Helper in its own window: read sesh now, sign in for sign-ups, or let it run by itself." }
+                }
             },
             new Tool
             {

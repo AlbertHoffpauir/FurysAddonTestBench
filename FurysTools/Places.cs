@@ -50,6 +50,12 @@ namespace FurysTools
             return Servers.Concat(new[] { "pts" }).Any(s => Directory.Exists(Path.Combine(Eso, s, "AddOns", addon)));
         }
 
+        // The game folder that has the addon.
+        public static string GameFolder(string addon)
+        {
+            return Servers.Select(s => Path.Combine(Eso, s)).FirstOrDefault(f => Directory.Exists(Path.Combine(f, "AddOns", addon))) ?? Path.Combine(Eso, "live");
+        }
+
         // Opens a file, folder or web page the way Windows does when you double-click it.
         public static void Open(string target)
         {
