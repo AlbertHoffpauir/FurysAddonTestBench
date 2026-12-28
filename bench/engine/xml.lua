@@ -92,6 +92,10 @@ local function text(v)
     if v == nil then return nil end
     local id = R.rawget(G, v)
     if R.type(id) == "number" and v:match("^SI_") then return E.api.GetString(id) end
+    -- An addon's own text id without SI_ in front (made with ZO_CreateStringId) is read the same way: addons that
+    -- write text="MYADDON_TITLE" show their text in the game. PROBE: not measured with the test addon yet.
+    local strings = R.rawget(G, "EsoStrings")
+    if R.type(id) == "number" and v:match("^[%u%d_]+$") and strings and strings[id] ~= nil then return E.api.GetString(id) end
     if v:match("^SI_[%u%d_]+$") then
         problem("text id " .. v, ("text=%q: no text id of that name exists when the file is loaded, the player reads the name itself."):format(v))
     end

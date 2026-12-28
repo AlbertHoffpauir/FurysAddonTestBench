@@ -152,9 +152,9 @@ def convert(files, out):
     todo = []
     os.makedirs(out, exist_ok=True)
     for shown, path in files:
-        if path.endswith(".lua"):
+        if path.lower().endswith(".lua"):   # a file named tab.Lua loads like tab.lua
             todo.append(("lua", shown, path))
-        elif path.endswith(".xml"):
+        elif path.lower().endswith(".xml"):
             key = hashlib.md5((path + str(os.stat(path).st_mtime_ns)).encode()).hexdigest()[:16]
             to = os.path.join(out, key + ".lua")
             problem = None
@@ -373,12 +373,27 @@ def game_files(lang):
     return out
 
 
+def same_file(folder, shown):
+    """The path of a manifest's file. Windows, where the game runs, takes Lang/EN.lua for lang/en.lua, so the bench does too."""
+    path = os.path.join(folder, shown)
+    if os.path.isfile(path):
+        return path
+    at = folder
+    for part in shown.split("/"):
+        names = os.listdir(at) if os.path.isdir(at) else []
+        hit = next((n for n in names if n.lower() == part.lower()), None)
+        if hit is None:
+            return path
+        at = os.path.join(at, hit)
+    return at
+
+
 def addon_files(folder, lang):
     entries, head = file_list(folder)
     name, out, missing = os.path.basename(folder.rstrip("/")), [], []
     for e in entries:
         shown = expand(e, lang)
-        path = os.path.join(folder, shown)
+        path = same_file(folder, shown)
         if os.path.isfile(path):
             out.append((name + "/" + shown, path))
         elif "$(" not in e:

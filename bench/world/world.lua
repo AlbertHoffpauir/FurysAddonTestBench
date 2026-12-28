@@ -32,6 +32,13 @@ A.GetAPIVersion = function()   -- with the test addon's file from the real game:
 end
 A.GetDisplayName = function() return W.account end
 A.GetCurrentCharacterId = function() return W.characterId end
+-- The account's characters: the bench's one player, so that a list of them holds the one who is logged in.
+-- PROBE: the order and the meaning of the values after the name, read from the game's own list of functions.
+A.GetNumCharacters = function() return 1 end
+A.GetCharacterInfo = function(index)
+    if index ~= 1 then return "", 0, 0, 0, 0, 0, "", 0 end
+    return W.character .. "^Mx", 1, 50, 1, 1, 1, W.characterId, 0
+end
 A.GetWorldName = function() return "NA Megaserver" end
 A.GetCVar = function(name)
     if name == "language.2" or name == "Language.2" then return W.language end
@@ -218,5 +225,9 @@ A.GetMinUICanvasWidth = function() return 1920 end
 A.GetMinUICanvasHeight = function() return 1080 end
 A.GetSkyshardDiscoveryDistanceM = function() return 250 end
 A.GetHighestItemStyleId = function() return 162 end
-A.zo_plainstrfind = function(text, find) return string.find(text, find, 1, true) ~= nil end
+-- The game answers found, first place, last place (its own list of functions says so).
+A.zo_plainstrfind = function(text, find)
+    local first, last = string.find(text, find, 1, true)
+    return first ~= nil, first, last
+end
 A.PlainStringFind = A.zo_plainstrfind   -- the game's own name for it
