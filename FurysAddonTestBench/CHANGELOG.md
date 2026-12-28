@@ -1,5 +1,8 @@
 # Fury's Addon Test Bench changelog
 
+## 2026.12.28.01
+- Windows program 1.6.2, rules 1.3.0: a file that starts with a byte order mark (BOM) is now a tidy note of its own, no longer a must-fix syntax error. Measured in the game: it runs such a file like any other. A real syntax error in such a file is now reported too.
+
 ## 2026.12.27.07
 - Windows program 1.6.1: a game function name that is one or two letters off a real one is now a finding even when the addon's libraries are not installed beside it. Before, it was only named in a note.
 

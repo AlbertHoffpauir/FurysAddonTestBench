@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.3.0",
   "levels": { "must": "Must fix", "should": "Should fix", "tidy": "Tidy" },
   "groups": ["Clean code", "Common mistakes", "Events and speed", "Game function names", "Global names", "Languages", "Lua syntax",
              "Manifest", "Saved data", "Stray files"],
@@ -153,6 +153,12 @@
       "found": "The file does not load: {1}",
       "why": "A file with a syntax error does not load at all, so none of its code runs.",
       "fix": "Fix the line named in the message. Often an end, ) or , is missing just above it." },
+
+    { "id": "file-bom", "level": "tidy", "group": "Lua syntax", "since": "1.3.0", "on": true,
+      "name": "File starts with a byte order mark",
+      "found": "The file starts with a byte order mark (BOM), three hidden bytes some editors put first.",
+      "why": "The game runs the file all the same. Lua tools outside the game and some compare tools stop at the hidden bytes.",
+      "fix": "Save the file as UTF-8 without BOM." },
 
     { "id": "long-comment", "level": "tidy", "group": "Clean code", "since": "1.0.0", "on": true,
       "name": "Long comment block", "limits": { "lines": 3, "top": 5 },

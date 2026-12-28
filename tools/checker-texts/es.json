@@ -529,6 +529,12 @@
    "why": "Un archivo con un error de sintaxis no se carga en absoluto, así que nada de su código se ejecuta.",
    "fix": "Corrige la línea que indica el mensaje. A menudo falta un end, ) o , justo encima."
   },
+  "file-bom": {
+   "name": "El archivo empieza con una marca de orden de bytes",
+   "found": "El archivo empieza con una marca de orden de bytes (BOM), tres bytes ocultos que algunos editores ponen al principio.",
+   "why": "El juego ejecuta el archivo igualmente. Las herramientas de Lua fuera del juego y algunas herramientas de comparación se detienen en esos bytes ocultos.",
+   "fix": "Guarda el archivo como UTF-8 sin BOM."
+  },
   "long-comment": {
    "name": "Bloque de comentarios largo",
    "found": "Un bloque de comentarios tiene {1} líneas. El límite es {2}.",

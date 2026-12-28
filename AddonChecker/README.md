@@ -8,7 +8,7 @@ It is the Windows part of [Fury's Addon Test Bench](../README.md), and works on 
 
 **AI disclosure:** This helper's code was written with the assistance of AI, working from my designs and direction. I test every release before it goes up, and I maintain it. Please report problems here on GitHub.
 
-Version 1.6.1, a public test version. Rules 1.2.0, for game version 101051.
+Version 1.6.2, a public test version. Rules 1.3.0, for game version 101051.
 
 ## Get it
 
@@ -105,6 +105,7 @@ Tabs separate the columns. Paste the list into an AI assistant as it is: the lin
 | Languages | `single-bar` | Should fix | Single \| in a text |
 | Languages | `text-cut-by-bytes` | Should fix | Text cut inside a letter |
 | Languages | `text-not-translated` | Should fix | Text outside the language files |
+| Lua syntax | `file-bom` | Tidy | File starts with a byte order mark |
 | Lua syntax | `lua-syntax` | Must fix | Lua syntax error |
 | Manifest | `library-min-old` | Should fix | Library minimum too old (off unless your rules file turns it on) |
 | Manifest | `library-min-version` | Should fix | Library minimum version |

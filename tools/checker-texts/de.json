@@ -529,6 +529,12 @@
    "why": "Eine Datei mit Syntaxfehler lädt gar nicht, also läuft nichts von ihrem Code.",
    "fix": "Behebe die Zeile, die in der Meldung steht. Oft fehlt direkt darüber ein end, ) oder ,."
   },
+  "file-bom": {
+   "name": "Datei beginnt mit einer Byte-Reihenfolge-Marke",
+   "found": "Die Datei beginnt mit einer Byte-Reihenfolge-Marke (BOM), drei versteckten Bytes, die manche Editoren an den Anfang setzen.",
+   "why": "Das Spiel führt die Datei trotzdem aus. Lua-Werkzeuge außerhalb des Spiels und manche Vergleichswerkzeuge bleiben an den versteckten Bytes hängen.",
+   "fix": "Speichere die Datei als UTF-8 ohne BOM."
+  },
   "long-comment": {
    "name": "Langer Kommentarblock",
    "found": "Ein Kommentarblock ist {1} Zeilen lang. Die Grenze ist {2}.",

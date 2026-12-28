@@ -529,6 +529,12 @@
    "why": "Un fichier avec une erreur de syntaxe ne se charge pas du tout, donc rien de son code ne s'exécute.",
    "fix": "Corrigez la ligne indiquée dans le message. Souvent, il manque un end, ) ou , juste au-dessus."
   },
+  "file-bom": {
+   "name": "Le fichier commence par une marque d'ordre des octets",
+   "found": "Le fichier commence par une marque d'ordre des octets (BOM), trois octets cachés que certains éditeurs placent au début.",
+   "why": "Le jeu exécute quand même le fichier. Les outils Lua hors du jeu et certains outils de comparaison s'arrêtent sur ces octets cachés.",
+   "fix": "Enregistre le fichier en UTF-8 sans BOM."
+  },
   "long-comment": {
    "name": "Long bloc de commentaires",
    "found": "Un bloc de commentaires fait {1} lignes. La limite est de {2}.",

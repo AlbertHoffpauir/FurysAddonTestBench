@@ -134,7 +134,7 @@
       ["language-key-missing", "lang/es.lua", 0]
     ] },
     {"addon": "SyntaxCheck", "note": "syntax error, byte order mark, tricky but valid Lua", "hits": [
-      ["lua-syntax", "Bom.lua", 1],
+      ["file-bom", "Bom.lua", 1, "tidy"],
       ["lua-syntax", "Broken.lua", 5]
     ] },
     {"addon": "UserRules", "rules": "my-rules.json", "note": "own rules: off, levels, limits, globals, skip, pattern rules", "hits": [

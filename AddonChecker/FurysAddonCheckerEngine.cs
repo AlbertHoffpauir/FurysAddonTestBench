@@ -1467,11 +1467,8 @@ namespace FurysAddonChecker
         {
             foreach (LuaFile f in addon.Lua)
             {
-                if (f.Bom)
-                {
-                    Add("lua-syntax", f.Rel, 1, LineOf(f, 1), "the file starts with a byte order mark (BOM); save it as UTF-8 without one");
-                    continue;
-                }
+                // Measured in the game: a file that starts with a byte order mark runs like any other.
+                if (f.Bom) Add("file-bom", f.Rel, 1, LineOf(f, 1));
                 if (f.Error == null) continue;
                 Add("lua-syntax", f.Rel, f.ErrorLine, LineOf(f, f.ErrorLine), f.Error);
             }
