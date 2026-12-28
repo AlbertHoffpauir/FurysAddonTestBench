@@ -37,4 +37,14 @@
     <EmbeddedResource Include="../AddonChecker/game-returns.txt" LogicalName="game-returns.txt" />
     <EmbeddedResource Include="Viewer/viewer.html" LogicalName="viewer.html" />
   </ItemGroup>
+  <!-- The Microsoft Store version (dotnet build -p:Store=true, or Store/make_package.py): see Store/README.md. -->
+  <PropertyGroup Condition="'$(Store)' == 'true'">
+    <DefineConstants>$(DefineConstants);STORE</DefineConstants>
+    <IntermediateOutputPath>obj/store/</IntermediateOutputPath>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Store)' == 'true'">
+    <Compile Remove="OwnTask.cs;PersonalList.cs;Shortcuts.cs;ToolsWindowSite.cs;Uninstall.cs;Updater.cs" />
+    <Compile Include="Store/*.cs" />
+    <PackageReference Include="Microsoft.Windows.SDK.Contracts" Version="10.0.19041.2" PrivateAssets="all" />
+  </ItemGroup>
 </Project>

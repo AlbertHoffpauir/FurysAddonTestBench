@@ -49,7 +49,7 @@ namespace FurysTools
             signOutButton = Push("Forget the sign-in", 336, 170, look.Normal,
                 "Deletes the sesh sign-in and the sign-in window's Discord login from this PC. Sign-ups are no longer read.", SignOut);
             byItselfButton = Push("", 514, 226, look.Normal,
-                "Reads sesh every 15 minutes and when you sign in to Windows, without a window. It is a task in Windows' Task Scheduler.", SwitchByItself);
+                "Reads sesh every 15 minutes and when you sign in to Windows, without a window.", SwitchByItself);
             logBox = new TextBox
             {
                 Bounds = new Rectangle(Side, 212, Wide, 208), Multiline = true, ScrollBars = ScrollBars.Vertical, ReadOnly = true,

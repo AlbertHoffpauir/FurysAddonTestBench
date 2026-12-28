@@ -1,0 +1,30 @@
+// Windows' Task Scheduler, as far as the tools need it.
+using System;
+
+namespace FurysTools
+{
+    static class Scheduler
+    {
+        public static dynamic Folder()
+        {
+            dynamic service = Activator.CreateInstance(Type.GetTypeFromProgID("Schedule.Service", true));
+            service.Connect();
+            return service.GetFolder("\\");
+        }
+
+        // The program a task starts, or null when there is no such task.
+        public static string Starts(string name)
+        {
+            try { return (string)Folder().GetTask(name).Definition.Actions[1].Path; }
+            catch (Exception) { return null; }
+        }
+
+        public static void Delete(string name)
+        {
+            if (Starts(name) == null) return;
+            dynamic folder = Folder();
+            folder.GetTask(name).Stop(0);
+            folder.DeleteTask(name, 0);
+        }
+    }
+}
