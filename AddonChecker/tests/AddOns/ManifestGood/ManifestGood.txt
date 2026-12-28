@@ -8,3 +8,4 @@
 ManifestGood.lua
 lang/$(language).lua
 Sub/Second.LUA
+text/$(language).lua

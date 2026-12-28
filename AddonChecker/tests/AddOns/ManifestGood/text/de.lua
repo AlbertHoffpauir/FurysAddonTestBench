@@ -1,0 +1,1 @@
+-- German only: English is in the code, so the game skips this line for other languages.
