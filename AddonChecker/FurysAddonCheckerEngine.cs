@@ -2144,10 +2144,10 @@ namespace FurysAddonChecker
                 if (dependencyFound.TryGetValue(lib, out found) && !found && !missing.Contains(lib)) missing.Add(lib);
             }
             var unknown = new List<string>();
+            var written = new Words();   // one finding for a global name in the whole addon: MyTable = MyTable or {} in every file is one choice, not ten
             foreach (LuaFile f in addon.Lua)
             {
                 if (f.Parse == null || f.Library) continue;
-                var written = new Words();
                 var called = new Words();
                 Dictionary<string, int> made = LaterMade(f);
                 foreach (Ref r in f.Parse.Refs)
