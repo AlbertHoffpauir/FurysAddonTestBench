@@ -14,7 +14,7 @@ in the game for the parts that were not compared.
 
     python3 testbench.py <the addon's folder>
 
-It needs Python 3, git and, for the first run, a C compiler. The first run fetches
+It needs Python 3 and, for the first run, a C compiler (git is used when it is there). The first run fetches
 the game's interface code from its public home (github.com/esoui/esoui) and builds the Lua it runs on. Then it logs in
 with the addon, uses every control on its settings pages, types its chat commands, clicks through every window that
 comes up, and prints what it found in plain words, with a report page to open (testbench-report.html).
@@ -23,7 +23,8 @@ comes up, and prints what it found in plain words, with a report page to open (t
   one. `--addons <folder>` names another place. What is missing is named, and nothing runs until it is there.
 - `--lang all` runs all seven game languages, `--saved <SavedVariables folder>` starts with saved data instead of a
   fresh install, `--only login,settings` picks steps, `--all` also lists what the bench itself could not follow,
-  `--minutes 10` gives one step longer than the usual 5 before the bench stops it.
+  `--minutes 10` gives one step longer than the usual 5 before the bench stops it, `--open` opens the report page
+  when the run is over. With no folder given it lists the addons in the game's AddOns folder and asks which one.
 - In the windows it also names a text that does not fit its room, a text button with no text, and a drop-down or
   menu whose lines are empty. A loop that never ends is stopped and named with its line. Under Login it names an
   addon that writes into the chat window while it loads or in the first ten seconds after.
@@ -34,8 +35,17 @@ comes up, and prints what it found in plain words, with a report page to open (t
 Try it on the two small addons in `sample/`: `HelloBench` comes out clean, `BrokenBench` is the same addon with one
 misspelled name, and the run names the file and line. `HelloBench` is also a fair start for an addon of your own.
 
-On Windows the first run needs a C compiler too (gcc from MinGW-w64), until a package with `bin\lua.exe` built is
-published. `bin/build.py` does the building on every system: Python and a compiler, no make.
+On Windows the first run needs a C compiler too (gcc from MinGW-w64). `bin/build.py` does the building on every
+system: Python and a compiler, no make.
+
+### The Windows package: nothing to install
+
+`python3 package.py <output folder>` makes `FurysAddonTestBench-NoGame.zip` (about 9 MB): the bench, `bin\lua.exe`
+already built and a small Python of its own. Whoever gets it unpacks it and double-clicks `Test an addon.cmd`, or
+drops an addon's folder on that file. No Python, no compiler and no git are needed, and nothing is installed. The
+game's interface code is still not in the package: the first run fetches it as one download into the package's own
+folder. Making the package needs a MinGW-w64 compiler. It was tried under Wine on Linux, where it gives the same
+answers as the bench itself; on a real Windows it is not tried yet.
 
 ## Parts
 

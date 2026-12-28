@@ -351,7 +351,13 @@ def source():
     if not os.path.isdir(os.path.join(SOURCE, "esoui")):
         raise SystemExit("The game's interface code is not on this machine. Get it once with:\n  GIT_LFS_SKIP_SMUDGE=1 "
                          "git clone --depth 1 %s %s" % (SOURCE_URL, SOURCE))
-    return subprocess.run(["git", "-C", SOURCE, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+    note = os.path.join(SOURCE, "commit.txt")           # written when the code came as a zip, without git
+    if os.path.isfile(note):
+        return open(note).read().strip()
+    try:
+        return subprocess.run(["git", "-C", SOURCE, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+    except FileNotFoundError:
+        return "unknown"
 
 
 def game_files(lang):

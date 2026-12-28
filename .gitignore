@@ -9,3 +9,4 @@ __pycache__/
 FurysTools/bin/
 FurysTools/obj/
 FurysTools/out/
+bench/bin/lua.exe

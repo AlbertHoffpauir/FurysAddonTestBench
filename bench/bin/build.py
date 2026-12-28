@@ -50,7 +50,7 @@ def main():
             text = text.replace(old, new)
         open(conf, "w", encoding="latin-1").write(text)
         files = sorted(f for f in os.listdir(src) if f.endswith(".c") and f not in ("luac.c", "print.c"))
-        windows = os.name == "nt"
+        windows = os.name == "nt" or "mingw" in os.path.basename(compiler)   # a MinGW compiler on another system builds lua.exe too
         out = os.path.join(HERE, "lua.exe" if windows else "lua")
         command = [compiler, "-O2", "-o", out] + files + ([] if windows else ["-DLUA_USE_POSIX", "-lm"])
         if windows:

@@ -14,6 +14,9 @@ every window that comes up, and tells what went wrong. Nothing is changed in the
     --optional            also load the optional libraries the addon names, where they are found
     --report <file.html>  where the report page goes (default: testbench-report.html in the current folder)
     --all                 also list what the bench itself could not follow
+    --open                open the report page when the run is over
+
+With no folder given it lists the addons in the game's AddOns folder and asks which one.
 
 What a clean run means and what it does not: see the top of README.md for what a run proves.
 """
@@ -21,6 +24,7 @@ import argparse
 import html
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -65,12 +69,42 @@ def get_source():
     say("Getting the game's interface code from %s (once, a few minutes) ..." % SOURCE_URL)
     os.makedirs(os.path.dirname(SOURCE), exist_ok=True)
     env = dict(os.environ, GIT_LFS_SKIP_SMUDGE="1")
-    try:
+    done = None
+    if shutil.which("git"):
         done = subprocess.run(["git", "clone", "--depth", "1", SOURCE_URL, SOURCE], env=env)
-    except FileNotFoundError:
-        stop("git is not installed. Install git, or download %s yourself and set ESOUI_SOURCE to its folder." % SOURCE_URL)
-    if done.returncode != 0:
-        stop("Could not get the game's interface code. Check the connection, or set ESOUI_SOURCE to a copy of %s." % SOURCE_URL)
+    if (done is None or done.returncode != 0) and not get_source_zip():
+        stop("Could not get the game's interface code. Check the connection, or download %s yourself and set ESOUI_SOURCE "
+             "to its folder." % SOURCE_URL)
+
+
+def get_source_zip():
+    """Without git: the same code as one zip from the same public home. True when it is in place."""
+    import urllib.request, zipfile, tempfile
+    part = SOURCE + ".part"
+    shutil.rmtree(part, ignore_errors=True)
+    shutil.rmtree(SOURCE, ignore_errors=True)
+    try:
+        with tempfile.TemporaryFile() as held:
+            with urllib.request.urlopen(SOURCE_URL + "/archive/refs/heads/live.zip", timeout=120) as got:
+                shutil.copyfileobj(got, held)
+            with zipfile.ZipFile(held) as z:
+                commit = z.comment.decode("ascii", "replace").strip()
+                for info in z.infolist():
+                    name = info.filename.split("/", 1)[-1]          # the zip's top folder is named after the branch
+                    if info.is_dir() or not (name.startswith("esoui/") or name == "ESOUIDocumentation.txt") or ".." in name:
+                        continue
+                    to = os.path.join(part, *name.split("/"))
+                    os.makedirs(os.path.dirname(to), exist_ok=True)
+                    with z.open(info) as a, open(to, "wb") as b:
+                        shutil.copyfileobj(a, b)
+        with open(os.path.join(part, "commit.txt"), "w") as f:
+            f.write(commit[:7] + "\n")
+        os.rename(part, SOURCE)
+    except (OSError, zipfile.BadZipFile) as why:
+        say("The download did not work: %s" % why)
+        shutil.rmtree(part, ignore_errors=True)
+        return False
+    return os.path.isdir(os.path.join(SOURCE, "esoui"))
 
 
 def get_lua():
@@ -90,6 +124,15 @@ def game_addons_folders():
     roots = [os.path.join(home, "Documents", "Elder Scrolls Online"), os.path.join(home, "OneDrive", "Documents", "Elder Scrolls Online"),
              os.path.join(home, ".steam", "steam", "steamapps", "compatdata", "306130", "pfx", "drive_c", "users", "steamuser",
                           "Documents", "Elder Scrolls Online")]
+    if os.name == "nt":          # Documents may have been moved to another drive: Windows knows where
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders") as key:
+                moved = os.path.join(os.path.expandvars(winreg.QueryValueEx(key, "Personal")[0]), "Elder Scrolls Online")
+            if moved not in roots:
+                roots.insert(0, moved)
+        except OSError:
+            pass
     return [p for r in roots for p in (os.path.join(r, "live", "AddOns"), os.path.join(r, "pts", "AddOns")) if os.path.isdir(p)]
 
 
@@ -275,12 +318,34 @@ running. It does not replace a test in the game: what the game's engine itself d
             html.escape(", ".join(names)), "\n".join(rows)))
 
 
+def pick():
+    """No folder was given: list the addons in the game's AddOns folder and ask which one."""
+    found = []
+    for root in game_addons_folders():
+        found += [os.path.join(root, n) for n in sorted(os.listdir(root), key=str.lower)
+                  if os.path.isdir(os.path.join(root, n)) and manifest(os.path.join(root, n))]
+    if not found:
+        stop("Give the addon's folder: testbench.py <addon folder>. (No AddOns folder of the game was found on this machine.)")
+    for i, f in enumerate(found, 1):
+        say("%4d  %s" % (i, os.path.basename(f)))
+    try:
+        answer = input("Which addon? Type its number or its name, then Enter: ").strip()
+    except EOFError:
+        answer = ""
+    if answer.isdigit() and 1 <= int(answer) <= len(found):
+        return found[int(answer) - 1]
+    for f in found:
+        if os.path.basename(f).lower() == answer.lower():
+            return f
+    stop("Nothing in the list is called %r." % answer)
+
+
 def main():
     for stream in (sys.stdout, sys.stderr):      # a Windows console that cannot show a letter must not stop the run
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(errors="replace")
     p = argparse.ArgumentParser(description="Test an Elder Scrolls Online addon without the game.", add_help=True)
-    p.add_argument("folders", nargs="+", help="the addon's folder (the one that holds its .txt or .addon manifest)")
+    p.add_argument("folders", nargs="*", help="the addon's folder (the one that holds its .txt or .addon manifest)")
     p.add_argument("--addons", action="append", default=[])
     p.add_argument("--saved")
     p.add_argument("--lang", default="en")
@@ -289,7 +354,10 @@ def main():
     p.add_argument("--report", default="testbench-report.html")
     p.add_argument("--all", action="store_true")
     p.add_argument("--minutes", type=float, default=5, help="how long one step may run before the bench stops it")
+    p.add_argument("--open", action="store_true", help="open the report page when the run is over")
     a = p.parse_args()
+    if not a.folders:
+        a.folders = [pick()]
 
     folders = [os.path.abspath(f) for f in a.folders]
     for f in folders:
@@ -358,6 +426,9 @@ def main():
     if quiet:
         say("The bench itself could not follow %d things (its limits, not the addon's faults; --all lists them)." % quiet)
     say("Report page: %s" % os.path.abspath(a.report))
+    if a.open:
+        import webbrowser
+        webbrowser.open("file:///" + os.path.abspath(a.report).replace(os.sep, "/").lstrip("/"))
     say("A clean run is not a test in the game: see the top of README.md for what a run proves.")
     raise SystemExit(1 if bad else 0)
 
