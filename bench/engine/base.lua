@@ -89,27 +89,31 @@ end
 E.onError = onError
 
 -- Runs a function as the game runs a handler: an error is shown and the game goes on.
-local runaway
-function E.call(f, ...)
-    if R.type(f) ~= "function" then return end
-    local n, args = R.select("#", ...), { ... }
-    local ok, a, b, c, d = R.xpcall(function() return f(R.unpack(args, 1, n)) end, onError)
-    if ok then return a, b, c, d end
-end
-
--- A loop that never ends would hang the bench; in the game it freezes the screen and then the game stops the code.
--- E.guard(what) is set around every call from the outside.
+-- A loop that never ends would hang the bench; in the game it freezes the screen. So the outermost E.call counts the
+-- Lua steps of what it runs, and past LIMIT the call ends with an error that names the line it was on.
+-- (How many steps the game itself allows before it stops a script is NOT measured: the limit here is the bench's own.)
 local LIMIT = 400000000
-function E.guard(on, what)
+local depth = 0
+local function guard(on)
     if not on then R.sethook() return end
     local used = 0
     R.sethook(function()
         used = used + 1
         if used > LIMIT / 1000000 then
             used = 0
-            R.error("the code ran for over " .. LIMIT .. " steps without giving the game a frame (" .. R.tostring(what) .. ")", 2)
+            R.error("this ran for over " .. LIMIT / 1000000 .. " million steps without an end: a loop that never stops, or far too much work for one frame. If the loop runs over answers of the game that the bench can only guess (--all lists those), this is the bench's limit and not the addon's fault", 2)
         end
     end, "", 1000000)
+end
+function E.call(f, ...)
+    if R.type(f) ~= "function" then return end
+    local n, args = R.select("#", ...), { ... }
+    depth = depth + 1
+    if depth == 1 then guard(true) end
+    local ok, a, b, c, d = R.xpcall(function() return f(R.unpack(args, 1, n)) end, onError)
+    depth = depth - 1
+    if depth == 0 then guard(false) end
+    if ok then return a, b, c, d end
 end
 
 -- ---------------------------------------------------------------- patterns

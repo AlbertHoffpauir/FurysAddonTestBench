@@ -94,6 +94,7 @@ end
 
 -- ---------------------------------------------------------------- making a control
 local function state(c) return S[c] end
+C.state = state        -- for the bench's own checks (play/), never for an addon
 local function touch() C.version = C.version + 1 end
 C.touch = touch
 

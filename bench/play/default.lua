@@ -6,3 +6,4 @@ E.sealLua()
 E.loader.game()
 E.loader.addons()
 E.loader.login()
+E.advance(10000)     -- the first seconds in the world: what addons do "a moment after login" belongs to the login

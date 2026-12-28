@@ -42,6 +42,7 @@ TOLD = [
     ("misuse", "REFUSED BY THE GAME", "the game would refuse or ignore this"),
     ("fit", "TEXT DOES NOT FIT", "a text is wider than its room"),
     ("over", "TEXT OVER TEXT", "a text lies over another text or over a button"),
+    ("empty", "NOTHING TO READ", "a button or a drop-down choice shows no text"),
     ("look", "WORTH A LOOK", "for a person to judge"),
 ]
 QUIET = ("engine", "game", "blind", "unknown")    # the bench's own limits: counted, listed with --all
@@ -158,13 +159,19 @@ def with_dependencies(folders, search, optional):
 
 
 # ---------------------------------------------------------------- running
-def run_step(game, folders, lang, script, saved, work):
+def run_step(game, folders, lang, script, saved, work, minutes=5):
     out = os.path.join(work, "report-%s-%s.lua" % (lang, os.path.basename(script or "login")))
     more = {"script": os.path.join(HERE, script)} if script else {}
     if saved:
         more["saved"] = saved
     plan = game.plan(folders, lang, out, **more)
-    run = subprocess.run([game.LUA, game.boot(), plan], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    try:
+        run = subprocess.run([game.LUA, game.boot(), plan], capture_output=True, text=True, encoding="utf-8", errors="replace",
+                             timeout=minutes * 60)
+    except subprocess.TimeoutExpired:
+        # One step that never ends must not hold up the steps after it.
+        return None, ("Stopped after %g minute%s without an end. Either the addon loops here for ever (the game would freeze), "
+                      "or it is doing more than the bench can do in that time: --minutes gives it longer." % (minutes, "" if minutes == 1 else "s"))
     if not os.path.isfile(out):
         return None, (run.stdout[-1500:] + run.stderr[-1500:]).strip()
     lines = subprocess.run([game.LUA, os.path.join(HERE, "play", "report_lines.lua"), out], capture_output=True, text=True,
@@ -176,6 +183,10 @@ def run_step(game, folders, lang, script, saved, work):
             passed, failed = int(cells[1]), int(cells[2])
         elif len(cells) >= 7:
             findings.append(dict(kind=cells[0], n=int(cells[1] or 1), addon=cells[2], file=cells[3], line=cells[4], text=cells[5], trace=cells[6]))
+    for f in findings:
+        # The step's own script broke off part way: what it did not get to is not "clean".
+        if f["kind"] == "engine" and f["text"].startswith("the bench's own script stopped"):
+            return None, "The step broke off part way, so nothing can be said about what came after.\n" + f["text"] + "\n" + f["trace"]
     return dict(findings=findings, passed=passed, failed=failed), None
 
 
@@ -203,7 +214,10 @@ def tell(results, show_all):
         label = "%s%s" % (title, "" if lang == "en" else " [%s]" % lang)
         if crash is not None:
             bad += 1
-            say("%-14s THE BENCH STOPPED. This is the bench's fault, not the addon's:\n%s" % (label, crash))
+            if crash.startswith("Stopped after "):
+                say("%-14s DID NOT FINISH. %s" % (label, crash))
+            else:
+                say("%-14s THE BENCH STOPPED. This is the bench's fault, not the addon's:\n%s" % (label, crash))
             continue
         told = [(k, t, f) for k, t, _ in TOLD for f in result["findings"] if f["kind"] == k and not did(f) and not limit(f, result)]
         serious = [x for x in told if x[0] != "look"]
@@ -230,7 +244,8 @@ def page(path, names, results):
     for lang, key, result, crash in results:
         _, title, what = STEPS[key]
         if crash is not None:
-            rows.append("<h2>%s [%s]</h2><p class=bad>The bench stopped. This is the bench's fault, not the addon's.</p><pre>%s</pre>" % (title, lang, html.escape(crash)))
+            why = "Did not finish." if crash.startswith("Stopped after ") else "The bench stopped. This is the bench's fault, not the addon's."
+            rows.append("<h2>%s [%s]</h2><p class=bad>%s</p><pre>%s</pre>" % (title, lang, why, html.escape(crash)))
             continue
         told = [(t, d, f) for k, t, d in TOLD for f in result["findings"] if f["kind"] == k and not did(f) and not limit(f, result)]
         rows.append("<h2>%s [%s] <span class=%s>%s</span></h2><p class=what>%s</p>" % (
@@ -273,6 +288,7 @@ def main():
     p.add_argument("--optional", action="store_true")
     p.add_argument("--report", default="testbench-report.html")
     p.add_argument("--all", action="store_true")
+    p.add_argument("--minutes", type=float, default=5, help="how long one step may run before the bench stops it")
     a = p.parse_args()
 
     folders = [os.path.abspath(f) for f in a.folders]
@@ -328,11 +344,13 @@ def main():
                 if lang == langs[0]:
                     say("%-14s skipped: no settings page to test (LibAddonMenu is not among what was loaded)" % "Settings")
                 continue
-            result, crash = run_step(game, load, lang, STEPS[key][0], a.saved, work)
+            result, crash = run_step(game, load, lang, STEPS[key][0], a.saved, work, a.minutes)
+            if result and key != "login" and "login" in steps:      # told once, under Login
+                result["findings"] = [f for f in result["findings"] if " writes into the chat window at login" not in f["text"]]
             results.append((lang, key, result, crash))
             tell(results[-1:], a.all)
     bad = sum(1 for _, _, r, c in results if c is not None) + sum(
-        1 for _, _, r, c in results if r for f in r["findings"] if f["kind"] in ("error", "setup", "fail", "misuse", "fit", "over") and not limit(f, r))
+        1 for _, _, r, c in results if r for f in r["findings"] if f["kind"] in ("error", "setup", "fail", "misuse", "fit", "over", "empty") and not limit(f, r))
     quiet = sum(f["n"] for _, _, r, _ in results if r for f in r["findings"] if f["kind"] in QUIET)
     page(a.report, names, results)
     say("")

@@ -22,7 +22,11 @@ comes up, and prints what it found in plain words, with a report page to open (t
 - The libraries the addon needs are looked for next to the addon and in the game's AddOns folder, if this machine has
   one. `--addons <folder>` names another place. What is missing is named, and nothing runs until it is there.
 - `--lang all` runs all seven game languages, `--saved <SavedVariables folder>` starts with saved data instead of a
-  fresh install, `--only login,settings` picks steps, `--all` also lists what the bench itself could not follow.
+  fresh install, `--only login,settings` picks steps, `--all` also lists what the bench itself could not follow,
+  `--minutes 10` gives one step longer than the usual 5 before the bench stops it.
+- In the windows it also names a text that does not fit its room, a text button with no text, and a drop-down or
+  menu whose lines are empty. A loop that never ends is stopped and named with its line. Under Login it names an
+  addon that writes into the chat window while it loads or in the first ten seconds after.
 - The exit code is 0 when nothing was found, 1 when something was, 2 when it could not start.
 - "Not fully tested" on a step means the bench does not know enough of the game for that part. It is the bench's
   limit, never counted against the addon.

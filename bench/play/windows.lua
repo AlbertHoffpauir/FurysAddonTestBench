@@ -87,7 +87,9 @@ function clickThrough(w, bring, depth)
                     E.step = label
                     P.click(c)
                     E.advance(200)
-                    if E.fit and not w:IsHidden() then E.fit.scan(w, name) E.fit.over(w, name) end
+                    if E.fit then E.fit.menuLines(label) end
+                    if #P.menu() > 0 and R.rawget(_G, "ClearMenu") then E.call(ClearMenu) end   -- a click beside it shuts a menu
+                    if E.fit and not w:IsHidden() then E.fit.scan(w, name) E.fit.over(w, name) E.fit.empty(w, name) end
                     n, again = n + 1, true      -- the click may have made or shown more
                     if depth < 3 then
                         for _, other in ipairs(windows()) do
@@ -116,6 +118,7 @@ function clickThrough(w, bring, depth)
                 E.advance(200)
                 n = n + 1
                 local lines = #P.menu()
+                if E.fit then E.fit.menuLines(label) end
                 for i = 1, math.min(lines, 12) do
                     if i > 1 then P.rightClick(c) E.advance(200) end
                     local item = P.menu()[i]

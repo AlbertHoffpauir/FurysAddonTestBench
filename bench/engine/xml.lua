@@ -231,7 +231,8 @@ apply = function(c, el, where, late)
         if set then set(c, v)
         elseif not QUIET[k] then
             local key = k:sub(1, 1):upper() .. k:sub(2)
-            s.kept[key] = { n = 1, v == "true" and true or v == "false" and false or tonumber(v) or v }
+            if k:find("Color$") then s.kept[key] = { n = 4, color(v) }      -- centerColor="000000": four numbers, as SetCenterColor keeps them
+            else s.kept[key] = { n = 1, v == "true" and true or v == "false" and false or tonumber(v) or v } end
         end
     end
     local ownAnchors = false

@@ -1,7 +1,8 @@
 -- fit.lua: does the text fit? Looks at every shown label under a window and says where a text is cut off, runs out
 -- of its box, or sticks out of its window. Only worth its name with the real letter widths (BENCH_REAL); with guessed
 -- widths it stays silent. F.over then says where one text lies over another text or over a button. What it cannot
--- see: anything about colour or looks, and which of two parts the game draws on top.
+-- see: anything about colour or looks, and which of two parts the game draws on top. F.empty names a text button
+-- with no text and a drop-down with empty choices.
 local E = ...
 local R = E.real
 local C = E.controls
@@ -66,6 +67,65 @@ function F.scan(top, where)
         end
     end
     return n
+end
+
+-- ---------------------------------------------------------------- nothing to read
+-- A button made to carry a text that has none, and a drop-down whose choices are empty lines. What it cannot see:
+-- a button that is only a picture is left alone, and so is a clickable area with no font (rows, drag bars).
+local emptySeen = {}
+local function hasPicture(c)
+    for _, k in ipairs(P.under(c)) do
+        if k ~= c and not k:IsHidden() then
+            local t = k:GetType()
+            if t == CT_TEXTURE or (t == CT_LABEL and (k:GetText() or "") ~= "") then return true end
+        end
+    end
+    return false
+end
+function F.empty(top, where)
+    local n = 0
+    for _, c in ipairs(P.under(top)) do
+        if not emptySeen[c] and not c:IsHidden() and C.by(c) then
+            local name = c:GetName() ~= "" and c:GetName() or "a control without a name"
+            if c:GetType() == CT_BUTTON and P.clickable(c) and C.state(c).font and (c:GetText() or "") == ""
+                and not C.state(c).kept.NormalTexture and c:GetWidth() >= 40 and not hasPicture(c) then
+                emptySeen[c] = true
+                n = n + 1
+                E.finding("empty", "button " .. name, ("%s: the button %s shows no text and no picture."):format(where or top:GetName(), name))
+            end
+            local box = c.m_comboBox
+            local items = R.type(box) == "table" and R.rawget(box, "m_sortedItems")
+            if R.type(items) == "table" and #items > 0 then
+                local blank = 0
+                for _, item in ipairs(items) do
+                    if R.type(item) == "table" and (item.name == nil or R.tostring(item.name):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("%s", "") == "") then blank = blank + 1 end
+                end
+                if blank > 0 then
+                    emptySeen[c] = true
+                    n = n + 1
+                    E.finding("empty", "dropdown " .. name, ("%s: the drop-down %s has %d choice%s with no text (of %d)."):format(
+                        where or top:GetName(), name, blank, blank == 1 and "" or "s", #items))
+                end
+            end
+        end
+    end
+    return n
+end
+
+-- The menu that is open now (a right-click menu, a drop-down made with the game's menu): lines with no text.
+local menuSeen = {}
+function F.menuLines(where)
+    local blank, lines = 0, P.menu()
+    for _, item in ipairs(lines) do
+        local line = R.type(item) == "table" and item.item
+        local label = line and line.nameLabel
+        if label and label.GetText and R.tostring(label:GetText() or ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("%s", "") == "" then blank = blank + 1 end
+    end
+    if blank > 0 and not menuSeen[where] then
+        menuSeen[where] = true
+        E.finding("empty", "menu " .. where, ("%s: the menu that opens has %d line%s with no text (of %d)."):format(where, blank, blank == 1 and "" or "s", #lines))
+    end
+    return blank
 end
 
 -- ---------------------------------------------------------------- text over text, text over a button

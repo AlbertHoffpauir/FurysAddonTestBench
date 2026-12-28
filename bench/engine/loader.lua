@@ -63,6 +63,39 @@ L.gameParts = { "ZO_FontStrings", "ZO_FontDefs", "ZO_IngameLocalization", "ZO_Li
 function L.game()
     run(E.plan.game, "")
     for _, part in ipairs(L.gameParts) do E.fire("EVENT_ADD_ON_LOADED", part) end
+    L.watchChat()
+end
+
+-- Lines an addon writes into the chat window while it loads and in the first seconds after login. Players and the
+-- people who look at uploads count that as noise, so it is told as "worth a look"; a line that only comes when
+-- something is wrong is the author's to judge. Seen: d(), df() and the chat router's system and debug messages.
+local EARLY_MS = 10000
+local inside = false
+function L.watchChat()
+    local router = R.rawget(G, "CHAT_ROUTER")
+    if R.type(router) ~= "table" or E.plan.script then return end      -- told by the plain login run only, not by every journey
+    local fresh = true
+    for _, a in ipairs(E.plan.addons or {}) do if a.savedFile then fresh = false end end
+    for _, method in ipairs({ "AddSystemMessage", "AddDebugMessage" }) do
+        local was = router[method]
+        if R.type(was) == "function" then
+            router[method] = function(self, text, ...)
+                local addon = not inside and E.currentAddon()     -- one of the two calls the other: count a line once
+                if addon and (not L.loginAt or E.clock.ms - L.loginAt <= EARLY_MS) then
+                    local line = R.tostring(text):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("%s+", " ")
+                    if #line > 70 then line = line:sub(1, 67) .. "..." end
+                    E.finding("look", "chat at login " .. addon, ("%s writes into the chat window at login, the first line is %q. %s"):format(addon, line, fresh
+                        and "This login is a first one with no saved data: a welcome that shows once is fine. Run again with --saved to see what an everyday login writes."
+                        or "A line at every login is noise to players; if this one only comes when something is wrong, leave it."))
+                end
+                local outer = not inside
+                inside = true
+                local a, b = was(self, text, ...)
+                if outer then inside = false end
+                return a, b
+            end
+        end
+    end
 end
 
 -- An addon: its saved data is there before its first file runs, then EVENT_ADD_ON_LOADED with its name.
@@ -117,6 +150,7 @@ function L.login(first)
     -- From here on IsPlayerActivated() is true; the game's own code waits for the event when it is not.
     -- PROBE: that it is already true inside the handlers of EVENT_PLAYER_ACTIVATED.
     if E.world then E.world.active = true end
+    L.loginAt = L.loginAt or E.clock.ms
     E.fire("EVENT_PLAYER_ACTIVATED", first ~= false)
     E.advance(100)
 end
