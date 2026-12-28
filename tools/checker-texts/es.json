@@ -58,6 +58,7 @@
   "N_MUST_FIX": "Obligatorio: %s",
   "N_SHOULD_FIX": "Recomendado: %s",
   "N_TIDY": "Limpieza: %s",
+  "N_ON_PURPOSE": "A propósito: %s",
   "COL_LEVEL": "Nivel",
   "COL_FILE": "Archivo",
   "COL_LINE": "Línea",

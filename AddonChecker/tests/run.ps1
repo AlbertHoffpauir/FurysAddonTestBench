@@ -277,6 +277,16 @@ if (Test-Path -LiteralPath $gameCode) {
     if ($failed -eq $before) { Write-Output ('  ok   the in-game part knows helper {0}' -f $CheckerVersion) }
 }
 
+# ---- J. every text the in-game part asks for is in the language files, in all 7 languages (a missing one shows
+# its bare name on screen). Needs Python; without it this step says so and does not count as a failure.
+$textTool = Join-Path (Join-Path (Split-Path -Parent $helper) 'tools') 'checker_texts.py'
+$python = Get-Command python3, python -ErrorAction SilentlyContinue | Select-Object -First 1
+if ((Test-Path -LiteralPath $textTool) -and $python) {
+    $said = & $python.Source $textTool check 2>&1
+    if ($LASTEXITCODE -ne 0) { foreach ($line in $said) { Fail ('texts: {0}' -f $line) } }
+    else { Write-Output ('  ok   {0}' -f ($said | Select-Object -Last 1)) }
+} elseif (Test-Path -LiteralPath $textTool) { Write-Output '  skip the in-game texts: no Python here to run tools/checker_texts.py' }
+
 Write-Output ''
 if ($failed -gt 0) {
     Write-Output ('FAILED: {0} differences' -f $failed)

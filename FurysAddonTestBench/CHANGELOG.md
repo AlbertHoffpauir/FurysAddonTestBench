@@ -1,5 +1,8 @@
 # Fury's Addon Test Bench changelog
 
+## 2026.12.28.02
+- Code check: the count line showed the bare name N_ON_PURPOSE where it should say how many findings are marked as on purpose. The text was missing in all 7 languages.
+
 ## 2026.12.28.01
 - Windows program 1.6.2, rules 1.3.0: a file that starts with a byte order mark (BOM) is now a tidy note of its own, no longer a must-fix syntax error. Measured in the game: it runs such a file like any other. A real syntax error in such a file is now reported too.
 
