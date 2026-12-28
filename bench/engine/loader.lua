@@ -58,11 +58,12 @@ local function run(list, prefix)
 end
 
 -- The game's own code. Its parts announce themselves like addons do (EVENT_ADD_ON_LOADED with ZO_Ingame and so on).
-L.gameParts = { "ZO_FontStrings", "ZO_FontDefs", "ZO_IngameLocalization", "ZO_Libraries", "ZO_Common", "ZO_PublicAllIngames",
-    "ZO_PregameAndIngame", "ZO_AppAndInGame", "ZO_Ingame" }
+-- MEASURED in the game (Dec 28, version 12.1.7): this order, and none of them is announced before every addon's
+-- files have run (see L.announce).
+L.gameParts = { "ZO_FontStrings", "ZO_FontDefs", "ZO_AppAndInGame", "ZO_IngameLocalization", "ZO_Libraries", "ZO_Common",
+    "ZO_PregameAndIngame", "ZO_PublicAllIngames", "ZO_Ingame" }
 function L.game()
     run(E.plan.game, "")
-    for _, part in ipairs(L.gameParts) do E.fire("EVENT_ADD_ON_LOADED", part) end
     L.watchChat()
 end
 
@@ -98,7 +99,7 @@ function L.watchChat()
     end
 end
 
--- An addon: its saved data is there before its first file runs, then EVENT_ADD_ON_LOADED with its name.
+-- An addon: its saved data is there before its first file runs. Its EVENT_ADD_ON_LOADED comes later, in L.announce.
 L.loaded = {}
 function L.addon(a)
     -- Only the tables its manifest names under SavedVariables come back from the file.
@@ -110,7 +111,17 @@ function L.addon(a)
     run(a.files, "user:/AddOns/")
     E.loadingAddon = nil
     L.loaded[#L.loaded + 1] = a.name
-    E.fire("EVENT_ADD_ON_LOADED", a.name)
+end
+-- MEASURED in the game (Dec 28, version 12.1.7): the game first runs the files of every addon, in load order, and
+-- only then says EVENT_ADD_ON_LOADED, once for each of its own parts and once for each addon, in that same order.
+-- An addon whose first file listens for the event hears the game's parts and every library before it hears itself.
+-- So a function that answers the event may use what a later addon's files made, and code at file level may not
+-- count on an earlier addon's answer to the event having run.
+function L.announce()
+    if L.announced then return end
+    L.announced = true
+    for _, part in ipairs(L.gameParts) do E.fire("EVENT_ADD_ON_LOADED", part) end
+    for _, name in ipairs(L.loaded) do E.fire("EVENT_ADD_ON_LOADED", name) end
 end
 -- The game leaves out an addon when something it depends on is missing, switched off or too old.
 function L.missing(a)
@@ -143,6 +154,7 @@ end
 function L.allLoaded()
     if L.allDone then return end
     L.allDone = true
+    L.announce()
     E.fire("EVENT_ADD_ONS_LOADED")
 end
 function L.login(first)

@@ -652,33 +652,37 @@ function Label:GetTextWidth()
     local _, widest = T.lines(s.text, s.font, have)
     return widest
 end
-function Label:GetTextHeight()
+-- MEASURED in the game (Dec 28, version 12.1.7), a label 200 wide that may use two lines and ends a cut text in "...":
+-- it uses both lines; with a height set for one line it uses one; and it counts as cut off whenever the text needs
+-- more lines than it may use. How many it may use: the line count set, and in the two cutting modes also what the
+-- height set by hand has room for (at least one). Returns the lines shown and the lines the text needs.
+local function lines(self)
     local s = S[self]
     local l, _, r = rect(self)
-    local limit = (s.w > 0 or #s.anchors == 2) and (r - l) or 0
-    local lines = T.lines(s.text, s.font, limit)
-    if s.maxLines and s.maxLines > 0 and lines > s.maxLines then lines = s.maxLines end
-    return lines * T.lineHeight(s.font)
+    local need = T.lines(s.text, s.font, (s.w > 0 or #s.anchors == 2) and (r - l) or 0)
+    local may = (s.maxLines and s.maxLines > 0) and s.maxLines or nil
+    if (s.wrap == D.const.TEXT_WRAP_MODE_ELLIPSIS or s.wrap == D.const.TEXT_WRAP_MODE_TRUNCATE) and may and s.h > 0 then
+        may = math.max(1, math.min(may, math.floor((s.h + 1) / T.lineHeight(s.font))))
+    end
+    return (may and need > may) and may or need, need, may
+end
+function Label:GetTextHeight()
+    return (lines(self)) * T.lineHeight(S[self].font)
 end
 function Label:GetTextDimensions() return Label.GetTextWidth(self), Label.GetTextHeight(self) end
 -- MEASURED: GetStringWidth is in screen pixels: the interface width times the interface scale.
 function Label:GetStringWidth(text) return (T.width(text or "", S[self].font)) * (T.scale or 1) end
 function Label:GetFontHeight() return T.lineHeight(S[self].font) end
-function Label:GetNumLines()
-    local s = S[self]
-    local l, _, r = rect(self)
-    local lines = T.lines(s.text, s.font, (s.w > 0 or #s.anchors == 2) and (r - l) or 0)
-    if s.maxLines and s.maxLines > 0 and lines > s.maxLines then lines = s.maxLines end   -- MEASURED
-    return lines
-end
+function Label:GetNumLines() return (lines(self)) end
 function Label:WasTruncated()
     local s = S[self]
     local l, t, r, b = rect(self)
     local have = r - l
     if have <= 0 then return false end
-    local w = T.width(s.text, s.font)
+    local _, need, may = lines(self)
+    if may and may > 1 then return need > may end
     if s.maxLines == 1 or s.wrap == D.const.TEXT_WRAP_MODE_ELLIPSIS or s.wrap == D.const.TEXT_WRAP_MODE_TRUNCATE then
-        if s.maxLines == 1 or (b - t) < 2 * T.lineHeight(s.font) then return w > have + 0.5 end
+        if s.maxLines == 1 or (b - t) < 2 * T.lineHeight(s.font) then return T.width(s.text, s.font) > have + 0.5 end
     end
     return false
 end

@@ -231,3 +231,28 @@ A.zo_plainstrfind = function(text, find)
     return first ~= nil, first, last
 end
 A.PlainStringFind = A.zo_plainstrfind   -- the game's own name for it
+
+-- Maps. MEASURED in the game (Dec 28, version 12.1.7): its list has 52 maps; map id 1 is Glenumbra (type 2,
+-- content 0, zone index 2, zone id 3); an id no map has (0, 99999) answers an empty name, type 0, content 0, zone
+-- index 1. NOT measured: which ids the other maps have and what the list holds at each place. So only id 1 is known
+-- here, every other id answers as "no such map", and the list answers a stand-in name ("Map 7") with Glenumbra's
+-- kind at each of its 52 places, so a loop over the list runs as long as it does in the game.
+W.maps = 52
+function A.GetNumMaps() return W.maps end
+function A.GetMapInfoById(id)
+    if id == 1 then return "Glenumbra", 2, 0, 2, "" end
+    return "", 0, 0, 1, ""
+end
+function A.GetMapNameById(id) return (A.GetMapInfoById(id)) end
+function A.GetMapInfoByIndex(index)
+    if R.type(index) ~= "number" or index < 1 or index > W.maps or index % 1 ~= 0 then return "", 0, 0, 1, "" end
+    return "Map " .. index, 2, 0, index + 1, ""
+end
+-- MEASURED with the maps: zone index 1, which is what "no such map" answers, is zone id 2, and Glenumbra's zone index
+-- 2 is zone id 3. An addon that asks every map id for its zone tells the maps that do not exist by that id 2.
+-- Other zone indexes are not measured and answer 0 as before.
+function A.GetZoneId(zoneIndex)
+    if zoneIndex == 1 then return 2 end
+    if zoneIndex == 2 then return 3 end
+    return 0
+end

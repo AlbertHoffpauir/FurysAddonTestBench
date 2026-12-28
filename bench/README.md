@@ -151,9 +151,24 @@ Each of these was a guess of the bench first, and most of the guesses were wrong
 - The console voice chat files are in the game's file list but not loaded on a PC.
 - `zo_strformat`: the forms of `<<1>>` that were asked (plural m, he/she/it, C, G, N, R, r, p, i, X, t).
 
+Measured on Dec 28, 2026, same version:
+
+- Load order: the game runs the files of every addon first, in load order, and only then says `EVENT_ADD_ON_LOADED`,
+  once for each of its own nine parts and once for each addon, in that order. An addon whose first file listens hears
+  the game's parts and every library before it hears itself.
+- A file that starts with a byte order mark runs like any other.
+- `RegisterForEvent` with no name, with an empty name or with an event that is nil raises no error: it answers true,
+  false and true. The bench tells each as "refused by the game"; what such a registration then does is not measured.
+- A label that may use two lines and ends a cut text in "..." uses both lines, uses one when its height is set for
+  one, and `WasTruncated` is true whenever the text needs more lines than it may use.
+- Maps: the list has 52 maps; map id 1 is Glenumbra; an id no map has answers an empty name and zone index 1, which is
+  zone id 2. The ids and names of the other maps are not read from the game: they answer as "no such map", and the
+  list answers stand-in names.
+- `utf8` exists in the game with five names (`charpattern`, `codepoint`, `codes`, `len`, `offset`).
+
 Not settled: which function runs after `RegisterForUpdate` twice under one name (one measurement with interval 0: both
 calls answered false and the newer function ran); `error()` adds a stack trace to its text in the game and not here;
-`utf8` exists in the game and not here; texts with accents are within about 3% of the game's width, not exact.
+texts with accents are within about 3% of the game's width, not exact.
 
 ## Group sharing in two runs
 

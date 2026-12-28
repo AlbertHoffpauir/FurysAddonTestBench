@@ -34,9 +34,22 @@ local function unregister(name, code)
 end
 function EM:RegisterForEvent(name, code, fn)
     local addon = E.currentAddon()
-    if R.type(name) ~= "string" or name == "" then
-        if addon then E.finding("error", "RegisterForEvent name", "RegisterForEvent needs a name as text, got " .. R.type(name) .. ".") end
+    -- MEASURED in the game (Dec 28, version 12.1.7): none of these three is a Lua error there. With no name at all
+    -- and with an event that is nil the game answers true; with an empty name it answers false. Each is a mistake the
+    -- game keeps quiet about, so it is told as one here; what such a registration then does in the game is not measured.
+    if R.type(name) ~= "string" then
+        if addon then E.finding("misuse", "RegisterForEvent name", "RegisterForEvent was given " .. R.type(name) .. " as its name. The game takes that without an error, but a registration with no name cannot be found again or taken off.") end
+        return true
+    end
+    if name == "" then
+        if addon then E.finding("misuse", "RegisterForEvent name", "RegisterForEvent was given an empty name. The game refuses that without an error: the function is never called.") end
         return false
+    end
+    if code == nil then
+        if addon then
+            E.finding("misuse", "RegisterForEvent event " .. name, ("RegisterForEvent(%q): the event is nil. The game takes that without an error, and the function is never called for the event that was meant. An event of that name does not exist (any more)."):format(name))
+        end
+        return true
     end
     if R.type(code) ~= "number" or not E.eventName[code] then
         if addon then
