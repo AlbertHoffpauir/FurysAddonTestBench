@@ -1,5 +1,8 @@
 # Fury's Addon Test Bench changelog
 
+## 2026.12.27.06
+- The addon's own three timers that run on every frame now say why in the code, so its own check comes out with nothing to fix.
+
 ## 2026.12.27.05
 - Windows helper 1.6.0: a new first view, "Upload check". One verdict on top, one line for each kind of finding with the number of places, and the tidy notes closed until you click them. "All findings" is the list as before.
 - In game, the line above the list starts with the same verdict.

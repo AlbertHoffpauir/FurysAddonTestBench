@@ -61,6 +61,7 @@ function R.Start(seconds, kind)
     StartScriptProfiler()
     -- a login recording begins the moment you arrive: mark it for the chart
     if kind == "login" then RecordScriptProfilerUserEvent(ARRIVED) end
+    -- check-ok timer-every-frame: only while a recording runs; the chart needs a mark on every frame
     EVENT_MANAGER:RegisterForUpdate(NAME .. "Mark", 0, FrameMark)
     EVENT_MANAGER:RegisterForUpdate(NAME .. "Stop", seconds * 1000, R.Stop)
     C.Theme.Chat(string.format(S.RECORDING_N, seconds))
@@ -455,6 +456,7 @@ function R.Count()
     closures, cfuncs = {}, {}
     count = { frame = 1, frames = GetScriptProfilerNumFrames(), addons = {}, funcs = {}, secs = {}, maxSec = 0,
               total = 0, records = 0, cut = 0, loose = 0 }
+    -- check-ok timer-every-frame: counts a finished recording a slice per frame, then takes itself off
     EVENT_MANAGER:RegisterForUpdate(NAME .. "Count", 0, Step)
 end
 

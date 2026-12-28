@@ -209,6 +209,7 @@ end
 local function WatchFrames()
     lastFrame = nil
     WatchFight(IsUnitInCombat("player"))
+    -- check-ok timer-every-frame: a freeze is a long gap between two frames, so every frame is looked at
     EVENT_MANAGER:RegisterForUpdate(FREEZE, 0, OnFrame)
 end
 
