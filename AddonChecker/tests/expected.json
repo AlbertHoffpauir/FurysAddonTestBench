@@ -98,6 +98,7 @@
       ["manifest-file-missing", "ManifestBad.txt", 9],
       ["manifest-file-unlisted", "ManifestBad.txt", 0]
     ] },
+    {"addon": "LanguageSkip", "note": "a $(language) line with a file for German only is not a missing file", "hits": []},
     {"addon": "ManifestGood", "note": "manifest rules: near-misses only", "hits": [
     ] },
     {"addon": "StrayFiles", "note": "stray files, docs, fonts, pictures, hidden files", "hits": [
