@@ -57,6 +57,7 @@
  "N_MUST_FIX": "%s must fix",
  "N_SHOULD_FIX": "%s should fix",
  "N_TIDY": "%s tidy",
+ "N_ON_PURPOSE": "%s on purpose",
  "COL_LEVEL": "Level",
  "COL_FILE": "File",
  "COL_LINE": "Line",

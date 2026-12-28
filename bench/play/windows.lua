@@ -72,6 +72,8 @@ function clickThrough(w, bring, depth)
     local name = w:GetName()
     seen[name] = true
     local before, n, closers, gone = errors(), 0, {}, nil
+    -- As it opens, before any click: a window with nothing to click is looked at too.
+    if E.fit and not w:IsHidden() then E.fit.scan(w, name) E.fit.over(w, name) E.fit.empty(w, name) end
     local again = true
     while again and n < LIMIT do
         again = false

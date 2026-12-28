@@ -93,6 +93,21 @@ def problems(en, tr, lang):
     return out
 
 
+def unknown_in_code(en):
+    """Text names the addon's code asks for (S.NAME) that no English text has: the game would show the bare name."""
+    out = []
+    folder = os.path.join(ROOT, ADDON)
+    for name in sorted(os.listdir(folder)):
+        if not name.endswith('.lua'):
+            continue
+        with open(os.path.join(folder, name), encoding='utf-8-sig') as f:
+            for number, line in enumerate(f, 1):
+                for key in re.findall(r'\bS\.([A-Z][A-Z0-9_]+)\b', line):
+                    if key not in en:
+                        out.append('%s line %d asks for the text %s, which is in no language file' % (name, number, key))
+    return out
+
+
 def lua_string(text):
     return '"' + text.replace('\\', '\\\\').replace('"', '\\"').replace('\n', '\\n') + '"'
 
@@ -108,7 +123,7 @@ def lua_file(head, texts, order):
 def files():
     en, order = english()
     made = {'strings.lua': lua_file(HEAD_EN, en, order), 'en.lua': EN_STUB}
-    bad = []
+    bad = unknown_in_code(en)
     for lang in LANGS:
         tr = translated(lang)
         bad += problems(en, tr, lang)

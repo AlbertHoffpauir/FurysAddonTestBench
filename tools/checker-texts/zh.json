@@ -58,6 +58,7 @@
   "N_MUST_FIX": "必须修复：%s",
   "N_SHOULD_FIX": "建议修复：%s",
   "N_TIDY": "整理：%s",
+  "N_ON_PURPOSE": "有意为之：%s",
   "COL_LEVEL": "级别",
   "COL_FILE": "文件",
   "COL_LINE": "行",

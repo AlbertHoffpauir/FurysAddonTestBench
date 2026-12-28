@@ -58,6 +58,7 @@
   "N_MUST_FIX": "Muss behoben: %s",
   "N_SHOULD_FIX": "Sollte behoben: %s",
   "N_TIDY": "Aufräumen: %s",
+  "N_ON_PURPOSE": "Absichtlich: %s",
   "COL_LEVEL": "Stufe",
   "COL_FILE": "Datei",
   "COL_LINE": "Zeile",
