@@ -1,0 +1,6 @@
+## Title: My Addon Helper
+## APIVersion: 101050 101051
+## AddOnVersion: 1
+## Description: Global names an addon may call its own, and one it may not.
+
+MyAddonHelper.lua

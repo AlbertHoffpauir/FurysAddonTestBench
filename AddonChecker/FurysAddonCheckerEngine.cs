@@ -2182,7 +2182,18 @@ namespace FurysAddonChecker
             if (svNames.Has(name) || Game.Names.Has(name) || Rules.AllowedGlobal(name)) return true;
             if (name.StartsWith("SI_") || name.StartsWith("BINDING_NAME_")) return true;
             string stem = addon.Stem;
-            return stem.Length >= 3 && name.StartsWith(stem, StringComparison.OrdinalIgnoreCase);
+            if (stem.Length < 3) return false;
+            if (name.StartsWith(stem, StringComparison.OrdinalIgnoreCase)) return true;
+            // Other ways an addon writes its own name: MY_ADDON_SCENE for MyAddon, its capitals (MA_ or MAH for
+            // MyAddonHelper), or the front of it (MYADD for MyAddon, five letters or more).
+            string flat = name.Replace("_", "");
+            if (flat.StartsWith(stem.Replace("_", ""), StringComparison.OrdinalIgnoreCase)) return true;
+            string head = name;
+            int cut = name.IndexOf('_');
+            if (cut > 0) head = name.Substring(0, cut);
+            string capitals = Regex.Replace(stem, "[^A-Z0-9]", "");
+            if (capitals.Length >= 2 && head == capitals && (cut > 0 || capitals.Length >= 3)) return true;
+            return head.Length >= 5 && stem.StartsWith(head, StringComparison.OrdinalIgnoreCase);
         }
 
         // ---- combat and effect events with no filter anywhere in the addon
