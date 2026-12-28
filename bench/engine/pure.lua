@@ -89,3 +89,86 @@ A.CompareId64s = function(a, b)
     return a < b and -1 or 1
 end
 A.CompareId64ToNumber = function(a, n) return A.CompareId64s(a, ("%.0f"):format(n or 0)) end
+
+-- utf8: the game has this table (measured in the game: charpattern, codepoint, codes, len, offset; no utf8.char).
+-- Written after Lua 5.3's manual. PROBE: what the game answers for broken bytes; here len gives nil and the place.
+do
+    local U = { charpattern = "[%z\1-\127\194-\244][\128-\191]*" }
+    local function at(s, i)          -- the code point that starts at byte i, and how many bytes it takes
+        local c = s:byte(i)
+        if not c then return nil end
+        local n, v
+        if c < 0x80 then return c, 1
+        elseif c >= 0xC2 and c < 0xE0 then n, v = 2, c - 0xC0
+        elseif c >= 0xE0 and c < 0xF0 then n, v = 3, c - 0xE0
+        elseif c >= 0xF0 and c < 0xF5 then n, v = 4, c - 0xF0
+        else return nil end
+        for k = 1, n - 1 do
+            local b = s:byte(i + k)
+            if not b or b < 0x80 or b > 0xBF then return nil end
+            v = v * 64 + (b - 0x80)
+        end
+        return v, n
+    end
+    local function place(s, i, default)
+        i = i or default
+        if i < 0 then i = #s + i + 1 end
+        return i
+    end
+    function U.len(s, i, j)
+        i, j = place(s, i, 1), place(s, j, -1)
+        local count = 0
+        while i <= j do
+            local v, n = at(s, i)
+            if not v then return nil, i end
+            i, count = i + n, count + 1
+        end
+        return count
+    end
+    function U.codepoint(s, i, j)
+        i = place(s, i, 1)
+        j = place(s, j, i)
+        local out = {}
+        while i <= j do
+            local v, n = at(s, i)
+            if not v then error("invalid UTF-8 code", 2) end
+            out[#out + 1], i = v, i + n
+        end
+        return unpack(out)
+    end
+    function U.codes(s)
+        local i = 1
+        return function()
+            if i > #s then return nil end
+            local v, n = at(s, i)
+            if not v then error("invalid UTF-8 code", 2) end
+            local was = i
+            i = i + n
+            return was, v
+        end
+    end
+    local function follows(s, i) local b = s:byte(i) return b and b >= 0x80 and b <= 0xBF end
+    function U.offset(s, n, i)
+        i = place(s, i, n >= 0 and 1 or #s + 1)
+        if n == 0 then
+            while i > 1 and follows(s, i) do i = i - 1 end
+            return i
+        end
+        if follows(s, i) then error("initial position is a continuation byte", 2) end
+        if n < 0 then
+            while n < 0 and i > 1 do
+                repeat i = i - 1 until i <= 1 or not follows(s, i)
+                n = n + 1
+            end
+        else
+            n = n - 1
+            while n > 0 and i <= #s do
+                repeat i = i + 1 until not follows(s, i)
+                n = n - 1
+            end
+        end
+        if n == 0 then return i end
+        return nil
+    end
+    _G.utf8 = U
+end

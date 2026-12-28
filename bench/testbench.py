@@ -42,7 +42,7 @@ STEPS = {
 TOLD = [
     ("error", "ERROR", "a Lua error a player would see"),
     ("setup", "NOT LOADED", "an addon could not load"),
-    ("fail", "WRONG RESULT", "a check expected something else"),
+    ("fail", "ERRORS WHILE USED", "errors came up while this was used; they are listed above"),
     ("misuse", "REFUSED BY THE GAME", "the game would refuse or ignore this"),
     ("fit", "TEXT DOES NOT FIT", "a text is wider than its room"),
     ("over", "TEXT OVER TEXT", "a text lies over another text or over a button"),
@@ -188,24 +188,47 @@ def with_dependencies(folders, search, optional):
     known = known_addons(search)
     for f in folders:
         known[os.path.basename(f.rstrip("/\\"))] = f
-    out, seen, missing = [], set(), {}
+    asked = {os.path.basename(f.rstrip("/\\")) for f in folders}
+    missing = {}
 
-    def visit(name, wanted_by, must):
-        if name in seen:
+    def deps(name):
+        head = head_of(known[name])
+        for key, needed in (("DependsOn", True), ("PCDependsOn", True), ("OptionalDependsOn", False), ("PCOptionalDependsOn", False)):
+            for dep in head.get(key, "").split():
+                yield re.split(r"[<>=]", dep)[0], needed
+
+    # Who is loaded: what is asked for, everything that needs, and with --optional the optional addons the asked ones
+    # name themselves. Not the optional ones of those in turn: that would pull in half the AddOns folder.
+    chosen = set()
+
+    def choose(name, wanted_by, must):
+        if name in chosen:
             return
         if name not in known:
             if must:
                 missing.setdefault(name, wanted_by)
             return
+        chosen.add(name)
+        for dep, needed in deps(name):
+            if needed or (optional and name in asked):
+                choose(dep, name, needed)
+    for name in sorted(asked):
+        choose(name, None, True)
+
+    # In which order: as the game does, an addon after everything it names that is loaded too, optional or not.
+    out, seen = [], set()
+
+    def visit(name):
+        if name in seen or name not in chosen:
+            return
         seen.add(name)
-        head = head_of(known[name])
-        for key, needed in (("DependsOn", True), ("PCDependsOn", True), ("OptionalDependsOn", False), ("PCOptionalDependsOn", False)):
-            for dep in head.get(key, "").split():
-                if needed or optional:
-                    visit(re.split(r"[<>=]", dep)[0], name, needed)
+        for dep, _ in deps(name):
+            visit(dep)
         out.append(known[name])
     for f in folders:
-        visit(os.path.basename(f.rstrip("/\\")), None, True)
+        visit(os.path.basename(f.rstrip("/\\")))
+    for name in sorted(chosen):
+        visit(name)
     return out, missing
 
 
@@ -252,6 +275,18 @@ def limit(f, result):
     return counted and not any(x["kind"] == "error" for x in result["findings"])
 
 
+TESTED, LOADED = [], []     # folder names: the addons asked for, and everything loaded
+
+
+def others(f):
+    """True when a finding belongs to an addon that was only loaded along, not to one that is tested."""
+    if f["addon"]:
+        return f["addon"] not in TESTED
+    text = f["text"].lower()
+    hit = max((n for n in LOADED if n.lower() in text), key=len, default=None)
+    return hit is not None and hit not in TESTED
+
+
 def where(f):
     spot = f["file"] + (":" + f["line"] if f["line"] else "") if f["file"] else f["addon"]
     return " (%s)" % spot if spot else ""
@@ -270,18 +305,24 @@ def tell(results, show_all):
             else:
                 say("%-14s THE BENCH STOPPED. This is the bench's fault, not the addon's:\n%s" % (label, crash))
             continue
-        told = [(k, t, f) for k, t, _ in TOLD for f in result["findings"] if f["kind"] == k and not did(f) and not limit(f, result)]
+        every = [(k, t, f) for k, t, _ in TOLD for f in result["findings"] if f["kind"] == k and not did(f) and not limit(f, result)]
+        told = [x for x in every if not others(x[2])]
+        along = [x for x in every if others(x[2])]
         serious = [x for x in told if x[0] != "look"]
         bad += len(serious)
-        partly = any(limit(f, result) for f in result["findings"])
+        partly = any(limit(f, result) and not others(f) for f in result["findings"])
         say("%-14s %s" % (label, "%d to look at" % len(told) if told else ("partly tested, nothing found" if partly else "clean: " + what)))
         for _, tag, f in told:
             times = " x%d" % f["n"] if f["n"] > 1 else ""
             say("    %s%s%s: %s" % (tag, times, where(f), f["text"].strip().replace("\n", "\n        ")[:900]))
+        if along:
+            names = sorted({f["addon"] or "another addon" for _, _, f in along})
+            say("    Not counted: %d thing%s in addons that were only loaded along (%s). The report page lists them." % (
+                len(along), "" if len(along) == 1 else "s", ", ".join(names)))
         for f in result["findings"]:
             if did(f):
                 say("    Did: " + f["text"].replace(" Left alone: .", "").strip())
-            if limit(f, result):
+            if limit(f, result) and not others(f):
                 say("    NOT FULLY TESTED: the bench does not know enough of the game for this part (%s). Not the addon's fault." % f["text"].split(":")[0])
         quiet = [f for f in result["findings"] if f["kind"] in QUIET]
         if show_all:
@@ -298,17 +339,27 @@ def page(path, names, results):
             why = "Did not finish." if crash.startswith("Stopped after ") else "The bench stopped. This is the bench's fault, not the addon's."
             rows.append("<h2>%s [%s]</h2><p class=bad>%s</p><pre>%s</pre>" % (title, lang, why, html.escape(crash)))
             continue
-        told = [(t, d, f) for k, t, d in TOLD for f in result["findings"] if f["kind"] == k and not did(f) and not limit(f, result)]
+        every = [(t, d, f) for k, t, d in TOLD for f in result["findings"] if f["kind"] == k and not did(f) and not limit(f, result)]
+        told = [x for x in every if not others(x[2])]
+        along = [x for x in every if others(x[2])]
         rows.append("<h2>%s [%s] <span class=%s>%s</span></h2><p class=what>%s</p>" % (
             title, lang, "bad" if told else "good", "%d to look at" % len(told) if told else "clean", html.escape(what)))
         for tag, meaning, f in told:
             trace = "<details><summary>where it happened</summary><pre>%s</pre></details>" % html.escape(f["trace"]) if f["trace"] else ""
             rows.append("<div class=f><b>%s</b>%s <i>%s</i><span class=w>%s</span><p>%s</p>%s</div>" % (
                 tag, " &times;%d" % f["n"] if f["n"] > 1 else "", html.escape(meaning), html.escape(where(f)), html.escape(f["text"]), trace))
+        if along:
+            rows.append("<details class=o><summary>Not counted: %d thing%s in other addons that were loaded along with it</summary>"
+                        "<p class=what>These are not in the addon you tested. They are here in case one of them gets in its way.</p>" % (
+                            len(along), "" if len(along) == 1 else "s"))
+            for tag, meaning, f in along:
+                rows.append("<div class='f g'><b>%s</b>%s <i>%s</i><span class=w>%s</span><p>%s</p></div>" % (
+                    tag, " &times;%d" % f["n"] if f["n"] > 1 else "", html.escape(meaning), html.escape(where(f)), html.escape(f["text"])))
+            rows.append("</details>")
         for f in result["findings"]:
             if did(f):
                 rows.append("<p class=what>Did: %s</p>" % html.escape(f["text"].replace(" Left alone: .", "").strip()))
-            if limit(f, result):
+            if limit(f, result) and not others(f):
                 rows.append("<p class=what>Not fully tested: the bench does not know enough of the game for this part (%s). Not the addon's fault.</p>" % html.escape(f["text"].split(":")[0]))
         quiet = sum(f["n"] for f in result["findings"] if f["kind"] in QUIET)
         if quiet:
@@ -318,6 +369,7 @@ def page(path, names, results):
 <style>body{font:15px/1.5 system-ui,sans-serif;max-width:60em;margin:2em auto;padding:0 1em;color:#222}
 h1{font-size:1.5em}h2{font-size:1.15em;margin-top:2em;border-top:1px solid #ccc;padding-top:.8em}
 .good{color:#1a7f37}.bad{color:#b42318}.what{color:#666}.f{border-left:3px solid #b42318;padding:.2em .8em;margin:.8em 0}
+.f.g{border-color:#999}.o{margin:1em 0}.o summary{cursor:pointer;color:#666}
 .f i{color:#666;margin-left:.5em}.w{color:#666;margin-left:.5em}pre{background:#f4f4f4;padding:.6em;overflow:auto;font-size:.85em}
 @media(prefers-color-scheme:dark){body{background:#161616;color:#ddd}pre{background:#222}h2{border-color:#444}}</style>
 <h1>Addon Test Bench report</h1><p>Tested: %s</p>
@@ -422,6 +474,8 @@ def main():
     sys.path.insert(0, HERE)
     import game
     names = [os.path.basename(f) for f in folders]
+    TESTED[:] = names
+    LOADED[:] = [os.path.basename(f) for f in load]
     say("Testing %s" % ", ".join(names))
     with_them = [os.path.basename(f) for f in load if f not in folders]
     if with_them:
@@ -451,7 +505,7 @@ def main():
             results.append((lang, key, result, crash))
             tell(results[-1:], a.all)
     bad = sum(1 for _, _, r, c in results if c is not None) + sum(
-        1 for _, _, r, c in results if r for f in r["findings"] if f["kind"] in ("error", "setup", "fail", "misuse", "fit", "over", "empty") and not limit(f, r))
+        1 for _, _, r, c in results if r for f in r["findings"] if f["kind"] in ("error", "setup", "fail", "misuse", "fit", "over", "empty") and not limit(f, r) and not others(f))
     quiet = sum(f["n"] for _, _, r, _ in results if r for f in r["findings"] if f["kind"] in QUIET)
     page(a.report, names, results)
     say("")
