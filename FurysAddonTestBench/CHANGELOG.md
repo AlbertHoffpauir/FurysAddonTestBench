@@ -1,5 +1,8 @@
 # Fury's Addon Test Bench changelog
 
+## 2026.12.27.07
+- Windows program 1.6.1: a game function name that is one or two letters off a real one is now a finding even when the addon's libraries are not installed beside it. Before, it was only named in a note.
+
 ## 2026.12.27.06
 - The addon's own three timers that run on every frame now say why in the code, so its own check comes out with nothing to fix.
 

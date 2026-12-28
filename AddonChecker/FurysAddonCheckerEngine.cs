@@ -2169,7 +2169,7 @@ namespace FurysAddonChecker
                     if (LuaNames.Has(r.Name) || Game.Names.Has(r.Name) || defined.Has(r.Name) || tested.Has(r.Name) || Rules.AllowedGlobal(r.Name)) continue;
                     if (UsedTooEarly(r, made)) continue;
                     called.Add(r.Name);
-                    if (missing.Count > 0)
+                    if (missing.Count > 0 && !NearGameName(r.Name))
                     {
                         if (!unknown.Contains(r.Name)) unknown.Add(r.Name);
                         continue;
@@ -2181,6 +2181,42 @@ namespace FurysAddonChecker
             unknown.Sort(StringComparer.Ordinal);
             report.Notes.Add(string.Format("Called, but not game functions and not made by this addon: {0}. They may come from {1}, which {2} not installed next to it, so they are not listed as findings. Check the addon in your AddOns folder with everything it lists installed.",
                 Few(unknown), string.Join(", ", missing.ToArray()), missing.Count == 1 ? "is" : "are"));
+        }
+
+        // A name one or two letters away from a real game function is a slip of the keyboard, whatever libraries are missing.
+        bool NearGameName(string name)
+        {
+            if (name.Length < 8) return false;
+            foreach (string g in Game.Names.All)
+            {
+                int d = g.Length - name.Length;
+                if (d > 2 || d < -2 || g[0] != name[0]) continue;
+                if (Distance(name, g, 2) <= 2) return true;
+            }
+            return false;
+        }
+
+        static int Distance(string a, string b, int most)
+        {
+            var prev = new int[b.Length + 1];
+            var cur = new int[b.Length + 1];
+            for (int j = 0; j <= b.Length; j++) prev[j] = j;
+            for (int i = 1; i <= a.Length; i++)
+            {
+                cur[0] = i;
+                int low = cur[0];
+                for (int j = 1; j <= b.Length; j++)
+                {
+                    int v = prev[j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1);
+                    if (prev[j] + 1 < v) v = prev[j] + 1;
+                    if (cur[j - 1] + 1 < v) v = cur[j - 1] + 1;
+                    cur[j] = v;
+                    if (v < low) low = v;
+                }
+                if (low > most) return most + 1;
+                var t = prev; prev = cur; cur = t;
+            }
+            return prev[b.Length];
         }
 
         bool GlobalAllowed(string name, Words svNames)

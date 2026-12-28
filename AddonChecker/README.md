@@ -8,7 +8,7 @@ It is the Windows part of [Fury's Addon Test Bench](../README.md), and works on 
 
 **AI disclosure:** This helper's code was written with the assistance of AI, working from my designs and direction. I test every release before it goes up, and I maintain it. Please report problems here on GitHub.
 
-Version 1.6.0, a public test version. Rules 1.2.0, for game version 101051.
+Version 1.6.1, a public test version. Rules 1.2.0, for game version 101051.
 
 ## Get it
 
@@ -197,7 +197,7 @@ Exit code: 0 when there is nothing to fix first, 1 when there is at least one Mu
 ## What it may miss
 
 - Names made while the addon runs (`_G[name]`, `setfenv`, `loadstring`) are out of its sight. It never reports what it cannot prove.
-- Functions that come from a library: when a library the manifest lists is not installed next to the addon, calls it cannot place are one note, not findings. Check the addon in your AddOns folder with everything it lists installed.
+- Functions that come from a library: when a library the manifest lists is not installed next to the addon, calls it cannot place are one note, not findings. The exception: a name one or two letters away from a real game function is still listed, because that is a slip of the keyboard whatever library is missing. Check the addon in your AddOns folder with everything it lists installed.
 - The list of game functions is for game version 101051. For an addon made for a newer game version, the game function check becomes a note until a newer helper is out.
 
 ## Files it reads and writes

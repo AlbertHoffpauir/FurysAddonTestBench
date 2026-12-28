@@ -16,7 +16,8 @@
       ["nested-deep", "Combat.lua", 140, "tidy"],
       ["long-comment", "MyFirstAddon.lua", 1, "tidy"]
     ] },
-    {"addon": "MissingLibrary", "note": "a library listed in DependsOn is not installed: unknown calls become a note", "notes": ["not made by this addon: GetUnitHealthPercent, NotHereDo. They may come from LibNotHere, which is not installed"], "hits": [
+    {"addon": "MissingLibrary", "note": "a library listed in DependsOn is not installed: unknown calls become a note, but a name one or two letters from a real game function is still a finding", "notes": ["not made by this addon: GetUnitHealthPercent, NotHereDo. They may come from LibNotHere, which is not installed"], "hits": [
+      ["no-such-game-function", "MissingLibrary.lua", 4, "must"]
     ] },
     {"addon": "CodeRules", "note": "one file per code rule: hits and near-misses", "notes": ["On purpose: 6 left out", "without a reason doesn't count: check-ok.lua:10, check-ok.lua:12, check-ok.lua:13."], "hits": [
       ["anchor-to-middle", "anchor-to-middle.lua", 3, "should"],
