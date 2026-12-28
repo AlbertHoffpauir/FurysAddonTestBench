@@ -1,0 +1,7 @@
+## Title: Language Skip
+## APIVersion: 101050 101051
+## AddOnVersion: 1
+## Description: English is in the code; only German has a file of its own.
+
+LanguageSkip.lua
+text/$(language).lua

@@ -1,0 +1,1 @@
+-- German only: the game skips the line above this file for every other language.
