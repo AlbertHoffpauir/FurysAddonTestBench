@@ -1,0 +1,22 @@
+# The Microsoft Store version
+
+The same program from the same source, packed as an `.msix`. Not released.
+
+    python3 Store/make_package.py 1.0.0 out
+
+`FurysTools.csproj` leaves out the files the Store version doesn't need and adds the ones in this folder:
+
+| The website version | The Store version |
+| --- | --- |
+| Check for updates | The Store updates it |
+| Set it up, Start menu entry, desktop shortcut button | Windows installs it and adds it to the Start menu |
+| A line in Installed apps with its own uninstaller | Windows removes it, with the Calendar Helper's data |
+| Tasks in the Task Scheduler for Auto Export and the Calendar Helper | A startup entry, off until one of them is turned on, and a copy without a window for each |
+| Calendar data in `%LOCALAPPDATA%` | Calendar data in the app's own folder |
+| The optional personal list (`PersonalList.cs`) | Not in it |
+
+Choices, logs and the files the tools make are in the same places in both. `Documents\Elder Scrolls Online\Fury's Tools`
+stays after the Store version is removed, because the player's files can be in it.
+
+`FurysToolsStart.exe` in the package is the same program under a second name: Windows can't hand a startup entry an
+argument, so the name tells the program what to do.

@@ -9,6 +9,8 @@
 // Auto Export, while on, saves "ESO Characters.csv" there and has a task in Windows' Task Scheduler.
 // The Calendar Helper writes Guild Toolset's Data\Calendar.lua, keeps its own data in %LOCALAPPDATA%\Fury's Guild
 // Toolset Calendar, and has a task there too while it runs by itself.
+// (The Microsoft Store version, STORE in the code, does without tasks, Set it up, updates of its own and the personal
+// list. See Store/README.md.)
 // Set it up adds a Start menu entry, a line in Windows' Installed apps, and a desktop shortcut if you say yes.
 //
 //   -Tool <id>          runs one tool without the main window (for a shortcut): account-sync, bench, calendar,
@@ -41,9 +43,14 @@ namespace FurysTools
             Application.SetCompatibleTextRenderingDefault(false);
             try
             {
+#if STORE
+                if (Path.GetFileNameWithoutExtension(Application.ExecutablePath) == OwnTask.StarterName) return OwnTask.StartAll();
+                if (tool == Calendar.ReadId) return OwnTask.Repeat(tool, Calendar.EveryMinutes, Calendar.ReadByItself);
+#else
                 if (args.Length > 0 && args[0] == Uninstall.Argument) return Uninstall.Run(args.Length > 1 ? args[1] : "");
-                if (tool == AutoExport.WatchId) return AutoExport.Watch();
                 if (tool == Calendar.ReadId) return Calendar.ReadByItself();
+#endif
+                if (tool == AutoExport.WatchId) return AutoExport.Watch();
                 if (tool != "") return RunOne(tool);
                 if (selfTest != "") selfTest = Path.GetFullPath(selfTest);
                 using (var window = new ToolsWindow(selfTest))

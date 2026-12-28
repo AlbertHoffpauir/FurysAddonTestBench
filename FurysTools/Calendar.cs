@@ -22,13 +22,14 @@ namespace FurysTools
     {
         public const string ReadId = "calendar-read", LogFile = "calendar-log.txt", Addon = "FurysGuildToolset";
         const string OnlyOne = "FurysToolsCalendarRead";
+        public const int EveryMinutes = 15;
         const int PastDays = 7, AheadDays = 62, MaxEvents = 400;   // events kept, for each guild
 
-        static readonly WindowsTask Task = new WindowsTask
+        static readonly OwnTask Task = new OwnTask
         {
-            Name = "Fury's Guild Toolset Calendar", About = "Reads your guilds' sesh calendars for Fury's Guild Toolset every 15 minutes.",
+            Name = "Fury's Guild Toolset Calendar", About = "Reads your guilds' sesh calendars for Fury's Guild Toolset every " + EveryMinutes + " minutes.",
             ToolId = ReadId, Limit = "PT5M",
-            Every = "<TimeTrigger><Repetition><Interval>PT15M</Interval></Repetition><StartBoundary>2026-01-01T00:00:00</StartBoundary></TimeTrigger>"
+            Every = "<TimeTrigger><Repetition><Interval>PT" + EveryMinutes + "M</Interval></Repetition><StartBoundary>2026-01-01T00:00:00</StartBoundary></TimeTrigger>"
         };
 
         // ---- running by itself ----
@@ -49,7 +50,7 @@ namespace FurysTools
         {
             if (on)
             {
-                WindowsTask.NeedsSharedProgram("The Calendar Helper");
+                OwnTask.NeedsSharedProgram("The Calendar Helper");
                 Task.Save();
                 Task.Start();   // the first read, right away
             }
@@ -64,10 +65,16 @@ namespace FurysTools
             get
             {
                 string own = Environment.GetEnvironmentVariable("FURYS_TOOLS_DATA");
-                return Path.Combine(!string.IsNullOrEmpty(own) ? own : Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "Fury's Guild Toolset Calendar");
+                return Path.Combine(!string.IsNullOrEmpty(own) ? own : AppData, "Fury's Guild Toolset Calendar");
             }
         }
+
+#if STORE
+        // The app's own folder, which Windows deletes with the app. Edge runs outside the app, so it needs the real path.
+        static string AppData { get { return Windows.Storage.ApplicationData.Current.LocalFolder.Path; } }
+#else
+        static string AppData { get { return Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData); } }
+#endif
 
         static string LinksFile { get { return Path.Combine(Places.GameFolder(Addon), "SavedVariables", Addon + ".lua"); } }
         public static string EventsFile { get { return Path.Combine(Places.GameFolder(Addon), "AddOns", Addon, "Data", "Calendar.lua"); } }

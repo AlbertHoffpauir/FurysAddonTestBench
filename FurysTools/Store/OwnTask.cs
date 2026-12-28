@@ -1,0 +1,108 @@
+// The Microsoft Store version of a tool that runs by itself. Windows removes everything a Store app added, but not tasks in
+// the Task Scheduler, so this version has none. Instead Windows starts FurysToolsStart.exe at sign-in, the "Fury's Tools"
+// line under Settings > Apps > Startup, and that starts a copy of the program without a window for each tool that is on.
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Windows.Forms;
+using FurysAddonChecker;
+using Windows.ApplicationModel;
+using Windows.Foundation;
+
+namespace FurysTools
+{
+    sealed class OwnTask
+    {
+        public const string StarterName = "FurysToolsStart";   // the same program under a second name
+        const string StartupId = "FurysToolsStartup";          // as in AppxManifest.xml
+        const string ListName = "runs-by-itself.txt";
+
+        public string Name, About, ToolId;
+        public string Every = "", Limit = "";                  // only the Task Scheduler needs these
+
+        static string ListFile { get { return Path.Combine(Places.Shared, ListName); } }
+        static string StopName(string id) { return "FurysToolsStop-" + id; }
+
+        static List<string> On { get { return File.Exists(ListFile) ? File.ReadAllLines(ListFile).Where(id => id != "").ToList() : new List<string>(); } }
+
+        static void Write(IEnumerable<string> ids) { Helper.WriteFile(ListFile, string.Concat(ids.Select(id => id + "\r\n"))); }
+
+        public bool IsOurs { get { return On.Contains(ToolId); } }
+
+        // A task of the script version or of the version from the website, under the same name.
+        public bool IsOlder { get { return !IsOurs && Scheduler.Starts(Name) != null; } }
+
+        public static void NeedsSharedProgram(string tool) { }   // Windows has put the program in its place
+
+        public void Save()
+        {
+            StartAtSignIn(true);
+            Scheduler.Delete(Name);
+            Write(On.Union(new[] { ToolId }));
+        }
+
+        public void Start() { Start(ToolId); }
+
+        static void Start(string id)
+        {
+            string program = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "FurysTools.exe");
+            using (Process.Start(new ProcessStartInfo(program, "-Tool " + id) { UseShellExecute = false })) { }
+        }
+
+        public void WaitUntilEnded() { }
+
+        public void Delete()
+        {
+            Write(On.Where(id => id != ToolId));
+            Scheduler.Delete(Name);
+            EventWaitHandle stop;
+            if (EventWaitHandle.TryOpenExisting(StopName(ToolId), out stop)) using (stop) stop.Set();
+            if (On.Count == 0) StartAtSignIn(false);
+        }
+
+        // What FurysToolsStart.exe does at sign-in.
+        public static int StartAll()
+        {
+            foreach (string id in On) Start(id);
+            return 0;
+        }
+
+        // Repeats a job until the tool is turned off. Only one copy at a time does it.
+        public static int Repeat(string id, int minutes, Func<int> job)
+        {
+            bool first;
+            using (new Mutex(false, "FurysTools-" + id, out first))
+            using (var stop = new EventWaitHandle(false, EventResetMode.AutoReset, StopName(id)))
+            {
+                if (!first) return 0;
+                do job();
+                while (!stop.WaitOne(TimeSpan.FromMinutes(minutes)));
+            }
+            return 0;
+        }
+
+        // Windows lets the player say no under Settings > Apps > Startup, and that always wins.
+        static void StartAtSignIn(bool on)
+        {
+            StartupTask task = Wait(StartupTask.GetAsync(StartupId));
+            if (!on)
+            {
+                task.Disable();
+                return;
+            }
+            StartupTaskState state = task.State == StartupTaskState.Disabled ? Wait(task.RequestEnableAsync()) : task.State;
+            if (state == StartupTaskState.Enabled || state == StartupTaskState.EnabledByPolicy) return;
+            throw new ToolProblem("Windows is set to not start Fury's Tools at sign-in. Turn it on in Windows' Settings > Apps > Startup, then try again.");
+        }
+
+        static T Wait<T>(IAsyncOperation<T> work)
+        {
+            for (int i = 0; i < 1000 && work.Status == AsyncStatus.Started; i++) Thread.Sleep(10);
+            if (work.Status == AsyncStatus.Started) throw new TimeoutException("Windows didn't answer. Try again.");
+            return work.GetResults();   // throws the reason when it failed
+        }
+    }
+}

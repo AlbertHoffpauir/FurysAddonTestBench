@@ -20,7 +20,7 @@ namespace FurysTools
 
         // ---- the task ----
 
-        static readonly WindowsTask Task = new WindowsTask
+        static readonly OwnTask Task = new OwnTask
         {
             Name = "Fury's Character Toolset Auto Export", About = "Saves ESO Characters.csv after Export to Excel in game.", ToolId = WatchId
         };
@@ -31,7 +31,7 @@ namespace FurysTools
 
         public static void Switch(bool on)
         {
-            if (on) WindowsTask.NeedsSharedProgram("Auto Export");
+            if (on) OwnTask.NeedsSharedProgram("Auto Export");
             Remove();
             if (!on) return;
             Task.Save();
