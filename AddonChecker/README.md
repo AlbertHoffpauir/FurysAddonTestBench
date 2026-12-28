@@ -8,7 +8,7 @@ It is the Windows part of [Fury's Addon Test Bench](../README.md), and works on 
 
 **AI disclosure:** This helper's code was written with the assistance of AI, working from my designs and direction. I test every release before it goes up, and I maintain it. Please report problems here on GitHub.
 
-Version 1.4.0, a public test version. Rules 1.1.0, for game version 101051.
+Version 1.5.0, a public test version. Rules 1.2.0, for game version 101051.
 
 ## Get it
 
@@ -84,11 +84,13 @@ Tabs separate the columns. Paste the list into an AI assistant as it is: the lin
 | Common mistakes | `text-set-while-typing` | Should fix | SetText inside OnTextChanged |
 | Common mistakes | `timer-id-as-value` | Should fix | Timer number taken as a value |
 | Common mistakes | `width-in-pixels` | Should fix | Text width in pixels |
+| Common mistakes | `libstub` | Should fix | Library through LibStub |
 | Events and speed | `combat-result-in-lua` | Should fix | Combat result tested in Lua |
 | Events and speed | `effect-unit-in-lua` | Tidy | Effect unit tested in Lua |
 | Events and speed | `event-file-level` | Must fix | Event registered at load |
 | Events and speed | `event-no-filter` | Should fix | Event without a filter |
 | Events and speed | `every-frame` | Should fix | Work on every frame |
+| Events and speed | `timer-every-frame` | Should fix | Timer on every frame |
 | Events and speed | `handler-in-loop` | Should fix | Handler set in a loop |
 | Events and speed | `slash-file-level` | Should fix | Slash command set at load |
 | Game function names | `existence-test` | Should fix | Test for a game name |
@@ -113,6 +115,7 @@ Tabs separate the columns. Paste the list into an AI assistant as it is: the lin
 | Manifest | `manifest-line-long` | Must fix | Manifest: line too long |
 | Manifest | `manifest-optional-version` | Should fix | Manifest: minimum in OptionalDependsOn |
 | Saved data | `saved-data-servers` | Should fix | Saved data shared by servers |
+| Saved data | `saved-data-by-name` | Should fix | Saved data under the character's name |
 | Stray files | `picture-uncompressed` | Should fix | Picture not compressed |
 | Stray files | `stray-file` | Must fix | Stray file |
 

@@ -694,6 +694,24 @@
    "found": "{1} 有 {2} 行代码。上限是 {3} 行。",
    "why": "过长的函数会做好几件事，改动其中一件可能会弄坏另一件。",
    "fix": "把每件事移到单独的局部函数中，并用名称说明它做什么。"
+  },
+  "libstub": {
+   "name": "通过 LibStub 获取库",
+   "found": "这里通过 LibStub 获取库。",
+   "why": "LibStub 已停用。现在各个库会创建自己的全局名称，上传审核也要求这样做。",
+   "fix": "在 ## DependsOn 中写上该库并使用它的全局名称：用 LibExample 代替 LibStub(\"LibExample\")。"
+  },
+  "saved-data-by-name": {
+   "name": "以角色名保存的数据",
+   "found": "ZO_SavedVars:New 以角色名保存该角色的数据。",
+   "why": "玩家给角色改名后会丢失其设置。",
+   "fix": "用相同的值调用 ZO_SavedVars:NewCharacterIdSettings：它以角色 ID 保存数据。"
+  },
+  "timer-every-frame": {
+   "name": "每帧运行的定时器",
+   "found": "这个定时器设为 {1} 毫秒，因此每帧都会运行。",
+   "why": "每秒 100 帧时，就是一直每秒运行 100 次。",
+   "fix": "给它仍然够用的最长时间，大多数任务 250 毫秒或更长，或者改为响应事件。"
   }
  }
 }

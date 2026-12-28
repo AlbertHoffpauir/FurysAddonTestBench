@@ -694,6 +694,24 @@
    "found": "{1} a {2} lignes de code. La limite est de {3}.",
    "why": "Une longue fonction fait plusieurs choses à la fois, et en modifier une peut en casser une autre.",
    "fix": "Mettez chaque tâche dans sa propre fonction locale, avec un nom qui dit ce qu'elle fait."
+  },
+  "libstub": {
+   "name": "Bibliothèque via LibStub",
+   "found": "Une bibliothèque est obtenue ici via LibStub.",
+   "why": "LibStub est abandonné. Les bibliothèques créent maintenant leur propre nom global, et les contrôles à l'envoi le demandent.",
+   "fix": "Nommez la bibliothèque dans ## DependsOn et utilisez son nom global : LibExample au lieu de LibStub(\"LibExample\")."
+  },
+  "saved-data-by-name": {
+   "name": "Données enregistrées sous le nom du personnage",
+   "found": "ZO_SavedVars:New garde les données de ce personnage sous son nom.",
+   "why": "Un joueur qui renomme le personnage perd ses réglages.",
+   "fix": "Utilisez ZO_SavedVars:NewCharacterIdSettings avec les mêmes valeurs : il garde les données sous l'identifiant du personnage."
+  },
+  "timer-every-frame": {
+   "name": "Minuteur à chaque image",
+   "found": "Ce minuteur est réglé sur {1} ms, il tourne donc à chaque image.",
+   "why": "À 100 images par seconde, cela fait 100 passages par seconde, en permanence.",
+   "fix": "Donnez-lui la durée la plus longue qui convient encore, 250 ms ou plus pour la plupart des tâches, ou réagissez à un événement à la place."
   }
  }
 }

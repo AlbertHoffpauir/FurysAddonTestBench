@@ -100,6 +100,10 @@
     ] },
     {"addon": "MyAddonHelper", "note": "global names that are the addon's own name in another spelling", "hits": [
       ["global-name", "MyAddonHelper.lua", 8, "must"]]},
+    {"addon": "OldHabits", "note": "LibStub, saved data by character name, a timer on every frame; and their near misses", "hits": [
+      ["libstub", "OldHabits.lua", 2, "should"],
+      ["saved-data-by-name", "OldHabits.lua", 4, "should"],
+      ["timer-every-frame", "OldHabits.lua", 6, "should"]]},
     {"addon": "LanguageSkip", "note": "a $(language) line with a file for German only is not a missing file", "hits": []},
     {"addon": "ManifestGood", "note": "manifest rules: near-misses only", "hits": [
     ] },

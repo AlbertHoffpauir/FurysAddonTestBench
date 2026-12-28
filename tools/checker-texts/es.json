@@ -694,6 +694,24 @@
    "found": "{1} tiene {2} líneas de código. El límite es {3}.",
    "why": "Una función larga hace varias cosas, y un cambio en una puede romper otra.",
    "fix": "Pasa cada tarea a su propia función local, con un nombre que diga lo que hace."
+  },
+  "libstub": {
+   "name": "Biblioteca mediante LibStub",
+   "found": "Aquí se obtiene una biblioteca mediante LibStub.",
+   "why": "LibStub está retirado. Las bibliotecas crean ahora su propio nombre global, y las revisiones de subida lo piden.",
+   "fix": "Nombra la biblioteca en ## DependsOn y usa su nombre global: LibExample en lugar de LibStub(\"LibExample\")."
+  },
+  "saved-data-by-name": {
+   "name": "Datos guardados bajo el nombre del personaje",
+   "found": "ZO_SavedVars:New guarda los datos de este personaje bajo su nombre.",
+   "why": "Un jugador que cambia el nombre del personaje pierde sus ajustes.",
+   "fix": "Usa ZO_SavedVars:NewCharacterIdSettings con los mismos valores: guarda los datos bajo el id del personaje."
+  },
+  "timer-every-frame": {
+   "name": "Temporizador en cada fotograma",
+   "found": "Este temporizador está puesto a {1} ms, así que se ejecuta en cada fotograma.",
+   "why": "A 100 fotogramas por segundo son 100 ejecuciones por segundo, todo el tiempo.",
+   "fix": "Dale el tiempo más largo que aún sirva, 250 ms o más para la mayoría de tareas, o reacciona a un evento en su lugar."
   }
  }
 }

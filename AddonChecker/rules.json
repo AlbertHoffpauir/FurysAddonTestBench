@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "levels": { "must": "Must fix", "should": "Should fix", "tidy": "Tidy" },
   "groups": ["Clean code", "Common mistakes", "Events and speed", "Game function names", "Global names", "Languages", "Lua syntax",
              "Manifest", "Saved data", "Stray files"],
@@ -320,6 +320,24 @@
       "name": "Long function", "limits": { "lines": 100 },
       "found": "{1} has {2} lines of code. The limit is {3}.",
       "why": "A long function does several jobs, and a change to one can break another.",
-      "fix": "Move each job into its own local function with a name that says what it does." }
+      "fix": "Move each job into its own local function with a name that says what it does." },
+
+    { "id": "libstub", "level": "should", "group": "Common mistakes", "since": "1.2.0", "on": true,
+      "name": "Library through LibStub",
+      "found": "This gets a library through LibStub.",
+      "why": "LibStub is retired. Libraries make a global name of their own now, and upload reviews ask for it.",
+      "fix": "Name the library in ## DependsOn and use its global name: LibExample in place of LibStub(\"LibExample\")." },
+
+    { "id": "saved-data-by-name", "level": "should", "group": "Saved data", "since": "1.2.0", "on": true,
+      "name": "Saved data under the character's name",
+      "found": "ZO_SavedVars:New keeps this character's saved data under the character's name.",
+      "why": "A player who renames the character loses its settings.",
+      "fix": "Use ZO_SavedVars:NewCharacterIdSettings with the same values: it keeps the data under the character's id." },
+
+    { "id": "timer-every-frame", "level": "should", "group": "Events and speed", "since": "1.2.0", "on": true,
+      "name": "Timer on every frame",
+      "found": "This timer is set to {1} ms, so it runs on every frame.",
+      "why": "At 100 frames a second that is 100 runs a second, all the time.",
+      "fix": "Give it the longest time that still works, 250 ms or more for most jobs, or react to an event in its place." }
   ]
 }

@@ -1,5 +1,10 @@
 # Fury's Addon Test Bench changelog
 
+## 2026.12.27.04
+- Windows helper 1.5.0, rules 1.2.0. Three new checks: a library taken through LibStub, saved data kept under a character's name, and a timer set to run on every frame.
+- Fewer wrong findings: a language line in the manifest with no file for English, the "all addons loaded" event registered at load, and about 450 game functions the helper did not know.
+- A global name is now reported once for the whole addon, not once per file, and an addon's own name written in capitals, with underscores or shortened is accepted.
+
 ## 2026.12.27.03
 - Windows helper 1.4.0: a line marked as fine in the code (check-ok) now needs a reason, or the mark doesn't count. The results say how many findings are marked as on purpose, in the helper, in the fix list and in this window.
 - A mark at the end of one line no longer covers the line below it.

@@ -1899,6 +1899,11 @@ namespace FurysAddonChecker
                     if (call.IndexOf("GetWorldName", StringComparison.Ordinal) < 0 || raw.IndexOf("$AllAccounts", StringComparison.Ordinal) >= 0)
                         Add("saved-data-servers", f.Rel, n, raw, "ZO_SavedVars:" + m.Groups[1].Value);
                 }
+                // Three old habits that upload reviews raise.
+                if (addon.Stem != "LibStub" && Regex.IsMatch(line, @"\bLibStub\s*[(:]")) Add("libstub", f.Rel, n, raw);
+                if (Regex.IsMatch(line, @"\bZO_SavedVars\s*:\s*New\s*\(")) Add("saved-data-by-name", f.Rel, n, raw);
+                Match fast = Regex.Match(line, @"\bRegisterForUpdate\s*\(\s*[^,()]+,\s*(\d+)\s*,");
+                if (fast.Success && fast.Groups[1].Value.Length == 1) Add("timer-every-frame", f.Rel, n, raw, fast.Groups[1].Value);
                 foreach (var sv in svTables)
                 {
                     if (sv.Value.IsMatch(line)) Add("saved-data-servers", f.Rel, n, raw, sv.Key);
@@ -2160,6 +2165,7 @@ namespace FurysAddonChecker
                         continue;
                     }
                     if (!r.Call || namesOld || Game.Names.Count == 0 || called.Has(r.Name)) continue;
+                    if (r.Name == "LibStub") continue;   // the rule libstub says what to do about it
                     if (LuaNames.Has(r.Name) || Game.Names.Has(r.Name) || defined.Has(r.Name) || tested.Has(r.Name) || Rules.AllowedGlobal(r.Name)) continue;
                     if (UsedTooEarly(r, made)) continue;
                     called.Add(r.Name);

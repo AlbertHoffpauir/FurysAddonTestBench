@@ -694,6 +694,24 @@
    "found": "{1} hat {2} Zeilen Code. Die Grenze ist {3}.",
    "why": "Eine lange Funktion macht mehrere Dinge, und eine Änderung an einem kann ein anderes kaputt machen.",
    "fix": "Verschiebe jede Aufgabe in eine eigene lokale Funktion, deren Name sagt, was sie tut."
+  },
+  "libstub": {
+   "name": "Bibliothek über LibStub",
+   "found": "Hier wird eine Bibliothek über LibStub geholt.",
+   "why": "LibStub ist eingestellt. Bibliotheken legen jetzt einen eigenen globalen Namen an, und Upload-Prüfungen verlangen das.",
+   "fix": "Nenne die Bibliothek in ## DependsOn und nutze ihren globalen Namen: LibExample statt LibStub(\"LibExample\")."
+  },
+  "saved-data-by-name": {
+   "name": "Gespeicherte Daten unter dem Charakternamen",
+   "found": "ZO_SavedVars:New hält die gespeicherten Daten dieses Charakters unter seinem Namen.",
+   "why": "Wer den Charakter umbenennt, verliert dessen Einstellungen.",
+   "fix": "Nutze ZO_SavedVars:NewCharacterIdSettings mit denselben Werten: Es hält die Daten unter der Id des Charakters."
+  },
+  "timer-every-frame": {
+   "name": "Timer in jedem Frame",
+   "found": "Dieser Timer steht auf {1} ms und läuft damit in jedem Frame.",
+   "why": "Bei 100 Frames pro Sekunde sind das dauerhaft 100 Durchläufe pro Sekunde.",
+   "fix": "Gib ihm die längste Zeit, die noch reicht, für die meisten Aufgaben 250 ms oder mehr, oder reagiere stattdessen auf ein Ereignis."
   }
  }
 }
