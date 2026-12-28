@@ -343,7 +343,8 @@ end
 -- MEASURED (recording Dec 27, 2026: a channelled skill staggered by an enemy): 75 ms after the shared pause began the
 -- game sent a combat event marked as an error, result ACTION_RESULT_STAGGERED, naming the skill, from the player to the
 -- player with value 0. No ACTION_RESULT_BEGIN came for that press, and the charges the skill would have spent stayed.
--- PROBE: other results (stunned, interrupted, knocked back) were not recorded.
+-- MEASURED (recording Dec 27, 2026): a charge skill gets the same kind of event with ACTION_RESULT_KNOCKBACK about 100 ms
+-- after the press and goes off all the same (play/fights/charge.lua). PROBE: stunned and interrupted were not recorded.
 function F.stopped(slot, result)
     local a, me = ability(slotted(slot)), F.player
     E.fire("EVENT_COMBAT_EVENT", result or ACTION_RESULT_STAGGERED, true, a.name, 0, a.slotType or ACTION_SLOT_TYPE_OTHER, me.raw, me.type,
