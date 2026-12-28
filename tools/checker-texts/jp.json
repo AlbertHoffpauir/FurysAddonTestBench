@@ -374,7 +374,9 @@
   "MOVED_TEXT": "このアドオンはこれまで Fury's Quality of Life の一部で、古い方がまだオンになっています。2つ同時には測定できないため、こちらは待機しています。\n\n古い方をオフにしますか? こちらに独自のデータがなければ、先に古い方の設定と記録がここにコピーされます。その後 UI をリロードします。",
   "MOVED_YES": "オフにしてリロード",
   "MOVED_NOTE": "Fury's Addon Test Bench は待機中です: Fury's Quality of Life 内のアドオンチェッカーがまだオンです。切り替えるには /fbench と入力してください。",
-  "MOVED_DONE": "Fury's Quality of Life のアドオンチェッカーの設定と記録をここにコピーしました。"
+  "MOVED_DONE": "Fury's Quality of Life のアドオンチェッカーの設定と記録をここにコピーしました。",
+  "VERDICT_NOT_READY": "アップロードの準備ができていません: 先に%s件を修正",
+  "VERDICT_CLEAR": "レビューでよく指摘される問題はありません"
  },
  "rules": {
   "manifest-game-version": {

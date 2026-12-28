@@ -8,7 +8,7 @@ It is the Windows part of [Fury's Addon Test Bench](../README.md), and works on 
 
 **AI disclosure:** This helper's code was written with the assistance of AI, working from my designs and direction. I test every release before it goes up, and I maintain it. Please report problems here on GitHub.
 
-Version 1.5.0, a public test version. Rules 1.2.0, for game version 101051.
+Version 1.6.0, a public test version. Rules 1.2.0, for game version 101051.
 
 ## Get it
 
@@ -27,7 +27,7 @@ You don't have to take the .exe on trust. All of its source code is here: the wi
 2. **Addons to check.** Every addon in the folder, A to Z. Tick the ones to check. Libraries are listed too. **Select all** ticks them all; when all are ticked it reads **Clear all**.
 3. **Checks.** The groups of rules. All are ticked at first.
 4. Press **Check** (or F5). While more than one addon is checked, the button reads **Stop** with how far it is; Stop ends the check after the addon being read, and the list shows the addons checked so far. A stopped check saves nothing for the game.
-5. **Results.** Level, File, Line, Rule and What to do. Click a header to sort by it. Hover over a row to see what was found and why it matters. Double-click a row to open the file.
+5. **Results.** Two views, picked with the two buttons above the list. **Upload check** comes first: a verdict ("Not ready to upload: 3 things a reviewer would raise", or "Nothing here that reviewers usually raise"), then one line for each kind of finding with the number of places. Click a line to see its places; the tidy notes stay closed until you click their heading. **All findings** has every finding on its own line: Level, File, Line, Rule and What to do; click a header to sort by it. In both, hover over a row to see what was found and why it matters, and double-click a place to open the file. The verdict looks for what the people who review uploads most often raise. It is not a promise that an upload passes: a reviewer also reads what no tool can.
 6. **Copy fix list** and **Save fix list...** give the same list as text.
 7. **Check again when a file changes.** While it is ticked, the ticked addons are checked again 2 seconds after one of their files is saved.
 

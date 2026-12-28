@@ -1,5 +1,10 @@
 # Fury's Addon Test Bench changelog
 
+## 2026.12.27.05
+- Windows helper 1.6.0: a new first view, "Upload check". One verdict on top, one line for each kind of finding with the number of places, and the tidy notes closed until you click them. "All findings" is the list as before.
+- In game, the line above the list starts with the same verdict.
+- The verdict never says that an upload passes. It looks for what the people who review uploads most often raise.
+
 ## 2026.12.27.04
 - Windows helper 1.5.0, rules 1.2.0. Three new checks: a library taken through LibStub, saved data kept under a character's name, and a timer set to run on every frame.
 - Fewer wrong findings: a language line in the manifest with no file for English, the "all addons loaded" event registered at load, and about 450 game functions the helper did not know.

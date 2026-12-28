@@ -374,7 +374,9 @@
   "MOVED_TEXT": "此插件此前是 Fury's Quality of Life 的一部分，而旧的那个仍处于开启状态。两个不能同时测量，所以这个在等待。\n\n要关闭旧的吗？除非这个已有自己的数据，否则会先把旧的设置和记录复制到这里。然后重新加载界面。",
   "MOVED_YES": "关闭并重新加载",
   "MOVED_NOTE": "Fury's Addon Test Bench 正在等待：Fury's Quality of Life 中的插件检查器仍处于开启状态。输入 /fbench 进行切换。",
-  "MOVED_DONE": "已将 Fury's Quality of Life 插件检查器的设置和记录复制到这里。"
+  "MOVED_DONE": "已将 Fury's Quality of Life 插件检查器的设置和记录复制到这里。",
+  "VERDICT_NOT_READY": "尚未准备好上传：请先修复 %s 处",
+  "VERDICT_CLEAR": "没有审核者通常会指出的问题"
  },
  "rules": {
   "manifest-game-version": {

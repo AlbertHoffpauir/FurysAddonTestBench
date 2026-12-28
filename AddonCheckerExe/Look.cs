@@ -26,7 +26,7 @@ namespace FurysAddonChecker
         public Color Deep = C("07060E"), Panel = C("0F0E1F"), Stripe = C("16142C"), Hover = C("211D46");
         public Color Select = C("2D2566"), Edge = C("4A3D99"), Violet = C("A08CFF"), Blue = C("5CC2FF");
         public Color Text = C("ECEAF8"), Sub = C("B4B0D8"), Muted = C("8A86B0");
-        public Color Warn = C("FFC857"), Bad = C("FF6B86"), Tidy = C("9FB6D9");
+        public Color Warn = C("FFC857"), Bad = C("FF6B86"), Tidy = C("9FB6D9"), Good = C("7BE0A6");
         public readonly Font Body = new Font("Segoe UI", 10);
         public readonly Font Bold = new Font("Segoe UI Semibold", 10);
         public Font Title = new Font("Palatino Linotype", 20);

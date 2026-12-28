@@ -374,7 +374,9 @@
   "MOVED_TEXT": "Dieses Addon war bisher ein Teil von Fury's Quality of Life, und das alte ist noch an. Zwei davon können nicht gleichzeitig messen, deshalb wartet dieses.\n\nDas alte ausschalten? Seine Einstellungen und Aufnahmen werden vorher hierher kopiert, außer dieses hat schon eigene. Danach lädt die Oberfläche neu.",
   "MOVED_YES": "Ausschalten und neu laden",
   "MOVED_NOTE": "Fury's Addon Test Bench wartet: Der Addon-Checker in Fury's Quality of Life ist noch an. Gib /fbench ein, um zu wechseln.",
-  "MOVED_DONE": "Einstellungen und Aufnahmen aus dem Addon-Checker von Fury's Quality of Life wurden hierher kopiert."
+  "MOVED_DONE": "Einstellungen und Aufnahmen aus dem Addon-Checker von Fury's Quality of Life wurden hierher kopiert.",
+  "VERDICT_NOT_READY": "Noch nicht bereit zum Hochladen: erst %s beheben",
+  "VERDICT_CLEAR": "Nichts, was Prüfer üblicherweise bemängeln"
  },
  "rules": {
   "manifest-game-version": {

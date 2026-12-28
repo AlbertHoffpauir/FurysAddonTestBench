@@ -374,7 +374,9 @@
   "MOVED_TEXT": "Este addon era hasta ahora parte de Fury's Quality of Life, y el antiguo sigue activado. Dos no pueden medir a la vez, así que este espera.\n\n¿Desactivar el antiguo? Sus ajustes y sus grabaciones se copian aquí primero, salvo que este ya tenga los suyos. Después se recarga la interfaz.",
   "MOVED_YES": "Desactivar y recargar",
   "MOVED_NOTE": "Fury's Addon Test Bench espera: el comprobador de addons de Fury's Quality of Life sigue activado. Escribe /fbench para cambiar.",
-  "MOVED_DONE": "Los ajustes y las grabaciones del comprobador de addons de Fury's Quality of Life se copiaron aquí."
+  "MOVED_DONE": "Los ajustes y las grabaciones del comprobador de addons de Fury's Quality of Life se copiaron aquí.",
+  "VERDICT_NOT_READY": "No está listo para subir: %s por corregir antes",
+  "VERDICT_CLEAR": "Nada aquí que los revisores suelan señalar"
  },
  "rules": {
   "manifest-game-version": {

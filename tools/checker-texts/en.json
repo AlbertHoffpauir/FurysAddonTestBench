@@ -373,5 +373,7 @@
  "MOVED_TEXT": "This addon was part of Fury's Quality of Life until now, and that old one is still on. Two of them can't measure at once, so this one waits.\n\nTurn the old one off? Its settings and what it recorded are copied here first, unless this one already has its own. Then the UI reloads.",
  "MOVED_YES": "Turn it off and reload",
  "MOVED_NOTE": "Fury's Addon Test Bench waits: the addon checker inside Fury's Quality of Life is still on. Type /fbench to switch over.",
- "MOVED_DONE": "Settings and recordings from the addon checker in Fury's Quality of Life were copied here."
+ "MOVED_DONE": "Settings and recordings from the addon checker in Fury's Quality of Life were copied here.",
+ "VERDICT_NOT_READY": "Not ready to upload: %s to fix first",
+ "VERDICT_CLEAR": "Nothing here that reviewers usually raise"
 }

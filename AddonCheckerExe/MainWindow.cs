@@ -30,17 +30,21 @@ namespace FurysAddonChecker
         readonly Timer settle = new Timer { Interval = 2000 };
 
         TextBox folderBox, logBox;
-        Button browse, all, check, copy, save, openFolder;
+        Button browse, all, check, copy, save, openFolder, viewUpload, viewAll;
         CheckedListBox addonList, checksList;
         CheckBox watchTick;
         ListView results;
-        Label rulesLine, countMust, countShould, countTidy, dot1, dot2;
+        Label rulesLine, countMust, countShould, countTidy, dot1, dot2, verdict, verdictSmall;
 
         string folder = "", changed = "", rulesProblem = "";
         CheckResult result;
         List<Row> rows = new List<Row>();
         int sortColumn = -1;
         bool sortBack, busy, stopAsked, filling, gameNoteShown, logFileOk;
+        bool uploadView = true;                                         // the first view: one verdict, one line per kind
+        readonly HashSet<string> opened = new HashSet<string>();        // the kinds whose places are shown, and "tidy"
+        const string HeadColumns = "What a reviewer sees|330|Places|60|First place|190|What to do|200";
+        const string AllColumns = "Level|82|File|160|Line|50|Rule|190|What to do|280";
 
         public MainWindow(string addOns, string selfTestFolder)
         {
@@ -109,7 +113,7 @@ namespace FurysAddonChecker
 
         void BuildResults()
         {
-            var head = Place(new FlowLayoutPanel { Bounds = new Rectangle(310, 112, 790, 24), WrapContents = false, BackColor = look.Panel }, TopWide);
+            var head = Place(new FlowLayoutPanel { Bounds = new Rectangle(310, 112, 540, 24), WrapContents = false, BackColor = look.Panel }, TopWide);
             HeadLabel(head, "Results:", look.Blue, 0);
             countMust = HeadLabel(head, "press Check to see them", look.Muted, 4);
             dot1 = HeadLabel(head, "\u00B7", look.Muted, 4);
@@ -117,17 +121,49 @@ namespace FurysAddonChecker
             dot2 = HeadLabel(head, "\u00B7", look.Muted, 4);
             countTidy = HeadLabel(head, "", look.Tidy, 4);
             dot1.Visible = dot2.Visible = false;
+            viewUpload = Place(look.MakeButton("Upload check", new Rectangle(860, 106, 124, 28), look.Normal), AnchorStyles.Top | AnchorStyles.Right,
+                "One verdict, and one line for each kind of finding. Click a line to see its places. Tidy notes stay closed until you click them.");
+            viewAll = Place(look.MakeButton("All findings", new Rectangle(988, 106, 112, 28), look.Normal), AnchorStyles.Top | AnchorStyles.Right,
+                "Every finding on a line of its own. Click a column's heading to sort.");
+
+            var box = Place(new Panel { Bounds = new Rectangle(310, 140, 790, 56), BackColor = look.Stripe }, TopWide);
+            verdict = look.MakeLabel("", new Rectangle(10, 5, 770, 24), look.Muted, look.Bold);
+            verdictSmall = look.MakeLabel("", new Rectangle(10, 30, 770, 22), look.Sub, look.Body);
+            verdict.Anchor = verdictSmall.Anchor = TopWide;
+            verdict.BackColor = verdictSmall.BackColor = Color.Transparent;
+            box.Controls.Add(verdict);
+            box.Controls.Add(verdictSmall);
 
             results = Place(new ListView
             {
-                Bounds = new Rectangle(310, 138, 790, 454), View = View.Details, FullRowSelect = true, MultiSelect = false,
+                Bounds = new Rectangle(310, 200, 790, 392), View = View.Details, FullRowSelect = true, MultiSelect = false,
                 HideSelection = false, ShowItemToolTips = true, BackColor = look.Deep, ForeColor = look.Text, BorderStyle = BorderStyle.FixedSingle
             }, TopWide | AnchorStyles.Bottom);
-            results.Columns.Add("Level", 82);
-            results.Columns.Add("File", 160);
-            results.Columns.Add("Line", 50, HorizontalAlignment.Right);
-            results.Columns.Add("Rule", 190);
-            results.Columns.Add("What to do", 280);
+            SetColumns();
+            ShowVerdict();
+        }
+
+        // The two views have their own columns.
+        void SetColumns()
+        {
+            string[] parts = (uploadView ? HeadColumns : AllColumns).Split('|');
+            results.Columns.Clear();
+            for (int i = 0; i < parts.Length; i += 2)
+            {
+                bool number = parts[i] == "Line" || parts[i] == "Places";
+                results.Columns.Add(parts[i], int.Parse(parts[i + 1]), number ? HorizontalAlignment.Right : HorizontalAlignment.Left);
+            }
+            look.Normal.Paint(viewUpload, uploadView);
+            look.Normal.Paint(viewAll, !uploadView);
+            FitLastColumn();
+        }
+
+        void PickView(bool upload)
+        {
+            if (uploadView == upload) return;
+            uploadView = upload;
+            SetColumns();
+            ShowRows();
         }
 
         Label HeadLabel(Control head, string text, Color color, int left)
@@ -179,13 +215,18 @@ namespace FurysAddonChecker
             addonList.ItemCheck += (s, e) => Later(() => { NameAllButton(); SetWatchers(); SaveChoices(); });
             checksList.ItemCheck += (s, e) => Later(SaveChoices);
             results.Resize += (s, e) => FitLastColumn();
-            results.ColumnClick += (s, e) => Guard(() => { PickSort(e.Column); ShowRows(); });
-            results.DoubleClick += (s, e) => Guard(() => OpenRow(SelectedRow));
+            results.ColumnClick += (s, e) => Guard(() => { if (uploadView) return; PickSort(e.Column); ShowRows(); });
+            results.MouseClick += (s, e) => Guard(() => ToggleLine(results.GetItemAt(e.X, e.Y)));
+            viewUpload.Click += (s, e) => Guard(() => PickView(true));
+            viewAll.Click += (s, e) => Guard(() => PickView(false));
+            viewUpload.MouseLeave += (s, e) => look.Normal.Paint(viewUpload, uploadView);
+            viewAll.MouseLeave += (s, e) => look.Normal.Paint(viewAll, !uploadView);
+            results.DoubleClick += (s, e) => Guard(() => { if (!OnKindLine) OpenRow(SelectedRow); });
             results.KeyDown += (s, e) =>
             {
                 if (e.KeyCode != Keys.Enter) return;
                 e.Handled = true;
-                Guard(() => OpenRow(SelectedRow));
+                Guard(() => { if (OnKindLine) ToggleLine(results.SelectedItems[0]); else OpenRow(SelectedRow); });
             };
             check.Click += (s, e) => { if (busy) AskStop(); else Guard(() => RunCheck(false, "")); };
             copy.Click += (s, e) => Guard(CopyFixList);
@@ -495,7 +536,10 @@ namespace FurysAddonChecker
 
         // ---- the results list ----
 
-        Row SelectedRow { get { return results.SelectedItems.Count == 0 ? null : (Row)results.SelectedItems[0].Tag; } }
+        // A line of the upload check that opens and closes its places: a click belongs to that, not to opening a file.
+        bool OnKindLine { get { return uploadView && results.SelectedItems.Count > 0 && !string.IsNullOrEmpty(results.SelectedItems[0].Name); } }
+
+        Row SelectedRow { get { return results.SelectedItems.Count == 0 ? null : results.SelectedItems[0].Tag as Row; } }
 
         void ShowCounts()
         {
@@ -513,10 +557,130 @@ namespace FurysAddonChecker
             try
             {
                 results.Items.Clear();
-                results.Items.AddRange(rows.Take(MaxRows).Select(MakeItem).ToArray());
+                if (uploadView) results.Items.AddRange(UploadItems().ToArray());
+                else results.Items.AddRange(rows.Take(MaxRows).Select(MakeItem).ToArray());
             }
             finally { results.EndUpdate(); }
             FitLastColumn();
+            ShowVerdict();
+        }
+
+        // ---- the upload check: one verdict, one line per kind of finding ----
+
+        static string Many(int n, string one, string more) { return n.ToString("N0") + " " + (n == 1 ? one : more); }
+
+        // The findings of one level, one group per addon and rule, the biggest first.
+        List<List<Row>> Kinds(string level)
+        {
+            return rows.Where(r => r.Level == level).GroupBy(r => r.AddonFolder + "|" + r.Rule).Select(g => g.OrderBy(r => r.File).ThenBy(r => r.Line).ToList())
+                .OrderByDescending(g => g.Count).ThenBy(g => g[0].Rule, StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        // What the box above the list says. It never says that an upload passes: no tool can know that.
+        void ShowVerdict()
+        {
+            if (verdict == null) return;
+            if (result == null)
+            {
+                verdict.ForeColor = look.Muted;
+                verdict.Text = "Press Check. The verdict for an upload shows here.";
+                verdictSmall.Text = "It looks for what the people who review uploads most often raise.";
+                return;
+            }
+            int must = Kinds("must").Count, should = result.Count("should"), tidy = result.Count("tidy");
+            string partly = checksList.CheckedItems.Count < checksList.Items.Count ? " Some check groups are unticked, so this is not the whole picture." : "";
+            if (result.Stopped) partly += " The check was stopped early.";
+            if (must > 0)
+            {
+                int addons = rows.Where(r => r.Level == "must").Select(r => r.AddonFolder).Distinct().Count();
+                verdict.ForeColor = look.Bad;
+                verdict.Text = "Not ready to upload: " + Many(must, "thing", "things") + " a reviewer would raise"
+                    + (result.Reports.Count > 1 ? " in " + addons + " of " + result.Reports.Count + " addons" : "");
+                verdictSmall.Text = "Fix the first list, then check again. This is not a promise that an upload passes." + partly;
+            }
+            else
+            {
+                verdict.ForeColor = look.Good;
+                verdict.Text = "Nothing here that reviewers usually raise";
+                verdictSmall.Text = (should + tidy > 0 ? Many(should, "thing", "things") + " worth fixing and " + Many(tidy, "tidy note", "tidy notes") + " are left. " : "")
+                    + "Not a promise that an upload passes: a reviewer also reads what no tool can." + partly;
+            }
+        }
+
+        List<ListViewItem> UploadItems()
+        {
+            var items = new List<ListViewItem>();
+            if (result == null) return items;
+            bool several = result.Reports.Count > 1;
+            foreach (string level in new[] { "must", "should", "tidy" })
+            {
+                List<List<Row>> kinds = Kinds(level);
+                int places = kinds.Sum(k => k.Count);
+                if (places == 0) continue;
+                bool closed = level == "tidy" && !opened.Contains("tidy");
+                string title = level == "must" ? "A REVIEWER WOULD RAISE THESE" : level == "should" ? "WORTH FIXING, PLAYERS WILL NOTICE" : "TIDY NOTES";
+                items.Add(HeadItem(title, Many(kinds.Count, "kind", "kinds") + ", " + Many(places, "place", "places"),
+                    level == "tidy" ? "Nobody holds an upload for these. " + (closed ? "Click to show them." : "Click to close them.") : "",
+                    look.Level(level), level == "tidy" ? "tidy" : ""));
+                if (closed) continue;
+                foreach (List<Row> kind in kinds)
+                {
+                    if (items.Count >= MaxRows) return items;
+                    Row first = kind[0];
+                    string key = first.AddonFolder + "|" + first.Rule;
+                    bool open = opened.Contains(key);
+                    RuleInfo info = result.Catalog.Get(first.Rule);
+                    string name = (several ? Path.GetFileName(first.AddonFolder) + ": " : "") + (info == null || string.IsNullOrEmpty(info.Name) ? first.Rule : info.Name);
+                    string count = kind.Count == 1 ? "1" : kind.Count.ToString("N0") + (open ? " \u25B4" : " \u25BE");
+                    Color back = items.Count % 2 == 1 ? look.Panel : look.Deep;
+                    var item = new ListViewItem(name)
+                    {
+                        UseItemStyleForSubItems = false, BackColor = back, ForeColor = look.Text, Font = look.Bold, Tag = first, Name = kind.Count > 1 ? key : "",
+                        ToolTipText = Look.Wrap(first.Found, 90) + "\r\n\r\nWhy: " + Look.Wrap(first.Why, 85) + "\r\n\r\nWhat to do: " + Look.Wrap(first.Fix, 80)
+                            + (kind.Count > 1 ? "\r\n\r\nClick to see all " + kind.Count + " places." : "\r\n\r\nDouble-click to open the file.")
+                    };
+                    item.SubItems.Add(count, look.Level(level), back, look.Bold);
+                    item.SubItems.Add(first.File + (first.Line > 0 ? " line " + first.Line : ""), look.Sub, back, look.Body);
+                    item.SubItems.Add(first.Fix, look.Text, back, look.Body);
+                    items.Add(item);
+                    if (!open) continue;
+                    foreach (Row row in kind)
+                    {
+                        var place = new ListViewItem("      " + row.Found)
+                        {
+                            UseItemStyleForSubItems = false, BackColor = look.Stripe, ForeColor = look.Sub, Font = look.Body, Tag = row,
+                            ToolTipText = "Double-click to open the file."
+                        };
+                        place.SubItems.Add("", look.Sub, look.Stripe, look.Body);
+                        place.SubItems.Add(row.File + (row.Line > 0 ? " line " + row.Line : ""), look.Text, look.Stripe, look.Body);
+                        place.SubItems.Add("", look.Sub, look.Stripe, look.Body);
+                        items.Add(place);
+                    }
+                }
+            }
+            int onPurpose = result.Reports.Sum(r => r.OnPurpose);
+            if (onPurpose > 0) items.Add(HeadItem("MARKED AS ON PURPOSE IN YOUR CODE", Many(onPurpose, "place", "places"), "", look.Muted, ""));
+            if (items.Count == 0) items.Add(HeadItem("NOTHING FOUND", "", "", look.Good, ""));
+            return items;
+        }
+
+        ListViewItem HeadItem(string title, string count, string hint, Color color, string key)
+        {
+            var item = new ListViewItem(title) { UseItemStyleForSubItems = false, BackColor = look.Stripe, ForeColor = color, Font = look.Bold, Name = key };
+            item.SubItems.Add("", color, look.Stripe, look.Bold);
+            item.SubItems.Add(count, color, look.Stripe, look.Bold);
+            item.SubItems.Add(hint, look.Sub, look.Stripe, look.Body);
+            return item;
+        }
+
+        // A click on a kind with several places shows or hides them; a click on the tidy heading shows or hides the tidy notes.
+        void ToggleLine(ListViewItem item)
+        {
+            if (!uploadView || item == null || string.IsNullOrEmpty(item.Name)) return;
+            if (!opened.Remove(item.Name)) opened.Add(item.Name);
+            int top = results.TopItem == null ? 0 : results.TopItem.Index;
+            ShowRows();
+            if (top < results.Items.Count) results.TopItem = results.Items[top];
         }
 
         ListViewItem MakeItem(Row row, int n)

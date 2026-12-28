@@ -7,7 +7,7 @@ local S = C.S
 local NAME = "FurysAddonTestBench_Window"
 local PAD = C.PAD
 local ROW_H = 26
-local HEAD_Y = 136
+local HEAD_Y = 162
 local DETAIL_H = 150
 local FOOT_H = 34
 local MAX_ROWS = 2000
@@ -15,7 +15,7 @@ local MAX_ROWS = 2000
 local win, list, header, emptyNone, emptyClean
 local drops, buttons, detail, foot = {}, {}, {}, {}
 local heads = {}
-local search, counts, info
+local search, counts, info, verdict
 local allRows, shownRows, chosen = {}, {}, nil
 local builtFor               -- the results table the rows were made from
 local wanted                 -- a finding to choose at the next redraw (C.ShowFinding)
@@ -232,6 +232,14 @@ local function BuildBars(view)
     counts:SetAnchor(RIGHT, info, LEFT, -16, 0)
     counts:SetMouseEnabled(true)
     T.Tip(counts, function() return counts:WasTruncated() and counts:GetText() or nil end)
+    -- The verdict for an upload, on a line of its own between the counts and the list.
+    verdict = Label(NAME .. "Verdict", view.page, T.FONT_BODY, T.TEXT)
+    verdict:SetHeight(22)
+    verdict:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
+    verdict:SetAnchor(TOPLEFT, bar2, BOTTOMLEFT, 0, 2)
+    verdict:SetAnchor(TOPRIGHT, bar2, BOTTOMRIGHT, 0, 2)
+    verdict:SetMouseEnabled(true)
+    T.Tip(verdict, function() return verdict:WasTruncated() and verdict:GetText() or nil end)
 end
 
 local function BuildList(view)
@@ -343,6 +351,9 @@ local function FillCounts(results, rows)
     for _, row in ipairs(rows) do
         if sv.addon == "all" or row.addon == sv.addon then n[row.level] = n[row.level] + 1 end
     end
+    -- The verdict for an upload. It never says "passes": no tool can know that.
+    if n[1] > 0 then verdict:SetText(LevelColor(1):Colorize(string.format(S.VERDICT_NOT_READY, T.Num(n[1]))))
+    else verdict:SetText(T.GOOD:Colorize(S.VERDICT_CLEAR)) end
     local parts = {}
     for level = 1, 3 do
         parts[level] = LevelColor(level):Colorize(string.format(S[COUNT_KEYS[level]], T.Num(n[level])))
@@ -399,6 +410,7 @@ local function ShowParts(hasResults, empty)
     for _, b in pairs(buttons) do b:SetHidden(not hasResults) end
     search:SetHidden(not hasResults)
     counts:SetHidden(not hasResults)
+    verdict:SetHidden(not hasResults)
     info:SetHidden(not hasResults)
     header:SetHidden(not hasResults or empty)
     list:SetHidden(not hasResults or empty)
