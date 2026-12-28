@@ -23,14 +23,24 @@ namespace FurysTools
         public string Name, About, ToolId;
         public string Every = "", Limit = "";                  // only the Task Scheduler needs these
 
-        static string ListFile { get { return Path.Combine(Places.Shared, ListName); } }
+        // In the app's own folder, so it goes when Windows removes the app: a new install starts with nothing on.
+        static string ListFile { get { return Path.Combine(Calendar.DataRoot, ListName); } }
         static string StopName(string id) { return "FurysToolsStop-" + id; }
 
         static List<string> On { get { return File.Exists(ListFile) ? File.ReadAllLines(ListFile).Where(id => id != "").ToList() : new List<string>(); } }
 
         static void Write(IEnumerable<string> ids) { Helper.WriteFile(ListFile, string.Concat(ids.Select(id => id + "\r\n"))); }
 
-        public bool IsOurs { get { return On.Contains(ToolId); } }
+        public bool IsOurs
+        {
+            get
+            {
+                if (!On.Contains(ToolId)) return false;
+                if (Scheduler.Starts(Name) == null) return true;
+                Forget();   // Save took every older task away, so the version from the website was turned on after this one
+                return false;
+            }
+        }
 
         // A task of the script version or of the version from the website, under the same name.
         public bool IsOlder { get { return !IsOurs && Scheduler.Starts(Name) != null; } }
@@ -56,8 +66,13 @@ namespace FurysTools
 
         public void Delete()
         {
-            Write(On.Where(id => id != ToolId));
             Scheduler.Delete(Name);
+            Forget();
+        }
+
+        void Forget()
+        {
+            Write(On.Where(id => id != ToolId));
             EventWaitHandle stop;
             if (EventWaitHandle.TryOpenExisting(StopName(ToolId), out stop)) using (stop) stop.Set();
             if (On.Count == 0) StartAtSignIn(false);

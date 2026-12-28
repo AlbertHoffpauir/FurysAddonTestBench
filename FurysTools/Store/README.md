@@ -11,7 +11,7 @@ The same program from the same source, packed as an `.msix`. Not released.
 | Check for updates | The Store updates it |
 | Set it up, Start menu entry, desktop shortcut button | Windows installs it and adds it to the Start menu |
 | A line in Installed apps with its own uninstaller | Windows removes it, with the Calendar Helper's data |
-| Tasks in the Task Scheduler for Auto Export and the Calendar Helper | A startup entry, off until one of them is turned on, and a copy without a window for each |
+| Tasks in the Task Scheduler for Auto Export and the Calendar Helper | A startup entry, off until one of them is turned on, and a copy without a window for each. The list of them is in the app's own folder |
 | Calendar data in `%LOCALAPPDATA%` | Calendar data in the app's own folder |
 | The optional personal list (`PersonalList.cs`) | Not in it |
 

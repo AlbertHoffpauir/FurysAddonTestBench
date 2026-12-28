@@ -59,13 +59,15 @@ namespace FurysTools
 
         // ---- folders ----
 
+        public static string DataFolder { get { return Path.Combine(DataRoot, "Fury's Guild Toolset Calendar"); } }
+
         // The tests put their own folder in the FURYS_TOOLS_DATA variable.
-        public static string DataFolder
+        public static string DataRoot
         {
             get
             {
                 string own = Environment.GetEnvironmentVariable("FURYS_TOOLS_DATA");
-                return Path.Combine(!string.IsNullOrEmpty(own) ? own : AppData, "Fury's Guild Toolset Calendar");
+                return !string.IsNullOrEmpty(own) ? own : AppData;
             }
         }
 
