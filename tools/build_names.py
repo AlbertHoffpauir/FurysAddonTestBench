@@ -25,7 +25,7 @@ def read(path):
 
 def from_docs(root, names, methods, returns):
     lines = read(os.path.join(root, "ESOUIDocumentation.txt")).split("\n")
-    api, section = None, None
+    api, section, loose = None, None, False
     for i, line in enumerate(lines):
         m = re.match(r"h1\. ESO UI Documentation for API Version (\d+)", line)
         if m:
@@ -33,10 +33,16 @@ def from_docs(root, names, methods, returns):
         if line.startswith("h2. "):
             section = line[4:].strip()
             continue
+        if line.startswith("h3. "):
+            loose = False
+        elif i > 1 and line.startswith("* ") and lines[i - 1] == "" and lines[i - 2] == "":
+            loose = True    # under an object, after two empty lines, come plain functions such as GetWindowManager()
         m = re.match(r"^\* ([A-Za-z_]\w*)", line)
         if not m or line.startswith("* *"):
             continue
         name = m.group(1)
+        if section == "Object API" and loose:
+            names.add(name)
         if section in ("VM Functions", "Global Variables", "Game API", "Events"):
             names.add(name)
         elif section == "Object API":
@@ -59,6 +65,9 @@ LOCAL = re.compile(r"\blocal\s+(?:function\s+)?([A-Za-z_]\w*)")
 STRING_ID = re.compile(r"(?:SafeAddString|ZO_CreateStringId|SafeAddVersion)\(\s*\"?([A-Za-z_]\w*)")
 XML_NAME = re.compile(r"\sname=\"([A-Za-z_]\w*)\"")
 WORD = re.compile(r"\b[A-Za-z_]\w*\b")
+# A function the game's own code calls by its bare name (GetEventManager()): it exists, listed in the documentation or not.
+CODE_ONLY = re.compile(r"--\[\[.*?\]\]|--[^\n]*|\"(?:\\.|[^\"\\\n])*\"|'(?:\\.|[^'\\\n])*'", re.S)   # comments and texts
+CALLED = re.compile(r"(?<![\w.:])([A-Z][a-z]\w*)\s*\(")
 
 
 def from_source(root, names, methods):
@@ -78,6 +87,7 @@ def from_source(root, names, methods):
             names.update(n for n in ANY_SET.findall(text) if n not in local)
             names.update(FUNC.findall(text))
             names.update(STRING_ID.findall(text))
+            names.update(n for n in CALLED.findall(CODE_ONLY.sub(" ", text)) if n not in local)
             methods.update(METHOD.findall(text))
             methods.update(FIELD_FN.findall(text))
             for w in WORD.findall(text):

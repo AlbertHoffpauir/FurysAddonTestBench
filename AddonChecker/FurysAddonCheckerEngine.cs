@@ -1584,7 +1584,11 @@ namespace FurysAddonChecker
             {
                 string path = Regex.Replace(f.Value, @"\$\(language\)", "en", RegexOptions.IgnoreCase);
                 if (path.Contains("$(")) continue;
-                if (!addon.ByLower.ContainsKey(path.ToLowerInvariant()) && !NestedHas(path)) Add("manifest-file-missing", mf, f.Key, m.Lines[f.Key - 1], f.Value);
+                if (addon.ByLower.ContainsKey(path.ToLowerInvariant()) || NestedHas(path)) continue;
+                // A $(language) line with no file for English is how addons keep English in another file: the game
+                // skips the line. It is a mistake only when no language at all has that file.
+                if (path != f.Value && AnyLanguageHas(f.Value)) continue;
+                Add("manifest-file-missing", mf, f.Key, m.Lines[f.Key - 1], f.Value);
             }
             var listed = new Dictionary<string, bool>(StringComparer.Ordinal);
             foreach (var f in m.Files) listed[f.Value.ToLowerInvariant()] = true;
@@ -1933,6 +1937,14 @@ namespace FurysAddonChecker
             return list;
         }
 
+        bool AnyLanguageHas(string listed)
+        {
+            string pattern = "^" + Regex.Escape(listed.ToLowerInvariant().Replace('\\', '/')).Replace(@"\$\(language\)", "[^/]+") + "$";
+            foreach (string have in addon.ByLower.Keys)
+                if (Regex.IsMatch(have.Replace('\\', '/'), pattern)) return true;
+            return false;
+        }
+
         // RegisterForEvent and SLASH_COMMANDS outside any function.
         void FileLevel(LuaFile f)
         {
@@ -1942,8 +1954,14 @@ namespace FurysAddonChecker
             {
                 Tok k = c[i];
                 if (k.Kind != Tok.Name || f.Parse.FuncDepth[i] != 0) continue;
-                if (k.Text == "RegisterForEvent" && c[i + 1].Text == "(" && f.Lines[k.Line - 1].IndexOf("EVENT_ADD_ON_LOADED", StringComparison.Ordinal) < 0)
-                    Add("event-file-level", f.Rel, k.Line, f.Lines[k.Line - 1]);
+                // Not a finding: the two "loaded" events (they have to be registered at load, also when the event's name
+                // stands on a later line of the call), and a line that makes a function of that name (function My:RegisterForEvent().
+                if (k.Text == "RegisterForEvent" && c[i + 1].Text == "(" && !(i >= 3 && c[i - 3].Text == "function"))
+                {
+                    string call = CallText(f, c[i + 1].Line, c[i + 1].Col);
+                    if (call.IndexOf("EVENT_ADD_ON_LOADED", StringComparison.Ordinal) < 0 && call.IndexOf("EVENT_ADD_ONS_LOADED", StringComparison.Ordinal) < 0)
+                        Add("event-file-level", f.Rel, k.Line, f.Lines[k.Line - 1]);
+                }
                 if (k.Text == "SLASH_COMMANDS" && c[i + 1].Text == "[")
                 {
                     int close = Closing(c, i + 1, "[", "]");
