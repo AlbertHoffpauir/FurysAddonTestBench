@@ -31,7 +31,8 @@ namespace FurysTools
 {
     static class Program
     {
-        public const string Title = "Fury's Tools";
+        // The shared folder and the program in it take their names from these two.
+        public const string Title = "Fury's Tools", FileName = "FurysTools.exe";
         public static readonly string Version = Dated(typeof(Program).Assembly.GetName().Version);
 
         // Versions look like the addons': 2026.12.29.01. Windows drops the zeros in front, so they are put back here.

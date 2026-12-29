@@ -34,8 +34,8 @@ namespace FurysTools
         }
 
         // The shared folder: the same place for everyone.
-        public static string Shared { get { return Path.Combine(Eso, "Fury's Tools"); } }
-        public static string SharedProgram { get { return Path.Combine(Shared, "FurysTools.exe"); } }
+        public static string Shared { get { return Path.Combine(Eso, Program.Title); } }
+        public static string SharedProgram { get { return Path.Combine(Shared, Program.FileName); } }
 
         static readonly string[] Servers = { "live", "liveeu" };
 

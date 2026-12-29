@@ -238,7 +238,7 @@ namespace FurysTools
             if (File.Exists(ReminderFile) && File.ReadAllText(ReminderFile).Trim() == key) return;
             Helper.WriteFile(ReminderFile, key);
             string text = (over ? "Your sesh sign-in has run out, so sign-ups aren't read." : "Your sesh sign-in runs out " + Show(s.Expires.Value) + ".") +
-                " Open the Calendar Helper in Fury's Tools and sign in to sesh again.";
+                " Open the Calendar Helper in " + Program.Title + " and sign in to sesh again.";
             log(text);
             Notify(text);
         }

@@ -33,7 +33,7 @@ namespace FurysTools
         static readonly string[] Kept = { ".lua", ".xml", ".txt", ".addon" };
 
         // Not the shared folder: Documents is often in OneDrive, and these are thousands of small files.
-        public static string Folder { get { return Path.Combine(Calendar.DataRoot, "Fury's Tools no-game test"); } }
+        public static string Folder { get { return Path.Combine(Calendar.DataRoot, Program.Title + " no-game test"); } }
         public static string Code { get { return Path.Combine(Folder, "game-code"); } }
         public static string Bench { get { return Path.Combine(Folder, "bench"); } }
         public static string Work { get { return Path.Combine(Folder, "run"); } }
