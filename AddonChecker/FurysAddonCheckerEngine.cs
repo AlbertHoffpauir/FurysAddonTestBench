@@ -1758,6 +1758,8 @@ namespace FurysAddonChecker
             {
                 string lang = LanguageOf(f.Rel);
                 if (lang == null || lang == "en") continue;
+                // The game client speaks seven languages. A file for another one is a fan's extra, or a template.
+                if (Array.IndexOf(ClientLanguages, lang) < 0 && !required.Contains(lang)) continue;
                 seen[lang] = true;
                 Words has = TextIds(f);
                 var missing = new List<string>();
@@ -1785,6 +1787,8 @@ namespace FurysAddonChecker
                 Add("language-key-missing", rel, 0, "(file missing)", all.Count.ToString(CultureInfo.InvariantCulture), rel, Few(all));
             }
         }
+
+        static readonly string[] ClientLanguages = { "de", "fr", "es", "ru", "jp", "zh" };
 
         static string Few(List<string> ids)
         {
@@ -1896,6 +1900,20 @@ namespace FurysAddonChecker
             return -1;
         }
 
+        static readonly Regex PlatformName = new Regex("keyboard|gamepad|console", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        bool? usesWorldName;
+
+        // The addon names the server somewhere: its plain saved table is most likely split by server inside.
+        bool UsesWorldName()
+        {
+            if (usesWorldName == null)
+            {
+                usesWorldName = false;
+                foreach (LuaFile x in addon.Lua) if (x.Text.Contains("GetWorldName")) { usesWorldName = true; break; }
+            }
+            return usesWorldName.Value;
+        }
+
         void FileRules(LuaFile f)
         {
             Words gameGlobals = Game.Names;
@@ -1937,7 +1955,10 @@ namespace FurysAddonChecker
                     tested.Add(parts[0]);
                     if (f.Locals.Has(parts[0]) || parts[0] == "self" || parts[0] == "nil" || parts[0] == "true" || parts[0] == "false") continue;
                     if (!gameGlobals.Has(parts[0]) || defined.Has(parts[0])) continue;
-                    if (parts.Length >= 2 && !Game.Methods.Has(parts[parts.Length - 1]) && !IsUpper(parts[parts.Length - 1])) continue;
+                    // A field counts only when the game has one of that name: MY_MARK on a game control is the addon's own.
+                    if (parts.Length >= 2 && !Game.Methods.Has(parts[parts.Length - 1])) continue;
+                    // A keyboard, gamepad or console object is missing on the other platform: the test is how an addon serves both.
+                    if (PlatformName.IsMatch(expr)) continue;
                     Add("existence-test", f.Rel, n, raw, expr);
                 }
                 Match fm = FieldFunction.Match(line);
@@ -1946,6 +1967,8 @@ namespace FurysAddonChecker
                 {
                     if (DefinesIt(line, m.Index)) continue;
                     string call = CallText(f, n, m.Index + m.Length - 1);
+                    // A file that also asks for the server's name handles both: old data without a server moved to new data with one.
+                    if (f.Text.Contains("GetWorldName")) continue;
                     if (SharedByServers(m.Groups[1].Value, call)) Add("saved-data-servers", f.Rel, n, raw, "ZO_SavedVars:" + m.Groups[1].Value);
                 }
                 // Three old habits that upload reviews raise.
@@ -1956,7 +1979,7 @@ namespace FurysAddonChecker
                 if (fast.Success && fast.Groups[1].Value.Length == 1) Add("timer-every-frame", f.Rel, n, raw, fast.Groups[1].Value);
                 foreach (var sv in svTables)
                 {
-                    if (sv.Value.IsMatch(line)) Add("saved-data-servers", f.Rel, n, raw, sv.Key);
+                    if (sv.Value.IsMatch(line) && !UsesWorldName()) Add("saved-data-servers", f.Rel, n, raw, sv.Key);
                 }
             }
             FileLevel(f);
@@ -2295,14 +2318,42 @@ namespace FurysAddonChecker
                 if (head != null && family[head] >= 3) continue;
                 // A library's functions are what other addons call: a long name declared as a function at the left
                 // edge of a file of an addon marked ## IsLibrary: true is its public door, made global on purpose.
+                // A test file that leaves at once outside its test runner never sets its names in the game.
+                if (LeavesAtOnce(kv.Key)) continue;
                 if (isLibrary && kv.Value.Name.Length >= 15 && Regex.IsMatch(kv.Value.Name, "[a-z]")
                     && Regex.IsMatch(kv.Key.Lines[kv.Value.Line - 1], @"^function\s+" + Regex.Escape(kv.Value.Name) + @"\s*\(")) continue;
-                Add("global-name", kv.Key.Rel, kv.Value.Line, kv.Key.Lines[kv.Value.Line - 1], kv.Value.Name, addon.Stem.Length > 0 ? addon.Stem : "MyAddon");
+                // An everyday name (count, control, _) is a local that got away, and a name of the game's or of Lua is one
+                // taken over: both break things. Any other name is the author's own choice, only without the addon's name in it.
+                string leakedName = kv.Value.Name;
+                bool everyday = char.IsLower(leakedName[0]) || leakedName[0] == '_' || Game.Names.Has(leakedName) || LuaNames.Has(leakedName)
+                    || EverydayName.IsMatch(leakedName) || leakedName.StartsWith("ZO_", StringComparison.Ordinal);
+                Add(everyday ? "global-name" : "global-unprefixed", kv.Key.Rel, kv.Value.Line, kv.Key.Lines[kv.Value.Line - 1], leakedName, addon.Stem.Length > 0 ? addon.Stem : "MyAddon");
             }
             if (unknown.Count == 0 || !Rules.On("no-such-game-function")) return;
             unknown.Sort(StringComparer.Ordinal);
             report.Notes.Add(string.Format("Called, but not game functions and not made by this addon: {0}. They may come from {1}, which {2} not installed next to it, so they are not listed as findings. Check the addon in your AddOns folder with everything it lists installed.",
                 Few(unknown), string.Join(", ", missing.ToArray()), missing.Count == 1 ? "is" : "are"));
+        }
+
+        // One word (Total, Refresh), or a name shaped like the game's own functions (GetItemName, IsReady, OnUpdate).
+        static readonly Regex EverydayName = new Regex("^(?:[A-Z][a-z0-9]+|(?:Get|Set|Is|Has|Can|Should|On|Do|Handle|Update|Refresh|Create|Make|Build|Init|Initialize|Show|Hide|Toggle"
+            + "|Add|Remove|Clear|Reset|Load|Save|Check|Test|Generate|Iterate|Instantiate|Encode|Decode|Format|Parse|Print|Register|Unregister|Find|Count|Apply|Run|Start|Stop|Open|Close"
+            + "|Enable|Disable|Num|To)[A-Z][A-Za-z0-9]*)$", RegexOptions.Compiled);
+
+        static readonly Regex TestFolder = new Regex(@"(^|/)(tests?|spec|mocks?)/", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        static readonly Regex LeaveLine = new Regex(@"^if\b.*\bthen\s+return\s+end\s*$", RegexOptions.Compiled);
+
+        static bool LeavesAtOnce(LuaFile f)
+        {
+            if (!TestFolder.IsMatch(f.Rel)) return false;
+            int code = 0;
+            foreach (string line in f.Clean)
+            {
+                if (line.Trim().Length == 0) continue;
+                if (LeaveLine.IsMatch(line.TrimEnd())) return true;
+                if (++code >= 5) break;
+            }
+            return false;
         }
 
         // d(count) or d(data[i]) shows a value to its author. d("Type /mine for help") or d(GetString(...)) is a
@@ -2315,8 +2366,11 @@ namespace FurysAddonChecker
             if (close == open + 2 && c[open + 1].Kind == Tok.Str)
             {
                 string word = Inside(c[open + 1].Text);
-                return word.Length <= 12 && word.Trim().Length > 0 && word.IndexOf('|') < 0;
+                // A row of dashes is a divider in a list for the player.
+                return word.Length <= 12 && Regex.IsMatch(word, "[A-Za-z0-9]") && word.IndexOf('|') < 0;
             }
+            // d(...) passes on whatever its own caller gave: a print helper, not a forgotten test line.
+            if (close == open + 2 && c[open + 1].Text == "...") return false;
             // df() fills a text with values, and a value named for what it says (message, helpText, errorText) is
             // a message too.
             if (c[open - 1].Text == "df") return false;

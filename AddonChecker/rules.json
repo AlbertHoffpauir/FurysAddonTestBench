@@ -1,5 +1,5 @@
 {
-  "version": "1.4.1",
+  "version": "1.5.0",
   "levels": { "must": "Must fix", "should": "Should fix", "tidy": "Tidy" },
   "groups": ["Clean code", "Common mistakes", "Events and speed", "Game function names", "Global names", "Languages", "Lua syntax",
              "Manifest", "Saved data", "Stray files"],
@@ -57,6 +57,12 @@
       "found": "{1} is set as a global name.",
       "why": "Global names are shared with the game and every other addon. Two addons that both make {1} break each other.",
       "fix": "Make it local (local {1}), or put it in your addon's own table: {2}.{1}." },
+
+    { "id": "global-unprefixed", "level": "should", "group": "Global names", "since": "1.5.0", "on": true,
+      "name": "Global name without your addon's name",
+      "found": "{1} is a global name without your addon's name in it.",
+      "why": "Every addon shares one list of global names. Another addon that picks {1} too overwrites yours, or yours overwrites its.",
+      "fix": "Put it in your addon's own table ({2}.{1}), or start the name with your addon's name. If other addons must find it under this name, mark the line: -- check-ok global-unprefixed" },
 
     { "id": "global-field-function", "level": "tidy", "group": "Global names", "since": "1.0.0", "on": true,
       "name": "Field that reads as a global",
@@ -340,7 +346,7 @@
       "why": "A player who renames the character loses its settings.",
       "fix": "Use ZO_SavedVars:NewCharacterIdSettings with the same values: it keeps the data under the character's id." },
 
-    { "id": "timer-every-frame", "level": "should", "group": "Events and speed", "since": "1.2.0", "on": true,
+    { "id": "timer-every-frame", "level": "tidy", "group": "Events and speed", "since": "1.2.0", "on": true,
       "name": "Timer on every frame",
       "found": "This timer is set to {1} ms, so it runs on every frame.",
       "why": "At 100 frames a second that is 100 runs a second, for as long as the timer stays registered.",

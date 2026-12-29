@@ -434,6 +434,12 @@
    "why": "Globale Namen teilen sich das Spiel und alle anderen Addons. Zwei Addons, die beide {1} anlegen, machen sich gegenseitig kaputt.",
    "fix": "Mach ihn lokal (local {1}) oder leg ihn in die eigene Tabelle deines Addons: {2}.{1}."
   },
+  "global-unprefixed": {
+   "name": "Globaler Name ohne den Namen deines Addons",
+   "found": "{1} ist ein globaler Name, in dem der Name deines Addons nicht vorkommt.",
+   "why": "Alle Addons teilen sich eine Liste globaler Namen. Wählt ein anderes Addon auch {1}, überschreibt es deinen Wert oder du seinen.",
+   "fix": "Leg ihn in die eigene Tabelle deines Addons ({2}.{1}) oder beginne den Namen mit dem Namen deines Addons. Müssen andere Addons ihn unter diesem Namen finden, markiere die Zeile: -- check-ok global-unprefixed"
+  },
   "global-field-function": {
    "name": "Feld, das wie ein globaler Name aussieht",
    "found": "{1} = function( beginnt innerhalb einer Tabelle eine Funktion über mehrere Zeilen.",

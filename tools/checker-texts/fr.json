@@ -434,6 +434,12 @@
    "why": "Les noms globaux sont partagés avec le jeu et tous les autres addons. Deux addons qui créent tous deux {1} se cassent l'un l'autre.",
    "fix": "Rendez-le local (local {1}), ou placez-le dans la table de votre addon : {2}.{1}."
   },
+  "global-unprefixed": {
+   "name": "Nom global sans le nom de votre addon",
+   "found": "{1} est un nom global qui ne contient pas le nom de votre addon.",
+   "why": "Tous les addons partagent une seule liste de noms globaux. Si un autre addon choisit aussi {1}, il écrase le vôtre, ou le vôtre écrase le sien.",
+   "fix": "Placez-le dans la table de votre addon ({2}.{1}), ou commencez le nom par celui de votre addon. Si d'autres addons doivent le trouver sous ce nom, marquez la ligne : -- check-ok global-unprefixed"
+  },
   "global-field-function": {
    "name": "Champ qui se lit comme un global",
    "found": "{1} = function( commence une fonction sur plusieurs lignes à l'intérieur d'une table.",

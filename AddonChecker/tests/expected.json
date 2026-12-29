@@ -100,8 +100,6 @@
       ["same-local-name", "same-local-name.lua", 3],
       ["same-local-name", "same-local-name.lua", 4],
       ["same-local-name", "same-local-name.lua", 9],
-      ["saved-data-servers", "saved-data-servers.lua", 2],
-      ["saved-data-servers", "saved-data-servers.lua", 7],
       ["several-statements", "several-statements.lua", 2],
       ["several-statements", "several-statements.lua", 4],
       ["several-statements", "several-statements.lua", 6],
@@ -123,7 +121,7 @@
     {"addon": "OldHabits", "note": "LibStub, saved data by character name, a timer on every frame; and their near misses", "hits": [
       ["libstub", "OldHabits.lua", 2, "should"],
       ["saved-data-by-name", "OldHabits.lua", 4, "should"],
-      ["timer-every-frame", "OldHabits.lua", 6, "should"]
+      ["timer-every-frame", "OldHabits.lua", 6, "tidy"]
     ] },
     {"addon": "LanguageSkip", "note": "a $(language) line with a file for German only is not a missing file", "hits": [] },
     {"addon": "ManifestGood", "note": "manifest rules: near-misses only", "hits": [] },
@@ -161,12 +159,12 @@
       ["no-print", "UserRules.lua", 2, "must"],
       ["todo-left", "UserRules.lua", 4, "tidy"],
       ["wide-line", "UserRules.lua", 6, "should"],
-      ["global-name", "UserRules.lua", 8, "must"],
+      ["global-unprefixed", "UserRules.lua", 8, "should"],
       ["color-by-hand", "UserRules.lua", 10, "tidy"],
       ["nested-deep", "UserRules.lua", 11, "tidy"]
     ] },
-    {"addon": "QuietChecks", "note": "what veteran addons do on purpose stays quiet; seven real findings stay", "levels": {"must": 2, "should": 3, "tidy": 2}, "hits": [
-      ["global-name", "QuietChecks.lua", 9, "must"],
+    {"addon": "QuietChecks", "note": "what veteran addons do on purpose stays quiet; seven real findings stay", "levels": {"must": 1, "should": 4, "tidy": 2}, "hits": [
+      ["global-unprefixed", "QuietChecks.lua", 9, "should"],
       ["global-name", "QuietChecks.lua", 10, "must"],
       ["saved-data-servers", "QuietChecks.lua", 21, "should"],
       ["manifest-file-missing", "QuietChecks.txt", 15, "should"],
@@ -174,6 +172,18 @@
       ["debug-print", "QuietChecks.lua", 17, "tidy"],
       ["manifest-file-unlisted", "QuietChecks.txt", 0, "tidy"]
     ] },
+    {"addon": "NarrowChecks", "note": "names on purpose are a should fix, a test file that leaves at once is skipped, the same line twice, a kept global, platform tests and fan languages stay quiet", "levels": {"must": 3, "should": 6, "tidy": 1}, "hits": [
+      ["global-unprefixed", "NarrowChecks.lua", 3, "should"],
+      ["global-unprefixed", "NarrowChecks.lua", 4, "should"],
+      ["global-name", "NarrowChecks.lua", 6, "must"],
+      ["global-name", "NarrowChecks.lua", 7, "must"],
+      ["same-key-twice", "NarrowChecks.lua", 18, "must"],
+      ["existence-test", "NarrowChecks.lua", 24, "should"],
+      ["saved-data-servers", "NarrowChecks.lua", 27, "should"],
+      ["saved-data-servers", "NarrowChecks.lua", 28, "should"],
+      ["language-key-missing", "lang/de.lua", 0, "should"],
+      ["timer-every-frame", "NarrowChecks.lua", 31, "tidy"]
+    ]},
     {"addon": "QuietLib", "note": "a library's long-named public function stays quiet; a short leaked name does not", "levels": {"must": 1, "should": 0, "tidy": 0}, "hits": [
       ["global-name", "QuietLib.lua", 11, "must"]
     ] }

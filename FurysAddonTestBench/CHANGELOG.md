@@ -1,5 +1,17 @@
 # Fury's Addon Test Bench changelog
 
+## 2026.12.29.05
+- Helper 1.7.3, rules 1.5.0. Every finding on about a hundred installed addons was read one by one, and each kind of wrong report was fixed.
+- Global names are now two rules. "Global name" stays a must fix for an everyday name (count, control, Total), a name shaped like the game's own functions (GetItemName, OnUpdate), or one the game or Lua already uses. New rule "Global name without your addon's name" (global-unprefixed, should fix) covers a name that was plainly chosen on purpose, only without the addon's name in it.
+- A test file in a test, spec or mock folder that leaves at once outside its test runner is not checked for global names.
+- Local made later: local NAME = NAME, which keeps a global at hand, is no longer reported.
+- Same key twice: the very same line twice loses nothing and is no longer reported.
+- Test for a game name: a keyboard, gamepad or console object is left alone (that test is how an addon serves both platforms), and so is an addon's own field on a game object.
+- Saved data shared by servers: not reported when the file, or for a plain saved table the addon, asks for the server's name.
+- Missing texts: only the game's own languages are compared (de, fr, es, ru, jp, zh). A file for another language is a fan's extra.
+- A timer on every frame is now "tidy": where addons do it, they mean to.
+- Debug print: d(...) inside a print helper and a row of dashes are left alone.
+
 ## 2026.12.29.04
 - Helper 1.7.2, rules 1.4.1: a changelog under any usual name (Change.log, CHANGES) and a licence file named after the file it covers (icon.dds.license) are docs, not stray files. Stray files are now "should fix": they break nothing for a player, and some addons ship a file on purpose.
 - The Windows helper now comes inside Fury's Tools, one program for all of Fury's Windows tools. The button in the Code check and the Start here guide lead there.

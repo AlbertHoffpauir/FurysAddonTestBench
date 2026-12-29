@@ -1,0 +1,10 @@
+## Title: Narrow Checks
+## APIVersion: 101050 101051
+## AddOnVersion: 1
+## SavedVariables: NarrowChecks_Data
+## Description: Findings a veteran would call wrong stay away; the real ones next to them stay.
+
+lang/en.lua
+lang/$(language).lua
+NarrowChecks.lua
+test/mocks.lua

@@ -47,7 +47,9 @@ namespace FurysAddonChecker
                 int j = c[i + 1].Text == "function" ? i + 2 : i + 1;
                 while (j < c.Count && c[j].Kind == Tok.Name)
                 {
-                    if (!made.ContainsKey(c[j].Text)) made[c[j].Text] = j;
+                    // local NAME = NAME keeps a global of that name at hand; a use above it is a use of the global.
+                    bool keepsGlobal = j + 2 < c.Count && c[j + 1].Text == "=" && c[j + 2].Text == c[j].Text && c[i + 1].Text != "function";
+                    if (!made.ContainsKey(c[j].Text) && !keepsGlobal) made[c[j].Text] = j;
                     if (j + 1 >= c.Count || c[j + 1].Text != ",") break;
                     j += 2;
                 }
@@ -344,7 +346,12 @@ namespace FurysAddonChecker
         void Twice(LuaFile f, Dictionary<string, int> seen, string key, int line)
         {
             int at;
-            if (seen.TryGetValue(key, out at)) Add("same-key-twice", f.Rel, line, LineOf(f, line), key, Num(at));
+            if (seen.TryGetValue(key, out at))
+            {
+                // The same line twice gives the same result as once: clutter, no lost value.
+                if (LineOf(f, line).Trim().TrimEnd(',') == LineOf(f, at).Trim().TrimEnd(',')) return;
+                Add("same-key-twice", f.Rel, line, LineOf(f, line), key, Num(at));
+            }
             else seen[key] = line;
         }
 
