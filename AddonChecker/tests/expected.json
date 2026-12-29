@@ -1,10 +1,10 @@
 {
   "runs": [
-    {"addon": "MyFirstAddon", "note": "the public defaults: the style rules are off", "levels": {"must": 3, "should": 6, "tidy": 2}, "hits": [
+    {"addon": "MyFirstAddon", "note": "the public defaults: the style rules are off", "levels": {"must": 2, "should": 7, "tidy": 2}, "hits": [
       ["manifest-game-version", "MyFirstAddon.txt", 2, "should"],
       ["global-name", "MyFirstAddon.lua", 42, "must"],
       ["no-such-game-function", "Bars.lua", 118, "must"],
-      ["stray-file", "(folder)", 0, "must"],
+      ["stray-file", "(folder)", 0, "should"],
       ["every-frame", "Bars.lua", 64, "should"],
       ["handler-in-loop", "Bars.lua", 201, "tidy"],
       ["event-no-filter", "Combat.lua", 27, "should"],
@@ -13,11 +13,11 @@
       ["saved-data-servers", "Settings.lua", 12, "should"],
       ["debug-print", "Combat.lua", 88, "tidy"]
     ] },
-    {"addon": "MyFirstAddon", "note": "the 14 findings of the mockup, with the style rules switched on", "levels": {"must": 3, "should": 6, "tidy": 5}, "fixlist": "MyFirstAddon-fixlist.txt", "rules": "style-on.json", "hits": [
+    {"addon": "MyFirstAddon", "note": "the 14 findings of the mockup, with the style rules switched on", "levels": {"must": 2, "should": 7, "tidy": 5}, "fixlist": "MyFirstAddon-fixlist.txt", "rules": "style-on.json", "hits": [
       ["manifest-game-version", "MyFirstAddon.txt", 2, "should"],
       ["global-name", "MyFirstAddon.lua", 42, "must"],
       ["no-such-game-function", "Bars.lua", 118, "must"],
-      ["stray-file", "(folder)", 0, "must"],
+      ["stray-file", "(folder)", 0, "should"],
       ["every-frame", "Bars.lua", 64, "should"],
       ["handler-in-loop", "Bars.lua", 201, "tidy"],
       ["event-no-filter", "Combat.lua", 27, "should"],

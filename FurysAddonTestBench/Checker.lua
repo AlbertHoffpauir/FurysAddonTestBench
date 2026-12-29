@@ -13,11 +13,11 @@ ZO_CreateStringId("SI_BINDING_NAME_FURYSADDONTESTBENCH_RECORD", S.BINDING_RECORD
 
 C.name = "FurysAddonTestBench"
 C.title = "Fury's Addon Test Bench"
-C.version = "2026.12.29.03"
--- The newest helper on GitHub (the helper's tests hold it to AddonChecker/version.json), so results from an
--- older helper get a line that a newer one is out.
-C.NEWEST_HELPER = "1.7.1"
-C.HELPER_URL = "https://github.com/AlbertHoffpauir/FurysAddonTestBench/tree/main/AddonChecker"
+C.version = "2026.12.29.04"
+-- The newest helper, the one inside Fury's Tools (the helper's tests hold it to AddonChecker/version.json),
+-- so results from an older helper get a line that a newer one is out.
+C.NEWEST_HELPER = "1.7.2"
+C.HELPER_URL = "https://toolset.furyous.me/windows-tools/"
 
 local DAY = 86400
 -- A load that comes this many seconds or less after ReloadUI was called is that reload, not a login.

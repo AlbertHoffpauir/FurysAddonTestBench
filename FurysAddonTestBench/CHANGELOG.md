@@ -1,5 +1,9 @@
 # Fury's Addon Test Bench changelog
 
+## 2026.12.29.04
+- Helper 1.7.2, rules 1.4.1: a changelog under any usual name (Change.log, CHANGES) and a licence file named after the file it covers (icon.dds.license) are docs, not stray files. Stray files are now "should fix": they break nothing for a player, and some addons ship a file on purpose.
+- The Windows helper now comes inside Fury's Tools, one program for all of Fury's Windows tools. The button in the Code check and the Start here guide lead there.
+
 ## 2026.12.29.03
 - Windows program 1.7.1: a licence file spelled LICENCE (and COPYING, NOTICE, AUTHORS, CREDITS, OFL) is a document that may ship, as LICENSE already was. It was reported as a stray file, a must fix. A font's licence has to stay beside the font.
 

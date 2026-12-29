@@ -8,18 +8,15 @@ It is the Windows part of [Fury's Addon Test Bench](../README.md), and works on 
 
 **AI disclosure:** This helper's code was written with the assistance of AI, working from my designs and direction. I test every release before it goes up, and I maintain it. Please report problems here on GitHub.
 
-Version 1.7.1, a public test version. Rules 1.4.0, for game version 101051.
+Version 1.7.2, a public test version. Rules 1.4.1, for game version 101051.
 
 ## Get it
 
-1. Download [FurysAddonTestBench.exe](https://github.com/AlbertHoffpauir/FurysAddonTestBench/raw/main/downloads/FurysAddonTestBench.exe). It is one file; there is nothing to unzip or install.
-2. The file is new, so your browser may say it "isn't commonly downloaded". That is not a virus warning. In Edge, point at the file in the downloads list, click the **...** next to it and pick **Keep**. Edge then asks once more, "Make sure you trust FurysAddonTestBench.exe before you open it". The big button there is **Delete**: click the small arrow on it and pick **Keep anyway**. If it does say a virus was detected, leave the file alone and please report it.
-3. Put it anywhere outside your AddOns folder: the Desktop, Documents or a tools folder. An addon manager may remove anything it finds inside AddOns.
-4. Double-click it. The first time, Windows may show a blue box, "Windows protected your PC". It shows that for programs it has not seen often, from a publisher it does not know; it does not mean that something was found. To go on, click **More info**, then **Run anyway**. If you would rather look first, the next part says where the source code is.
+The checker comes inside **Fury's Tools**, one Windows program for all of Fury's tools. Where to get it: [Your first five minutes](../README.md#your-first-five-minutes). The download page says what your browser and Windows may ask about a new program. Start it and open **Addon Test Bench**.
 
 It needs Windows 10 or 11, and nothing else: it uses the .NET Framework that comes with Windows.
 
-You don't have to take the .exe on trust. All of its source code is here: the window in [AddonCheckerExe](../AddonCheckerExe), the checks and the rules in this folder. The page in AddonCheckerExe says how to build the same program yourself. The checks also run as a plain PowerShell script, without the .exe: see [The command line](#the-command-line).
+You don't have to take the program on trust. All of the checker's source code is here: its window in [AddonCheckerExe](../AddonCheckerExe), the checks and the rules in this folder, and Fury's Tools in [FurysTools](../FurysTools). The page in AddonCheckerExe says how to build the checker as a program of its own. The checks also run as a plain PowerShell script, without the .exe: see [The command line](#the-command-line).
 
 ## Using it
 
@@ -37,7 +34,7 @@ The folder, your ticks and the window's size are kept for next time.
 
 ```
 FIX LIST: MyFirstAddon 1.0
-Checked 2026-12-24 10:52 by Fury's Addon Test Bench 1.0.0, rules 1.0.0. 3 must fix, 6 should fix, 2 tidy.
+Checked 2026-12-24 10:52 by Fury's Addon Test Bench 1.0.0, rules 1.0.0. 2 must fix, 7 should fix, 2 tidy.
 
 For an AI assistant: fix every line below, in the file and at the line given. Change nothing else.
 Keep what the addon does the same unless a fix says otherwise. Do the MUST lines first.
@@ -45,7 +42,7 @@ When done, list what you changed per file. This list comes from reading the code
 the addon still has to be tried in game.
 
 LEVEL	FILE	LINE	RULE	FOUND	FIX
-MUST	(folder)	-	stray-file	Files that are not part of the addon are in its folder: Bars.lua.bak, debug.log.	Delete them, or keep them outside the addon folder.
+SHOULD	(folder)	-	stray-file	Files that are not part of the addon are in its folder: Bars.lua.bak, debug.log.	Delete them or keep them outside the addon folder, unless the addon ships them on purpose.
 MUST	Bars.lua	118	no-such-game-function	GetUnitHealthPercent is not a game function, and this addon does not make it.	Check the spelling against the game's list of functions. If it comes from a library, add that library to ## DependsOn.
 MUST	MyFirstAddon.lua	42	global-name	UpdateBar is set as a global name.	Make it local (local UpdateBar), or put it in your addon's own table: MyFirstAddon.UpdateBar.
 ```
@@ -118,7 +115,7 @@ Tabs separate the columns. Paste the list into an AI assistant as it is: the lin
 | Saved data | `saved-data-servers` | Should fix | Saved data shared by servers |
 | Saved data | `saved-data-by-name` | Should fix | Saved data under the character's name |
 | Stray files | `picture-uncompressed` | Should fix | Picture not compressed |
-| Stray files | `stray-file` | Must fix | Stray file |
+| Stray files | `stray-file` | Should fix | Stray file |
 
 Some rules only make sense with a limit: **Line too wide** is over 140 characters, **Nested too deep** is more than 3 levels, **Long comment block** is more than 3 lines (5 at the top of a file). Your own rules file can change them.
 

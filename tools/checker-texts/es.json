@@ -71,9 +71,9 @@
   "INFO_LINE": "%s archivos · %s líneas · revisado %s",
   "VERSIONS": "Herramienta %s · reglas %s",
   "NEWER_HELPER": "Ya está la herramienta %s.",
-  "GET_IT": "Descargar en GitHub",
-  "GET_IT_TIP": "Abre la página de la herramienta en GitHub en tu navegador. El juego pregunta antes.",
-  "EMPTY_STEPS": "Aún no hay resultados.\n1. Descarga la herramienta de Windows de GitHub (el botón de abajo).\n2. Ábrela, elige un addon y pulsa Check.\n3. De vuelta en el juego, pulsa Leer resultados nuevos.",
+  "GET_IT": "Descargar Fury's Tools",
+  "GET_IT_TIP": "Abre la página de Fury's Tools en tu navegador. El juego pregunta antes.",
+  "EMPTY_STEPS": "Aún no hay resultados.\n1. Descarga Fury's Tools para Windows (el botón de abajo) y abre Addon Test Bench en él.\n2. Elige un addon y pulsa Check.\n3. De vuelta en el juego, pulsa Leer resultados nuevos.",
   "NOTHING_FOUND": "La herramienta no encontró nada que corregir en estos addons.",
   "NOTHING_SHOWN": "Ningún hallazgo coincide con los filtros.",
   "COL_ADDON": "Addon",
@@ -356,7 +356,7 @@
   "LOGIN_NOTE": "Mientras algo siga activado, una pequeña ventana al iniciar sesión lo avisa.",
   "GUIDE_INTRO": "Fury's Addon Test Bench lee los archivos de un addon y lista lo que hay que corregir, con el archivo, la línea y el motivo. En el juego también puede recoger los errores que dan los addons. Es para autores de addons, también para quienes escriben su código con un asistente de IA.",
   "GUIDE_GET_TITLE": "1. La herramienta de Windows",
-  "GUIDE_GET_1": "El juego no puede leer archivos por sí mismo, así que una pequeña herramienta de Windows hace la lectura. Descárgala de GitHub con el botón de la ventana, guárdala fuera de tu carpeta AddOns y abre FurysAddonTestBench.exe.",
+  "GUIDE_GET_1": "El juego no puede leer archivos por sí mismo, así que una pequeña herramienta de Windows hace la lectura. Forma parte de Fury's Tools: descárgalo con el botón de la ventana, ábrelo y abre Addon Test Bench.",
   "GUIDE_GET_2": "En la herramienta, elige tu carpeta AddOns, marca los addons que quieras revisar y pulsa Check. Solo lee archivos, y escribe un único archivo de resultados en la carpeta de este addon.",
   "GUIDE_READ_TITLE": "2. Los resultados en el juego",
   "GUIDE_READ_1": "Pulsa Leer resultados nuevos: la interfaz se recarga y la lista muestra cada hallazgo, primero Obligatorio, luego Recomendado y Limpieza.",
@@ -510,7 +510,7 @@
    "name": "Archivo sobrante",
    "found": "En su carpeta hay archivos que no son parte del addon: {1}.",
    "why": "Llegan a todos los jugadores y se marcan al subir el addon.",
-   "fix": "Bórralos, o guárdalos fuera de la carpeta del addon."
+   "fix": "Bórralos, o guárdalos fuera de la carpeta del addon, salvo que el addon los incluya a propósito."
   },
   "picture-uncompressed": {
    "name": "Imagen sin comprimir",

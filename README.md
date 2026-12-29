@@ -16,8 +16,8 @@ It has three parts. Each works without the others.
 
 ## Your first five minutes
 
-1. Download [FurysAddonTestBench.exe](https://github.com/AlbertHoffpauir/FurysAddonTestBench/raw/main/downloads/FurysAddonTestBench.exe) and put it anywhere outside your AddOns folder. What your browser and Windows may say about a new program, and what to click: [AddonChecker/README.md](AddonChecker/README.md#get-it).
-2. Start it. It finds your AddOns folder by itself. Tick the addons to check and press **Check**.
+1. Get **Fury's Tools** for Windows from [toolset.furyous.me](https://toolset.furyous.me/windows-tools/), one program for all of Fury's Windows tools, and open **Addon Test Bench** in it.
+2. It finds your AddOns folder by itself. Tick the addons to check and press **Check**.
 3. Read the list, or press **Copy fix list** and paste it into your AI assistant.
 4. To see the list in game too, install the in-game addon (below), then press **Read new results** in its window.
 

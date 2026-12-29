@@ -71,9 +71,9 @@
   "INFO_LINE": "%s 个文件 · %s 行 · 检查于 %s",
   "VERSIONS": "辅助程序 %s · 规则 %s",
   "NEWER_HELPER": "辅助程序 %s 已发布。",
-  "GET_IT": "在 GitHub 获取",
-  "GET_IT_TIP": "在浏览器中打开辅助程序的 GitHub 页面。游戏会先询问。",
-  "EMPTY_STEPS": "还没有结果。\n1. 从 GitHub 获取 Windows 辅助程序（下方按钮）。\n2. 启动它，选择一个插件并按 Check。\n3. 回到游戏后，按“读取新结果”。",
+  "GET_IT": "获取 Fury's Tools",
+  "GET_IT_TIP": "在浏览器中打开 Fury's Tools 的页面。游戏会先询问。",
+  "EMPTY_STEPS": "还没有结果。\n1. 获取 Windows 版 Fury's Tools（下方按钮），并在其中打开 Addon Test Bench。\n2. 选择一个插件并按 Check。\n3. 回到游戏后，按“读取新结果”。",
   "NOTHING_FOUND": "辅助程序在这些插件中没有发现需要修复的地方。",
   "NOTHING_SHOWN": "没有符合筛选条件的问题。",
   "COL_ADDON": "插件",
@@ -356,7 +356,7 @@
   "LOGIN_NOTE": "只要还有项目开着，登录时会有一个小弹窗提醒。",
   "GUIDE_INTRO": "Fury's Addon Test Bench 会读取插件的文件，列出需要修复的地方，并附上文件、行号和原因。在游戏中它还能记录插件抛出的错误。它面向插件作者，也适合借助 AI 助手写代码的人。",
   "GUIDE_GET_TITLE": "1. Windows 辅助程序",
-  "GUIDE_GET_1": "游戏本身无法读取文件，所以由一个小的 Windows 辅助程序来读取。用窗口里的按钮从 GitHub 获取它，保存到 AddOns 文件夹之外，然后启动 FurysAddonTestBench.exe。",
+  "GUIDE_GET_1": "游戏本身无法读取文件，所以由一个小的 Windows 辅助程序来读取。它包含在 Fury's Tools 中：用窗口里的按钮获取并启动它，然后打开 Addon Test Bench。",
   "GUIDE_GET_2": "在辅助程序中选择你的 AddOns 文件夹，勾选要检查的插件，然后按 Check。它只读取文件，并在本插件的文件夹中写入一个结果文件。",
   "GUIDE_READ_TITLE": "2. 游戏中的结果",
   "GUIDE_READ_1": "按“读取新结果”：界面会重新加载，列表显示每个问题，先是必须修复，然后是建议修复和整理。",
@@ -510,7 +510,7 @@
    "name": "多余的文件",
    "found": "插件文件夹中有不属于插件的文件：{1}。",
    "why": "它们会被发给每位玩家，上传时也会被标出。",
-   "fix": "删除它们，或放到插件文件夹之外。"
+   "fix": "删除它们，或放到插件文件夹之外。除非插件有意附带它们。"
   },
   "picture-uncompressed": {
    "name": "图片未压缩",

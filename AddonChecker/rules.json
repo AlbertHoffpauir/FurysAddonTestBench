@@ -1,5 +1,5 @@
 {
-  "version": "1.4.0",
+  "version": "1.4.1",
   "levels": { "must": "Must fix", "should": "Should fix", "tidy": "Tidy" },
   "groups": ["Clean code", "Common mistakes", "Events and speed", "Game function names", "Global names", "Languages", "Lua syntax",
              "Manifest", "Saved data", "Stray files"],
@@ -130,11 +130,11 @@
       "why": "A player on both NA and EU gets one set of settings for both, and each overwrites the other.",
       "fix": "Pass GetWorldName() as the profile: ZO_SavedVars:NewAccountWide(\"MySaved\", 1, nil, defaults, GetWorldName()). For a plain table, keep one per server: MySaved[GetWorldName()]." },
 
-    { "id": "stray-file", "level": "must", "group": "Stray files", "since": "1.0.0", "on": true,
+    { "id": "stray-file", "level": "should", "group": "Stray files", "since": "1.0.0", "on": true,
       "name": "Stray file",
       "found": "Files that are not part of the addon are in its folder: {1}.",
       "why": "They ship to every player and get flagged at upload.",
-      "fix": "Delete them, or keep them outside the addon folder." },
+      "fix": "Delete them or keep them outside the addon folder, unless the addon ships them on purpose." },
 
     { "id": "picture-uncompressed", "level": "should", "group": "Stray files", "since": "1.0.0", "on": true,
       "name": "Picture not compressed",

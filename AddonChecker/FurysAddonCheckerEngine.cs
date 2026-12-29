@@ -1681,9 +1681,9 @@ namespace FurysAddonChecker
 
         // ---- stray files and pictures
         static readonly string[] AddonKinds = { ".lua", ".xml", ".dds", ".ttf", ".otf", ".slug" };
-        static readonly string[] DocKinds = { ".md", ".txt", ".markdown" };
+        static readonly string[] DocKinds = { ".md", ".txt", ".markdown", ".license", ".licence" };
         // A licence has to ship with what it covers (a font's LICENCE beside the font), under either spelling.
-        static readonly string[] DocNames = { "license", "licence", "unlicense", "copying", "copyright", "notice", "authors", "credits", "contributors", "ofl", "readme", "changelog" };
+        static readonly string[] DocNames = { "license", "licence", "unlicense", "copying", "copyright", "notice", "authors", "credits", "contributors", "ofl", "readme", "change" };
 
         void StrayFiles()
         {
