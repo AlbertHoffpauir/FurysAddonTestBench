@@ -124,7 +124,17 @@ namespace FurysAddonChecker
             look.Paint(b, false);
             b.MouseEnter += (sender, e) => look.Paint(b, true);
             b.MouseLeave += (sender, e) => look.Paint(b, false);
+            b.Paint += (sender, e) => { if (!b.Enabled) PaintOff(b, e.Graphics); };
             return b;
+        }
+
+        // A greyed-out button: Windows writes its text too dark to read on these colors. No edge: nothing to click.
+        void PaintOff(Button b, Graphics g)
+        {
+            Rectangle inside = b.ClientRectangle;
+            using (var fill = new SolidBrush(Stripe)) g.FillRectangle(fill, inside);
+            TextRenderer.DrawText(g, b.Text, b.Font, inside, Muted, Stripe,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
         }
 
         public CheckedListBox MakeTickList(Rectangle place)
