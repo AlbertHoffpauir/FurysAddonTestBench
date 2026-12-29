@@ -520,9 +520,12 @@ function Control:SetDimensions(w, h)
     local s = S[self]
     w, h = number(w, "SetDimensions", self), number(h, "SetDimensions", self)
     if s.w ~= w or s.h ~= h or s.pw or s.ph then
+        -- The game hands the handler the new edges and then the old ones (its documentation lists the eight numbers).
+        local l0, t0, r0, b0 = C.rect(self)
         s.w, s.h, s.pw, s.ph = w, h, nil, nil
         touch()
-        C.fire(self, "OnRectChanged")
+        local l1, t1, r1, b1 = C.rect(self)
+        C.fire(self, "OnRectChanged", l1, t1, r1, b1, l0, t0, r0, b0)
     end
 end
 function Control:SetWidth(w) local s = S[self] w = number(w, "SetWidth", self) if s.w ~= w then s.w = w touch() end end

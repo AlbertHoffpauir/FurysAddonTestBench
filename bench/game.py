@@ -297,7 +297,8 @@ def documentation():
 def write_documentation(path):
     api, methods, parents, events, enums, const, access, handlers, layout = documentation()
     arr = lambda a: "{%s}" % ",".join(lua(x) for x in a)
-    with open(path + ".part", "w", encoding="utf-8") as f:
+    part_file = "%s.%d.part" % (path, os.getpid())     # two runs at once each write their own
+    with open(part_file, "w", encoding="utf-8") as f:
         f.write("local D={api={},methods={},parents={},events={},enums={},const={},access={},handlers={},layout={}}\n")
 
         def part(items, line, size=1500):
@@ -322,6 +323,14 @@ def write_documentation(path):
                 names.update(re.findall(r"^\s*([A-Z][A-Z0-9_]{3,}) = ", open(p, encoding="utf-8", errors="replace").read(), re.M))
         f.write("D.gameNames={}\n")
         part([(n,) for n in names], lambda k: "D.gameNames[%s]=true\n" % lua(k))
+        # every name in capitals the game's own files mention at all: a number of that name measured in the real game
+        # is the game's; any other one was made by an addon that ran there, and must not exist before that addon loads
+        words = set()
+        for _, p in game_files("en"):
+            if p.endswith((".lua", ".xml")):
+                words.update(re.findall(r"\b[A-Z][A-Z0-9_]{3,}\b", open(p, encoding="utf-8", errors="replace").read()))
+        f.write("D.gameWords={}\n")
+        part([(n,) for n in words], lambda k: "D.gameWords[%s]=true\n" % lua(k))
         # names the game's own code uses as a table key ([NAME] = ...): nil there would be an error at once, so in the
         # real game each of them has a value, documented or not
         keys, local_ = set(), set()
@@ -344,7 +353,7 @@ def write_documentation(path):
         f.write("D.xmlNames={}\n")
         part(numbers.items(), lambda k, v: "D.xmlNames[%s]=%s\n" % (lua(k), lua(v)))
         f.write("return D\n")
-    os.rename(path + ".part", path)
+    os.replace(part_file, path)
 
 
 # ---------------------------------------------------------------- all of it

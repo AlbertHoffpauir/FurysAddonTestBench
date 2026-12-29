@@ -49,7 +49,7 @@ TOLD = [
     ("empty", "NOTHING TO READ", "a button or a drop-down choice shows no text"),
     ("look", "WORTH A LOOK", "for a person to judge"),
 ]
-QUIET = ("engine", "game", "blind", "unknown")    # the bench's own limits: counted, listed with --all
+QUIET = ("engine", "game", "blind", "unknown", "madeup")    # the bench's own limits: counted, listed with --all
 
 
 def say(text=""):
@@ -321,7 +321,8 @@ def tell(results, show_all):
         along = [x for x in every if others(x[2])]
         serious = [x for x in told if x[0] != "look"]
         bad += len(serious)
-        partly = any(limit(f, result) and not others(f) for f in result["findings"])
+        madeup = [f for f in result["findings"] if f["kind"] == "madeup" and not others(f)]
+        partly = madeup or any(limit(f, result) and not others(f) for f in result["findings"])
         say("%-14s %s" % (label, "%d to look at" % len(told) if told else ("partly tested, nothing found" if partly else "clean: " + what)))
         for _, tag, f in told:
             times = " x%d" % f["n"] if f["n"] > 1 else ""
@@ -335,7 +336,9 @@ def tell(results, show_all):
                 say("    Did: " + f["text"].replace(" Left alone: .", "").strip())
             if limit(f, result) and not others(f):
                 say("    NOT FULLY TESTED: the bench does not know enough of the game for this part (%s). Not the addon's fault." % f["text"].split(":")[0])
-        quiet = [f for f in result["findings"] if f["kind"] in QUIET]
+        for f in madeup:
+            say("    NOT FULLY TESTED%s: %s\n        Not the addon's fault: what follows that line was not tested." % (where(f), f["text"].strip()[:500]))
+        quiet = [f for f in result["findings"] if f["kind"] in QUIET and f not in madeup]
         if show_all:
             for f in quiet:
                 say("    (bench) %s: %s" % (f["kind"], f["text"].strip()[:300]))

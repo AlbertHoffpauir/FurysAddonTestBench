@@ -66,9 +66,42 @@ local function place(trace)
     end
 end
 
+-- An error about a missing value, in a function where the bench itself made up a game function's answer: the
+-- nil came from the bench. Looks at the function that failed and the two addon functions that called it.
+local NIL_ERRORS = { "a nil value", "index is nil", "got nil", "got no value" }
+local function madeUp(text)
+    local missing = false
+    for _, part in ipairs(NIL_ERRORS) do if R.find(text, part, 1, true) then missing = true end end
+    if not missing or not E.blindAt then return end
+    local seen = 0
+    for level = 3, 40 do
+        local info = R.getinfo(level, "S")
+        if not info then break end
+        local lines = info.what ~= "C" and E.blindAt[info.source]
+        if info.what ~= "C" and E.addonOf(info.source) then
+            seen = seen + 1
+            if lines then
+                for line, name in R.pairs(lines) do
+                    if line >= info.linedefined and (line <= info.lastlinedefined or info.lastlinedefined <= 0) then return name, line end
+                end
+            end
+            if seen >= 3 then break end
+        end
+    end
+end
+
 local function onError(message)
     local trace = R.traceback("", 2)
     local text = R.tostring(message)
+    local name, at = madeUp(text)
+    if name then
+        local key = R.gsub(R.gsub(text, "^.-:%d+: ", ""), "%d+", "#")
+        local addon, file, line = place(text .. "\n" .. trace)
+        E.finding("madeup", "made-up answer: " .. name .. " " .. key, "The bench has no answer for " .. name .. " (called on line " .. at
+            .. ") and gave nothing back, and the code then stopped on that missing value: " .. text,
+            { trace = shorten(trace), addon = addon, file = file, line = line })
+        return message
+    end
     local addon, file, line = place(text .. "\n" .. trace)
     local key = R.gsub(R.gsub(text, "^.-:%d+: ", ""), "%d+", "#")
     local lost = R.match(text, "global '([%w_]+)' %(a nil value%)") or R.match(text, "field '([%w_]+)' %(a nil value%)")

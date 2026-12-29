@@ -38,7 +38,12 @@ function A.GetString(id, offset)
     end
     if R.type(id) ~= "number" then
         if E.currentAddon() then
-            E.finding("misuse", "GetString " .. R.tostring(id), "GetString was called with " .. R.tostring(id) .. " instead of a text id: the player sees an empty text.")
+            if R.type(id) == "string" and offset == nil and R.find(id, "^SI_") then
+                -- GetString("SI_ITEMTYPE", ITEMTYPE_NEW_KIND) with a constant the bench does not know: its gap.
+                E.count("texts by name and number the bench does not have")
+                return ""
+            end
+            E.finding("misuse", "GetString " .. R.tostring(id), "GetString was called with " .. R.tostring(id) .. " instead of a text id: the player sees an empty text.", { trace = E.trace() })
         end
         return ""
     end
@@ -46,7 +51,7 @@ function A.GetString(id, offset)
     local s = S and S[id + (offset or 0)]
     if s == nil then
         if E.currentAddon() then
-            E.finding("misuse", "GetString unknown " .. id, "GetString was called with the id " .. id .. " that has no text: the player sees an empty text.")
+            E.finding("misuse", "GetString unknown " .. id, "GetString was called with the id " .. id .. " that has no text: the player sees an empty text.", { trace = E.trace() })
         end
         return ""
     end

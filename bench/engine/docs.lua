@@ -9,6 +9,7 @@ E.docs = D
 E.api = {}        -- name -> the world's own answer (world/*.lua fill this)
 E.eventCode, E.eventName = {}, {}
 E.unknownNames = {}
+E.blindAt = {}       -- source -> line -> the game function that got only a default answer there
 -- The documentation lists a long row of plain functions under the window manager; in the game they are both.
 for name, spec in R.pairs(D.methods.WindowManager) do
     if not D.api[name] then D.api[name] = spec end
@@ -31,9 +32,14 @@ do
             local noon = helpers and tonumber(helpers["os.time of a table"])
             if noon then E.clock.zone = 1798372800 - noon end
             local changed, added = 0, 0
-            for _, list in ipairs({ results.constants or {}, results.more and results.more.constants or {} }) do
+            -- The second list is every number the game's global table held, the player's addons' own ones included
+            -- (their text ids, their settings). Only a name the game's files know is the game's.
+            local skipped = 0
+            for i, list in ipairs({ results.constants or {}, results.more and results.more.constants or {} }) do
                 for name, value in R.pairs(list) do
-                    if R.type(value) == "number" then
+                    if i == 2 and D.const[name] == nil and not (D.gameWords and D.gameWords[name]) then
+                        skipped = skipped + 1
+                    elseif R.type(value) == "number" then
                         if D.const[name] == nil then added = added + 1 elseif D.const[name] ~= value then changed = changed + 1 end
                         D.const[name] = value
                     end
@@ -41,6 +47,7 @@ do
             end
             E.realEvents = results.events
             E.counts["real constants: guesses corrected"], E.counts["real constants: added"] = changed, added
+            E.counts["real constants: left out as an addon's own"] = skipped
         end
     end
 end
@@ -128,9 +135,15 @@ local function stub(name, spec)
         local b = blind[name]
         if not b then b = { n = 0, by = {} } blind[name] = b end
         b.n = b.n + 1
-        local info = R.getinfo(2, "S")
+        local info = R.getinfo(2, "Sl")
         local addon = info and E.addonOf(info.source)
-        if addon then b.by[addon] = (b.by[addon] or 0) + 1 end
+        if addon then
+            b.by[addon] = (b.by[addon] or 0) + 1
+            -- Where an addon got a made-up answer: an error in that function right after is not the addon's (base.lua).
+            local lines = E.blindAt[info.source]
+            if not lines then lines = {} E.blindAt[info.source] = lines end
+            lines[info.currentline] = name
+        end
         return R.unpack(answers, 1, n)
     end
 end
