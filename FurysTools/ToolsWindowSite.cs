@@ -18,6 +18,7 @@ namespace FurysTools
         Button update, desktop;
         bool personalHidden;   // until the window is opened again
         string startedAs;      // the program file as it was when this window opened
+        string updatedTo;      // the version this window put in place, for the restart question
         bool restartAsked;     // once is enough: after a No the new version waits for the next start
         System.Windows.Forms.Timer watch;
 
@@ -308,6 +309,7 @@ namespace FurysTools
                 if (IsDisposed || version == null) return;
                 if (AutoExport.Stop()) AutoExport.Resume();   // on the new version
                 Report("Updated by itself from " + Program.Version + " to " + version + ".");
+                updatedTo = version;
                 OfferRestart();
             }
             catch (UpdateProblem e) { if (!IsDisposed) Report("No update by itself: " + e.Message); }
@@ -331,7 +333,7 @@ namespace FurysTools
         {
             if (restartAsked || IsDisposed || !CanFocus || !Replaced) return;
             restartAsked = true;
-            string version = Updater.InPlaceVersion();
+            string version = updatedTo ?? Updater.InPlaceVersion();   // a tool running by itself may have brought it in
             string ask = (version == null ? "A newer version of Fury's Tools is ready." : "Fury's Tools was updated to " + version + ".") +
                 "\n\nRestart it now?\n\nWith No this window stays as it is, and the new version opens the next time you start Fury's Tools.";
             if (MessageBox.Show(this, ask, Program.Title, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)

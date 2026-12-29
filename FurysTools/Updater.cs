@@ -179,15 +179,17 @@ namespace FurysTools
             catch (UnauthorizedAccessException) { return null; }
         }
 
-        // The version of the program file that is in place now, or null when Windows doesn't say.
+        // The version of the program file that is in place now, read from the file itself. Windows answers version
+        // questions about this path from the copy that is running, which is the old one after a swap, so this doesn't
+        // ask Windows. Null when it can't be read or comes out as the running version.
         public static string InPlaceVersion()
         {
             try
             {
-                Version v;
-                return Version.TryParse(FileVersionInfo.GetVersionInfo(Exe).FileVersion, out v) && v.Revision >= 0 ? Program.Dated(v) : null;
+                string version = Program.Dated(System.Reflection.AssemblyName.GetAssemblyName(Exe).Version);
+                return version == Program.Version ? null : version;
             }
-            catch (IOException) { return null; }
+            catch (Exception e) when (e is IOException || e is BadImageFormatException || e is UnauthorizedAccessException || e is ArgumentException) { return null; }
         }
 
         public static void Restart()
