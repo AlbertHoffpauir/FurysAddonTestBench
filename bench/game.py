@@ -134,7 +134,9 @@ def file_list(folder, name=None):
             # MEASURED (Dec 27, PC): the game's console voice chat is listed in its manifest but not loaded on a PC
             # (ZO_VoiceChat_Manager is nil there). PROBE: that this holds for every "Console" folder; the console
             # scenes file needs the voice chat, so it cannot load either.
-            if "\\Console\\" in line:
+            # Addons do the same: 11 of 109 installed addons list a console/ folder next to a PC/ one, some with two
+            # whole copies of one file and no test of their own, and run clean in the game on a PC.
+            if "console" in [part.lower() for part in line.replace("\\", "/").split("/")[:-1]]:
                 continue
             files.append(line.replace("\\", "/"))
     return files, head

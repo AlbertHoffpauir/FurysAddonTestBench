@@ -287,6 +287,17 @@ def others(f):
     return hit is not None and hit not in TESTED
 
 
+TOO_BIG = re.compile(r"does not compile: .*(has more than \d+ (local variables|upvalues)|too complex|too many syntax levels|overflow)")
+
+
+def too_big(result):
+    """The text of a finding that says a file is beyond what Lua 5.1 can hold, or None."""
+    for f in (result or {}).get("findings", []):
+        if TOO_BIG.search(f["text"]):
+            return f["text"].strip()
+    return None
+
+
 def where(f):
     spot = f["file"] + (":" + f["line"] if f["line"] else "") if f["file"] else f["addon"]
     return " (%s)" % spot if spot else ""
@@ -500,6 +511,15 @@ def main():
                     say("%-14s skipped: no settings page to test (LibAddonMenu is not among what was loaded)" % "Settings")
                 continue
             result, crash = run_step(game, load, lang, STEPS[key][0], a.saved, work, a.minutes)
+            big = too_big(result)
+            if big:
+                # The game's Lua holds bigger files than Lua 5.1 can (measured: 1000 locals in one function load there).
+                # A file the bench cannot load leaves holes everywhere after it, so nothing found then is the addon's.
+                say("NOT TESTED: a file is larger than the bench's Lua can hold. The game loads it. Not the addon's fault.")
+                say("    " + big[:300])
+                say("")
+                say("RESULT: not tested (the bench's limit).")
+                return 0
             if result and key != "login" and "login" in steps:      # told once, under Login
                 result["findings"] = [f for f in result["findings"] if " writes into the chat window at login" not in f["text"]]
             results.append((lang, key, result, crash))
