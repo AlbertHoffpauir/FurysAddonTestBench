@@ -4,7 +4,8 @@
 //
 // Files it writes: its own folder Documents\Elder Scrolls Online\Fury's Tools (choices and logs), and what each
 // tool makes: "ESO Characters <date>.csv" and "Fury's Character Tracker.html" in Documents\Elder Scrolls Online,
-// "ESO Inventory <date>.csv" on the Desktop, and the Addon Test Bench's own files. Account Sync changes the game's
+// "ESO Inventory <date>.csv" on the Desktop, and the Addon Test Bench's own files
+// (your rules file, my-rules.json, sits in the shared folder). Account Sync changes the game's
 // SavedVariables when you press Apply or restore a backup, and keeps its backups and choices next to that folder.
 // Auto Export, while on, saves "ESO Characters.csv" there and has a task in Windows' Task Scheduler.
 // The Calendar Helper writes Guild Toolset's Data\Calendar.lua, keeps its own data in %LOCALAPPDATA%\Fury's Guild

@@ -14,7 +14,7 @@
     <ApplicationIcon>icon.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- YYYY.MM.DD.XX like the addons: the Chicago date and the build of that day. The only place it is written. -->
-    <Version>2026.12.29.03</Version>
+    <Version>2026.12.29.04</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <AssemblyTitle>Fury's Tools</AssemblyTitle>
     <Product>Fury's Tools</Product>
@@ -33,6 +33,7 @@
     <Compile Include="../AddonCheckerExe/Helper.cs;../AddonCheckerExe/Look.cs;../AddonCheckerExe/MainWindow.cs" LinkBase="Bench" />
     <Compile Include="../AddonChecker/FurysAddonCheckerEngine.cs;../AddonChecker/ChecksMistakes.cs;../AddonChecker/ChecksSize.cs;../AddonChecker/ChecksTexts.cs" LinkBase="Bench" />
     <EmbeddedResource Include="../AddonChecker/rules.json" LogicalName="rules.json" />
+    <EmbeddedResource Include="../AddonChecker/my-rules-template.json" LogicalName="my-rules-template.json" />
     <EmbeddedResource Include="../AddonChecker/game-names.txt" LogicalName="game-names.txt" />
     <EmbeddedResource Include="../AddonChecker/game-methods.txt" LogicalName="game-methods.txt" />
     <EmbeddedResource Include="../AddonChecker/game-returns.txt" LogicalName="game-returns.txt" />
