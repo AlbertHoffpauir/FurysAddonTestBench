@@ -1,5 +1,8 @@
 # Fury's Addon Test Bench changelog
 
+## 2026.12.29.08
+- /fcheck no longer reports this addon as "loaded, but did not start". The word Alpha in its name in the addon list caused it; Alpha still shows in the window's title bar and in the description.
+
 ## 2026.12.29.07
 - The Code check and its Start here page now say whose checks these are: my own, not ESOUI's. They are not made, approved or endorsed by ESOUI, its moderators or ZeniMax.
 
