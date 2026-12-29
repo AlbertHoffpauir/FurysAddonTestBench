@@ -1,5 +1,8 @@
 # Fury's Addon Test Bench changelog
 
+## 2026.12.29.09
+- The Code check keeps its last results through an update of the addon. Until now an update emptied the list until the next Check in Fury's Tools.
+
 ## 2026.12.29.08
 - /fcheck no longer reports this addon as "loaded, but did not start". The word Alpha in its name in the addon list caused it; Alpha still shows in the window's title bar and in the description.
 

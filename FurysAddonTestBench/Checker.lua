@@ -13,7 +13,7 @@ ZO_CreateStringId("SI_BINDING_NAME_FURYSADDONTESTBENCH_RECORD", S.BINDING_RECORD
 
 C.name = "FurysAddonTestBench"
 C.title = "Fury's Addon Test Bench"
-C.version = "2026.12.29.08"
+C.version = "2026.12.29.09"
 -- The newest helper, the one inside Fury's Tools (the helper's tests hold it to AddonChecker/version.json),
 -- so results from an older helper get a line that a newer one is out.
 C.NEWEST_HELPER = "1.7.3"
@@ -74,13 +74,14 @@ local function Readable(r)
     return nil
 end
 
--- The helper's results, or nil when the file holds none (or something this addon can't read). A helper from before
--- this addon left Fury's Quality of Life writes into the old folder: when that folder is still on, the newer of the
--- two files counts.
+-- The helper's results, or nil when there are none this addon can read. With the old Quality of Life folder still
+-- on, the newer of the two files counts. An update empties the results file, so the last results are also kept in
+-- the saved data (kept, set when the addon has loaded).
+local kept
 function C.Results()
     local mine = Readable(FurysAddonTestBench_Results)
     local before = Readable(rawget(_G, "FurysQualityOfLifeChecker_Results"))
-    if not before then return mine end
+    if not before then return mine or kept end
     if not mine or (tonumber(before.checked) or 0) > (tonumber(mine.checked) or 0) then return before end
     return mine
 end
@@ -289,6 +290,9 @@ local function OnAddOnLoaded(_, name)
     if name ~= C.name then return end
     EVENT_MANAGER:UnregisterForEvent(C.name, EVENT_ADD_ON_LOADED)
     sv = C.Theme.SavedVars("FurysAddonTestBench_SV")
+    local fresh = C.Results()   -- kept is not set yet, so this is what the files hold
+    if fresh then sv.results = fresh end
+    kept = Readable(sv.results)
     -- What this addon saved while it was part of Fury's Quality of Life comes along (Moved.lua).
     local waiting = C.CarryOver()
     for key, value in pairs(defaults) do
