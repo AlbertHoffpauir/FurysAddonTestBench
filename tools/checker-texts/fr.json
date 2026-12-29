@@ -377,7 +377,10 @@
   "MOVED_NOTE": "Fury's Addon Test Bench attend : le vérificateur d'addons de Fury's Quality of Life est encore activé. Tapez /fbench pour basculer.",
   "MOVED_DONE": "Les réglages et les enregistrements du vérificateur d'addons de Fury's Quality of Life ont été copiés ici.",
   "VERDICT_NOT_READY": "Pas prêt à publier : %s à corriger d'abord",
-  "VERDICT_CLEAR": "Rien ici que les relecteurs relèvent d'habitude"
+  "VERDICT_CLEAR": "Rien ici que les relecteurs relèvent d'habitude",
+  "SET_OPEN": "Ouvrir le Test Bench",
+  "SET_OPEN_TIP": "Ouvre la fenêtre du Test Bench (/fbench). Tout ce qu'il sait faire, et chaque choix, se trouve dans cette fenêtre.",
+  "SET_WHERE": "Il n'y a pas de paramètres sur cette page. Le Test Bench garde chaque choix dans sa fenêtre, dans l'onglet auquel il appartient."
  },
  "rules": {
   "manifest-game-version": {

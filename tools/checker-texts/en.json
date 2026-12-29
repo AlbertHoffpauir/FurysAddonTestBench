@@ -376,5 +376,8 @@
  "MOVED_NOTE": "Fury's Addon Test Bench waits: the addon checker inside Fury's Quality of Life is still on. Type /fbench to switch over.",
  "MOVED_DONE": "Settings and recordings from the addon checker in Fury's Quality of Life were copied here.",
  "VERDICT_NOT_READY": "Not ready to upload: %s to fix first",
- "VERDICT_CLEAR": "Nothing here that reviewers usually raise"
+ "VERDICT_CLEAR": "Nothing here that reviewers usually raise",
+ "SET_OPEN": "Open the Test Bench",
+ "SET_OPEN_TIP": "Opens the Test Bench window (/fbench). Everything it can do, and every choice, is in that window.",
+ "SET_WHERE": "There are no settings on this page. The Test Bench keeps every choice in its window, on the tab it belongs to."
 }

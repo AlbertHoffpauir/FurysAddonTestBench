@@ -1,5 +1,10 @@
 # Fury's Addon Test Bench changelog
 
+## 2026.12.29.06
+- **A page under Settings > Addons**, like every Fury addon: what the Test Bench is, and one big button that opens its window. There are no settings on the page; every choice stays in the window. This needs LibAddonMenu-2.0, which is now a required library.
+- Code check: the count line (must fix, should fix, tidy, on purpose) has the whole row and is no longer cut off. The files and lines checked moved to the end of the line below it.
+- Code check: a finding about an addon's folder now names the addon in the File column, so a list of all addons says whose folder it is.
+
 ## 2026.12.29.05
 - Helper 1.7.3, rules 1.5.0. Every finding on about a hundred installed addons was read one by one, and each kind of wrong report was fixed.
 - Global names are now two rules. "Global name" stays a must fix for an everyday name (count, control, Total), a name shaped like the game's own functions (GetItemName, OnUpdate), or one the game or Lua already uses. New rule "Global name without your addon's name" (global-unprefixed, should fix) covers a name that was plainly chosen on purpose, only without the addon's name in it.

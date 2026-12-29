@@ -377,7 +377,10 @@
   "MOVED_NOTE": "Fury's Addon Test Bench 正在等待：Fury's Quality of Life 中的插件检查器仍处于开启状态。输入 /fbench 进行切换。",
   "MOVED_DONE": "已将 Fury's Quality of Life 插件检查器的设置和记录复制到这里。",
   "VERDICT_NOT_READY": "尚未准备好上传：请先修复 %s 处",
-  "VERDICT_CLEAR": "没有审核者通常会指出的问题"
+  "VERDICT_CLEAR": "没有审核者通常会指出的问题",
+  "SET_OPEN": "打开 Test Bench",
+  "SET_OPEN_TIP": "打开 Test Bench 窗口（/fbench）。它能做的一切和每个选项都在那个窗口里。",
+  "SET_WHERE": "此页面没有设置。Test Bench 的每个选项都在它的窗口里，位于所属的标签页上。"
  },
  "rules": {
   "manifest-game-version": {

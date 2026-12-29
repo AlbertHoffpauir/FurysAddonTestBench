@@ -377,7 +377,10 @@
   "MOVED_NOTE": "Fury's Addon Test Bench は待機中です: Fury's Quality of Life 内のアドオンチェッカーがまだオンです。切り替えるには /fbench と入力してください。",
   "MOVED_DONE": "Fury's Quality of Life のアドオンチェッカーの設定と記録をここにコピーしました。",
   "VERDICT_NOT_READY": "アップロードの準備ができていません: 先に%s件を修正",
-  "VERDICT_CLEAR": "レビューでよく指摘される問題はありません"
+  "VERDICT_CLEAR": "レビューでよく指摘される問題はありません",
+  "SET_OPEN": "Test Bench を開く",
+  "SET_OPEN_TIP": "Test Bench のウィンドウを開きます (/fbench)。できることも、選べる項目も、すべてそのウィンドウにあります。",
+  "SET_WHERE": "このページに設定はありません。Test Bench の選択項目はすべてウィンドウ内の、それぞれのタブにあります。"
  },
  "rules": {
   "manifest-game-version": {

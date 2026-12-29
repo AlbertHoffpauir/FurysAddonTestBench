@@ -377,7 +377,10 @@
   "MOVED_NOTE": "Fury's Addon Test Bench espera: el comprobador de addons de Fury's Quality of Life sigue activado. Escribe /fbench para cambiar.",
   "MOVED_DONE": "Los ajustes y las grabaciones del comprobador de addons de Fury's Quality of Life se copiaron aquí.",
   "VERDICT_NOT_READY": "No está listo para subir: %s por corregir antes",
-  "VERDICT_CLEAR": "Nada aquí que los revisores suelan señalar"
+  "VERDICT_CLEAR": "Nada aquí que los revisores suelan señalar",
+  "SET_OPEN": "Abrir el Test Bench",
+  "SET_OPEN_TIP": "Abre la ventana del Test Bench (/fbench). Todo lo que puede hacer, y cada opción, está en esa ventana.",
+  "SET_WHERE": "No hay ajustes en esta página. El Test Bench guarda cada opción en su ventana, en la pestaña a la que pertenece."
  },
  "rules": {
   "manifest-game-version": {

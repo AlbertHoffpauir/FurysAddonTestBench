@@ -76,6 +76,8 @@ local function Cell(row, id)
     if id == "level" then return LevelWord(row.level) end
     if id == "line" then return row.line > 0 and tostring(row.line) or "-" end
     if id == "rule" then return row.name end
+    -- A finding about the folder itself names its addon, so a list of several addons says whose it is.
+    if id == "file" and row.file == "(folder)" then return row.addon .. " (folder)" end
     return row[id] or ""
 end
 
@@ -225,11 +227,11 @@ local function BuildBars(view)
     search:SetAnchor(LEFT, bar2, LEFT, 0, 0)
     counts = Label(NAME .. "Counts", bar2, T.FONT_BODY, T.TEXT)
     info = Label(NAME .. "Info", bar2, T.FONT_SMALL, T.MUTED)
-    info:SetAnchor(RIGHT, bar2, RIGHT, 0, 0)
+    info:SetAnchor(TOPRIGHT, bar2, BOTTOMRIGHT, 0, 4)   -- at the end of the verdict's line: the counts need this one
     counts:SetHeight(22)
     counts:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
     counts:SetAnchor(LEFT, search, RIGHT, 16, 0)
-    counts:SetAnchor(RIGHT, info, LEFT, -16, 0)
+    counts:SetAnchor(RIGHT, bar2, RIGHT, 0, 0)
     counts:SetMouseEnabled(true)
     T.Tip(counts, function() return counts:WasTruncated() and counts:GetText() or nil end)
     -- The verdict for an upload, on a line of its own between the counts and the list.
@@ -237,9 +239,7 @@ local function BuildBars(view)
     verdict:SetHeight(22)
     verdict:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
     verdict:SetAnchor(TOPLEFT, bar2, BOTTOMLEFT, 0, 2)
-    verdict:SetAnchor(TOPRIGHT, bar2, BOTTOMRIGHT, 0, 2)
-    verdict:SetMouseEnabled(true)
-    T.Tip(verdict, function() return verdict:WasTruncated() and verdict:GetText() or nil end)
+    verdict:SetAnchor(TOPRIGHT, info, TOPLEFT, -16, -2)
     verdict:SetMouseEnabled(true)
     T.Tip(verdict, function() return verdict:WasTruncated() and verdict:GetText() or nil end)
 end
