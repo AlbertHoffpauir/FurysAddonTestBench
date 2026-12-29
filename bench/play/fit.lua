@@ -34,9 +34,10 @@ local function short(text)
     return text
 end
 
--- A word in capitals with underscores (N_ITEMS_FOUND, SI_MYADDON_TITLE) on screen is most often the name of a
--- text whose text is missing, shown in its place. Needs no measured fonts. A name the game itself has (CHAT_ROUTER,
--- EVENT_COMBAT_EVENT) is not one of those: a text that explains code names it on purpose.
+-- A name in capitals with underscores (N_ITEMS_FOUND, SI_MYADDON_TITLE) as a label's whole text is most often the
+-- name of a text whose text is missing, shown in its place. Needs no measured fonts. Such a name inside a longer
+-- text is not reported: a text that explains code names things on purpose (CHAT_ROUTER, another addon's
+-- AF_CONST_ALL). Nor is a name the game itself has, which a list of events shows as it is.
 local rawSeen = {}
 local function gameHas(word)
     local D = E.docs
@@ -47,14 +48,12 @@ function F.raw(top, where)
     for _, c in ipairs(P.under(top)) do
         local kind = c:GetType()
         if (kind == CT_LABEL or kind == CT_BUTTON) and not c:IsHidden() then
-            local plain = R.tostring(c:GetText() or ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
-            for word in plain:gmatch("[%w_]+") do
-                if #word >= 6 and word:match("^%u[%u%d]*_[%u%d_]*[%u%d]$") and not rawSeen[word] and not gameHas(word) then
-                    rawSeen[word] = true
-                    local name = c:GetName() ~= "" and c:GetName() or "a text without a name"
-                    E.finding("look", "raw text name " .. word, ("%s: %s shows %s, which looks like the name of a text and not the text itself. If a text of that name is missing from the language files, players see the name."):format(
-                        where or top:GetName(), name, word))
-                end
+            local word = R.tostring(c:GetText() or ""):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("^%s+", ""):gsub("[%s:]+$", "")
+            if #word >= 6 and word:match("^%u[%u%d]*_[%u%d_]*[%u%d]$") and not rawSeen[word] and not gameHas(word) then
+                rawSeen[word] = true
+                local name = c:GetName() ~= "" and c:GetName() or "a text without a name"
+                E.finding("look", "raw text name " .. word, ("%s: %s shows %s, which looks like the name of a text and not the text itself. If a text of that name is missing from the language files, players see the name."):format(
+                    where or top:GetName(), name, word))
             end
         end
     end

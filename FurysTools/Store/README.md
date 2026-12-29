@@ -22,5 +22,8 @@ number for itself. The program shows 2026.12.29.01 in both.
 Choices, logs and the files the tools make are in the same places in both. `Documents\Elder Scrolls Online\Fury's Tools`
 stays after the Store version is removed, because the player's files can be in it.
 
+Windows closes every copy of the program when it updates the app. A copy without a window asks Windows to start it
+again afterwards (`RegisterApplicationRestart`), and the program's window starts the ones that are on and not running.
+
 `FurysToolsStart.exe` in the package is the same program under a second name: Windows can't hand a startup entry an
 argument, so the name tells the program what to do.

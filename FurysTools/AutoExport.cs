@@ -74,7 +74,7 @@ namespace FurysTools
             return true;
         }
 
-        static bool Watching()
+        public static bool Watching()
         {
             Mutex other;
             if (!Mutex.TryOpenExisting(OnlyOne, out other)) return false;
@@ -107,6 +107,9 @@ namespace FurysTools
                     ToolLog.Add("Auto Export is already running, so this one closed.");
                     return 0;
                 }
+#if STORE
+                OwnTask.ComeBackAfterUpdate(WatchId);
+#endif
                 ToolLog.Add("Auto Export is waiting for exports.");
                 var seen = new Dictionary<string, DateTime>();
                 while (!stop.WaitOne(LookEvery))

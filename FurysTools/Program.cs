@@ -63,6 +63,9 @@ namespace FurysTools
                 if (tool == AutoExport.WatchId) return AutoExport.Watch();
                 if (tool != "") return RunOne(tool);
                 if (selfTest != "") selfTest = Path.GetFullPath(selfTest);
+#if STORE
+                else OwnTask.StartMissing();
+#endif
                 using (var window = new ToolsWindow(selfTest))
                 {
                     Application.Run(window);

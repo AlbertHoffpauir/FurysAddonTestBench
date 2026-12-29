@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Threading;
 using System.Windows.Forms;
 using FurysAddonChecker;
@@ -85,14 +86,44 @@ namespace FurysTools
             return 0;
         }
 
+        // Windows closes every copy when it updates the app, and sign-in is the only other moment they start. So the
+        // program's window starts the ones that are on and not running.
+        public static void StartMissing()
+        {
+            foreach (string id in On.Where(id => !Running(id))) Start(id);
+        }
+
+        static string OnlyOne(string id) { return "FurysTools-" + id; }
+
+        static bool Running(string id)
+        {
+            if (id == AutoExport.WatchId) return AutoExport.Watching();
+            Mutex other;
+            if (!Mutex.TryOpenExisting(OnlyOne(id), out other)) return false;
+            other.Dispose();
+            return true;
+        }
+
+        // A copy without a window asks Windows to start it again after an update of the app. Not after a restart of
+        // the PC: sign-in does that.
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+        static extern int RegisterApplicationRestart(string arguments, int flags);
+
+        public static void ComeBackAfterUpdate(string id)
+        {
+            const int NotAfterCrash = 1, NotAfterHang = 2, NotAfterReboot = 8;
+            RegisterApplicationRestart("-Tool " + id, NotAfterCrash | NotAfterHang | NotAfterReboot);
+        }
+
         // Repeats a job until the tool is turned off. Only one copy at a time does it.
         public static int Repeat(string id, int minutes, Func<int> job)
         {
             bool first;
-            using (new Mutex(false, "FurysTools-" + id, out first))
+            using (new Mutex(false, OnlyOne(id), out first))
             using (var stop = new EventWaitHandle(false, EventResetMode.AutoReset, StopName(id)))
             {
                 if (!first) return 0;
+                ComeBackAfterUpdate(id);
                 do job();
                 while (!stop.WaitOne(TimeSpan.FromMinutes(minutes)));
             }
