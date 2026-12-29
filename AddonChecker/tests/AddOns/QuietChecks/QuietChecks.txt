@@ -1,0 +1,15 @@
+## Title: Quiet Checks
+## APIVersion: 101050 101051
+## AddOnVersion: 1
+## SavedVariables: QuietChecks_Data
+## PCDependsOn: QuietLib>=3
+## ConsoleDependsOn: QuietConsoleLib>=1
+## Description: Things veteran addons do on purpose. None of them is a finding, but the two marked hit.
+
+lang/en.lua
+lang/$(language).lua
+data/$(APIVersion).lua
+QuietChecks.lua
+QuietChecks.xml
+Console/menu.lua
+Optional.lua

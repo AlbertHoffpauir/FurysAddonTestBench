@@ -328,7 +328,9 @@ namespace FurysAddonChecker
                 }
                 else if (k.Kind == Tok.Op && ")]}".Contains(k.Text) && open.Count > 0) open.RemoveAt(open.Count - 1);
                 else if (k.Kind == Tok.Name && open.Count > 0 && IsKey(c, i, i + 1, open[open.Count - 1], owner)) Twice(f, open[open.Count - 1].Seen, k.Text, k.Line);
-                else if (f.Language && k.Kind == Tok.Name && StringIdCall.IsMatch(k.Text) && c[i + 1].Text == "(" && c[i + 3].Text == ",")
+                // ZO_CreateStringId(key, value) in a loop names a variable, not a text id.
+                else if (f.Language && k.Kind == Tok.Name && StringIdCall.IsMatch(k.Text) && c[i + 1].Text == "(" && c[i + 3].Text == ","
+                    && (c[i + 2].Kind == Tok.Str || IdShape.IsMatch(c[i + 2].Text)))
                     Twice(f, ids, c[i + 2].Kind == Tok.Str ? Inside(c[i + 2].Text) : c[i + 2].Text, k.Line);
             }
         }

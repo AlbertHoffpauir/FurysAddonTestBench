@@ -1197,6 +1197,8 @@ namespace FurysAddonChecker
         public readonly Dictionary<string, KeyValuePair<int, string>> Tags = new Dictionary<string, KeyValuePair<int, string>>(StringComparer.OrdinalIgnoreCase);
         public readonly List<KeyValuePair<int, string>> Depends = new List<KeyValuePair<int, string>>();
         public readonly List<KeyValuePair<int, string>> Optional = new List<KeyValuePair<int, string>>();
+        // What only the console needs (## ConsoleDependsOn): its names are known, nothing else is asked of it here.
+        public readonly List<KeyValuePair<int, string>> Console = new List<KeyValuePair<int, string>>();
 
         public string Tag(string key)
         {
@@ -1252,8 +1254,10 @@ namespace FurysAddonChecker
                     if (colon <= 0) continue;
                     string key = body.Substring(0, colon).Trim(), value = body.Substring(colon + 1).Trim();
                     if (!m.Tags.ContainsKey(key)) m.Tags[key] = new KeyValuePair<int, string>(i + 1, value);
-                    var into = key.Equals("DependsOn", StringComparison.OrdinalIgnoreCase) ? m.Depends
-                        : key.Equals("OptionalDependsOn", StringComparison.OrdinalIgnoreCase) ? m.Optional : null;
+                    // ## PCDependsOn is ## DependsOn for this platform; the game reads both.
+                    var into = key.Equals("DependsOn", StringComparison.OrdinalIgnoreCase) || key.Equals("PCDependsOn", StringComparison.OrdinalIgnoreCase) ? m.Depends
+                        : key.Equals("OptionalDependsOn", StringComparison.OrdinalIgnoreCase) || key.Equals("PCOptionalDependsOn", StringComparison.OrdinalIgnoreCase) ? m.Optional
+                        : key.StartsWith("Console", StringComparison.OrdinalIgnoreCase) && key.EndsWith("DependsOn", StringComparison.OrdinalIgnoreCase) ? m.Console : null;
                     if (into == null) continue;
                     foreach (string dep in value.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries)) into.Add(new KeyValuePair<int, string>(i + 1, dep));
                     continue;
@@ -1336,6 +1340,30 @@ namespace FurysAddonChecker
             }
         }
 
+        // Whether the manifest lists this file, by name or through a $(...) part such as $(language).
+        public bool Listed(string rel)
+        {
+            if (Manifest == null) return true;
+            if (listedExact == null)
+            {
+                listedExact = new Dictionary<string, bool>(StringComparer.Ordinal);
+                foreach (var f in Manifest.Files)
+                {
+                    string low = f.Value.ToLowerInvariant();
+                    while (low.StartsWith("./")) low = low.Substring(2);
+                    if (low.IndexOf("$(", StringComparison.Ordinal) < 0) { listedExact[low] = true; continue; }
+                    listedPatterns.Add(new Regex("^" + Regex.Replace(Regex.Escape(low), @"\\\$\\\(\w+\\\)", "[^/]+") + "$"));
+                }
+            }
+            string name = rel.ToLowerInvariant();
+            if (listedExact.ContainsKey(name)) return true;
+            foreach (Regex rx in listedPatterns) if (rx.IsMatch(name)) return true;
+            return false;
+        }
+
+        Dictionary<string, bool> listedExact;
+        readonly List<Regex> listedPatterns = new List<Regex>();
+
         public bool IsLanguageFile(string rel)
         {
             foreach (Regex rx in LanguagePatterns) if (rx.IsMatch(rel)) return true;
@@ -1378,6 +1406,8 @@ namespace FurysAddonChecker
         Addon addon;
         AddonReport report;
         Words defined, tested;
+        // Lua files the manifest does not list. The game never loads them, so nothing in them is a finding.
+        readonly Dictionary<string, bool> unlisted = new Dictionary<string, bool>(StringComparer.Ordinal);
         List<KeyValuePair<string, Regex>> svTables;
 
         public Checker(Catalog rules, GameData game)
@@ -1390,6 +1420,7 @@ namespace FurysAddonChecker
         {
             addon = Addon.Open(dir);
             xmlLines.Clear();
+            unlisted.Clear();
             report = new AddonReport { Name = addon.Name, Folder = addon.Dir };
             if (addon.Manifest == null)
             {
@@ -1404,6 +1435,7 @@ namespace FurysAddonChecker
                 LuaFile f = LuaFile.Read(Path.Combine(addon.Dir, rel), rel);
                 f.Language = addon.InLanguageFolder(rel);
                 f.Library = Addon.InLibraryFolder(rel);
+                if (!addon.Listed(rel)) unlisted[rel] = true;
                 f.Locals = FileLocals(f);
                 addon.Lua.Add(f);
                 report.Lines += f.Lines.Length;
@@ -1417,6 +1449,16 @@ namespace FurysAddonChecker
             defined = Definitions(addon);
             foreach (var dep in addon.Manifest.Depends) defined.AddAll(Dependency(dep.Value));
             foreach (var dep in addon.Manifest.Optional) defined.AddAll(Dependency(dep.Value));
+            foreach (var dep in addon.Manifest.Console) defined.AddAll(Dependency(dep.Value));
+            // A library makes a global of its own name, often in a way no scan sees (_G[NAME] = lib).
+            foreach (var list in new[] { addon.Manifest.Depends, addon.Manifest.Optional, addon.Manifest.Console })
+            {
+                foreach (var dep in list)
+                {
+                    string lib = Regex.Replace(dep.Value, @">=.*$", "");
+                    if (Regex.IsMatch(lib, @"^[A-Za-z_]\w*$")) defined.Add(lib);
+                }
+            }
             tested = new Words();
             svTables = new List<KeyValuePair<string, Regex>>();
             foreach (string sv in SavedNames())
@@ -1451,6 +1493,7 @@ namespace FurysAddonChecker
         {
             RuleInfo r = Rules.Get(rule);
             if (r == null || !r.On) return;
+            if (file != null && unlisted.ContainsKey(file)) return;
             code = code ?? "";
             code = code.Trim();
             if (code.Length > 160) code = code.Substring(0, 157) + "...";
@@ -1585,6 +1628,8 @@ namespace FurysAddonChecker
                 // A $(language) line with no file for English is how addons keep English in another file: the game
                 // skips the line. It is a mistake only when no language at all has that file.
                 if (path != f.Value && AnyLanguageHas(f.Value)) continue;
+                // Files for the console are listed for every platform and only shipped to the console.
+                if (Regex.IsMatch(path, @"(^|/)console/", RegexOptions.IgnoreCase)) continue;
                 Add("manifest-file-missing", mf, f.Key, m.Lines[f.Key - 1], f.Value);
             }
             var listed = new Dictionary<string, bool>(StringComparer.Ordinal);
@@ -1593,7 +1638,7 @@ namespace FurysAddonChecker
             {
                 string low = rel.ToLowerInvariant();
                 if (!low.EndsWith(".lua") && !low.EndsWith(".xml")) continue;
-                if (listed.ContainsKey(low) || addon.IsLanguageFile(rel)) continue;
+                if (listed.ContainsKey(low) || addon.IsLanguageFile(rel) || addon.Listed(rel)) continue;
                 Add("manifest-file-unlisted", mf, 0, rel, rel);
             }
             string parent = Path.GetDirectoryName(addon.Dir);
@@ -1715,6 +1760,10 @@ namespace FurysAddonChecker
                 var missing = new List<string>();
                 foreach (string id in english.All) if (!has.Has(id)) missing.Add(id);
                 if (missing.Count == 0) continue;
+                // A table of data per language (item numbers, prices) is not a list of texts to translate.
+                int words = 0;
+                foreach (string id in missing) if (Regex.IsMatch(id, "[A-Za-z]{2}")) words++;
+                if (words * 2 < missing.Count || english.Count > 5000) continue;
                 missing.Sort(StringComparer.Ordinal);
                 Add("language-key-missing", f.Rel, 0, "", missing.Count.ToString(CultureInfo.InvariantCulture), f.Rel, Few(missing));
             }
@@ -1779,8 +1828,8 @@ namespace FurysAddonChecker
 
         // ---- per-file rules (ported from the build scripts this helper replaces)
         static readonly string NameX = @"([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)";
-        static readonly Regex Cond = new Regex(@"(?:\bif|\belseif|\bwhile)\s+(?:not\s+)?" + NameX + @"\s*(?=\bthen\b|\band\b|\bor\b|\bdo\b)", RegexOptions.Compiled);
-        static readonly Regex AndTest = new Regex(@"\b(?:and|or)\s+(?:not\s+)?" + NameX + @"\s*(?=\bthen\b|\band\b|\bdo\b)", RegexOptions.Compiled);
+        static readonly Regex Cond = new Regex(@"(?:\bif|\belseif|\bwhile)\s*\(?\s*(?:not\s+)?" + NameX + @"\s*\)?\s*(?=\bthen\b|\band\b|\bor\b|\bdo\b)", RegexOptions.Compiled);
+        static readonly Regex AndTest = new Regex(@"\b(?:and|or)\s*\(?\s*(?:not\s+)?" + NameX + @"\s*\)?\s*(?=\bthen\b|\band\b|\bdo\b)", RegexOptions.Compiled);
         static readonly Regex Guard = new Regex(@"(?<![\w.:])([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\s+and\s+not\s+\1[.:]|(?<![\w.:])([A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)\s+and\s+\2[.:(]", RegexOptions.Compiled);
         static readonly Regex NotTest = new Regex(@"\bnot\s+" + NameX + @"\s*(?=\bthen\b|\band\b|\bor\b|\bdo\b|\)|$)", RegexOptions.Compiled);
         static readonly Regex NilCompare = new Regex(NameX + @"\s*[~=]=\s*nil\b", RegexOptions.Compiled);
@@ -1892,13 +1941,14 @@ namespace FurysAddonChecker
                 if (fm.Success && !EndsWithEnd.IsMatch(line)) Add("global-field-function", f.Rel, n, raw, fm.Groups[1].Value);
                 foreach (Match m in SavedVars.Matches(line))
                 {
+                    if (DefinesIt(line, m.Index)) continue;
                     string call = CallText(f, n, m.Index + m.Length - 1);
-                    if (call.IndexOf("GetWorldName", StringComparison.Ordinal) < 0 || raw.IndexOf("$AllAccounts", StringComparison.Ordinal) >= 0)
-                        Add("saved-data-servers", f.Rel, n, raw, "ZO_SavedVars:" + m.Groups[1].Value);
+                    if (SharedByServers(m.Groups[1].Value, call)) Add("saved-data-servers", f.Rel, n, raw, "ZO_SavedVars:" + m.Groups[1].Value);
                 }
                 // Three old habits that upload reviews raise.
                 if (addon.Stem != "LibStub" && Regex.IsMatch(line, @"\bLibStub\s*[(:]")) Add("libstub", f.Rel, n, raw);
-                if (Regex.IsMatch(line, @"\bZO_SavedVars\s*:\s*New\s*\(")) Add("saved-data-by-name", f.Rel, n, raw);
+                Match byName = Regex.Match(line, @"\bZO_SavedVars\s*:\s*New\s*\(");
+                if (byName.Success && !DefinesIt(line, byName.Index)) Add("saved-data-by-name", f.Rel, n, raw);
                 Match fast = Regex.Match(line, @"\bRegisterForUpdate\s*\(\s*[^,()]+,\s*(\d+)\s*,");
                 if (fast.Success && fast.Groups[1].Value.Length == 1) Add("timer-every-frame", f.Rel, n, raw, fast.Groups[1].Value);
                 foreach (var sv in svTables)
@@ -1909,6 +1959,55 @@ namespace FurysAddonChecker
             FileLevel(f);
             Combat(f);
             EveryFrame(f);
+        }
+
+        // "function ZO_SavedVars:New(" makes the function (a library that wraps it); it is not a call.
+        static bool DefinesIt(string line, int at)
+        {
+            return Regex.IsMatch(line.Substring(0, at), @"\bfunction\s*$");
+        }
+
+        // One set of saved data for every server: account-wide data with no server in its profile or namespace and
+        // no account name of its own. Data kept by character id is apart already, an id belongs to one server.
+        static bool SharedByServers(string kind, string call)
+        {
+            if (kind.IndexOf("AccountWide", StringComparison.Ordinal) < 0) return false;
+            if (call.IndexOf("GetWorldName", StringComparison.Ordinal) >= 0) return false;
+            List<string> args = SplitArgs(call);
+            // (table, version, namespace, defaults, profile, displayName): a profile, a namespace held in a variable
+            // or an account name of its own is the author's choice of where the data lives.
+            if (args.Count >= 5 && args[4] != "nil" && args[4].Length > 0) return false;
+            if (args.Count >= 6 && args[5] != "nil" && args[5].Length > 0) return false;
+            if (args.Count >= 3 && args[2] != "nil" && Regex.IsMatch(args[2], @"^[A-Za-z_][\w.]*$")) return false;
+            return true;
+        }
+
+        // The arguments of "(a, f(b, c), {d})" at the top level.
+        static List<string> SplitArgs(string call)
+        {
+            var args = new List<string>();
+            var sb = new StringBuilder();
+            int depth = 0;
+            foreach (char c in call)
+            {
+                if (c == '(' || c == '{' || c == '[')
+                {
+                    if (depth++ == 0) continue;
+                }
+                else if (c == ')' || c == '}' || c == ']')
+                {
+                    if (--depth == 0) break;
+                }
+                else if (c == ',' && depth == 1)
+                {
+                    args.Add(sb.ToString().Trim());
+                    sb.Length = 0;
+                    continue;
+                }
+                sb.Append(c);
+            }
+            if (sb.ToString().Trim().Length > 0 || args.Count > 0) args.Add(sb.ToString().Trim());
+            return args;
         }
 
         // The text of a call from its "(" to the matching ")", over several lines if needed.
@@ -1958,7 +2057,7 @@ namespace FurysAddonChecker
                 if (k.Kind != Tok.Name || f.Parse.FuncDepth[i] != 0) continue;
                 // Not a finding: the two "loaded" events (they have to be registered at load, also when the event's name
                 // stands on a later line of the call), and a line that makes a function of that name (function My:RegisterForEvent().
-                if (k.Text == "RegisterForEvent" && c[i + 1].Text == "(" && !(i >= 3 && c[i - 3].Text == "function"))
+                if (k.Text == "RegisterForEvent" && c[i + 1].Text == "(" && !(i >= 3 && c[i - 3].Text == "function") && !(i >= 1 && c[i - 1].Text == "function"))
                 {
                     string call = CallText(f, c[i + 1].Line, c[i + 1].Col);
                     if (call.IndexOf("EVENT_ADD_ON_LOADED", StringComparison.Ordinal) < 0 && call.IndexOf("EVENT_ADD_ONS_LOADED", StringComparison.Ordinal) < 0)
@@ -2146,6 +2245,7 @@ namespace FurysAddonChecker
                 if (dependencyFound.TryGetValue(lib, out found) && !found && !missing.Contains(lib)) missing.Add(lib);
             }
             var unknown = new List<string>();
+            var leaked = new List<KeyValuePair<LuaFile, Ref>>();
             var written = new Words();   // one finding for a global name in the whole addon: MyTable = MyTable or {} in every file is one choice, not ten
             foreach (LuaFile f in addon.Lua)
             {
@@ -2158,7 +2258,7 @@ namespace FurysAddonChecker
                     {
                         if (written.Has(r.Name) || GlobalAllowed(r.Name, svNames)) continue;
                         written.Add(r.Name);
-                        Add("global-name", f.Rel, r.Line, f.Lines[r.Line - 1], r.Name, addon.Stem.Length > 0 ? addon.Stem : "MyAddon");
+                        leaked.Add(new KeyValuePair<LuaFile, Ref>(f, r));
                         continue;
                     }
                     if (!r.Call || namesOld || Game.Names.Count == 0 || called.Has(r.Name)) continue;
@@ -2174,10 +2274,82 @@ namespace FurysAddonChecker
                     Add("no-such-game-function", f.Rel, r.Line, f.Lines[r.Line - 1], r.Name);
                 }
             }
+            // A family of names with one prefix of their own (MYA_ONE, MYA_TWO, MYA_THREE) is the addon's chosen
+            // namespace, as its own name is. Three or more make a family.
+            bool isLibrary = string.Equals((addon.Manifest.Tag("IsLibrary") ?? "").Trim(), "true", StringComparison.OrdinalIgnoreCase);
+            var family = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (var kv in leaked)
+            {
+                string head = FamilyHead(kv.Value.Name);
+                if (head == null) continue;
+                int n;
+                family.TryGetValue(head, out n);
+                family[head] = n + 1;
+            }
+            foreach (var kv in leaked)
+            {
+                string head = FamilyHead(kv.Value.Name);
+                if (head != null && family[head] >= 3) continue;
+                // A library's functions are what other addons call: a long name declared as a function at the left
+                // edge of a file of an addon marked ## IsLibrary: true is its public door, made global on purpose.
+                if (isLibrary && kv.Value.Name.Length >= 15 && Regex.IsMatch(kv.Value.Name, "[a-z]")
+                    && Regex.IsMatch(kv.Key.Lines[kv.Value.Line - 1], @"^function\s+" + Regex.Escape(kv.Value.Name) + @"\s*\(")) continue;
+                Add("global-name", kv.Key.Rel, kv.Value.Line, kv.Key.Lines[kv.Value.Line - 1], kv.Value.Name, addon.Stem.Length > 0 ? addon.Stem : "MyAddon");
+            }
             if (unknown.Count == 0 || !Rules.On("no-such-game-function")) return;
             unknown.Sort(StringComparer.Ordinal);
             report.Notes.Add(string.Format("Called, but not game functions and not made by this addon: {0}. They may come from {1}, which {2} not installed next to it, so they are not listed as findings. Check the addon in your AddOns folder with everything it lists installed.",
                 Few(unknown), string.Join(", ", missing.ToArray()), missing.Count == 1 ? "is" : "are"));
+        }
+
+        // d(count) or d(data[i]) shows a value to its author. d("Type /mine for help") or d(GetString(...)) is a
+        // message written for the player, so a text or a call inside the brackets means it is not a leftover.
+        static bool PrintsAValue(List<Tok> c, int open)
+        {
+            int close = Closing(c, open, "(", ")");
+            if (close < 0 || close == open + 1) return false;
+            // A few letters alone, d("here 2"), are a marker from testing too.
+            if (close == open + 2 && c[open + 1].Kind == Tok.Str)
+            {
+                string word = Inside(c[open + 1].Text);
+                return word.Length <= 12 && word.Trim().Length > 0 && word.IndexOf('|') < 0;
+            }
+            // df() fills a text with values, and a value named for what it says (message, helpText, errorText) is
+            // a message too.
+            if (c[open - 1].Text == "df") return false;
+            for (int j = open + 1; j < close; j++)
+            {
+                if (c[j].Kind == Tok.Str) return false;
+                if (c[j].Kind == Tok.Op && c[j].Text == "(") return false;
+                if (c[j].Kind == Tok.Name && MessageWord.IsMatch(c[j].Text)) return false;
+            }
+            return true;
+        }
+
+        static readonly Regex MessageWord = new Regex(@"msg|message|text|help|output|err|line|usage|string|locali|lang|notif|version|chat|link", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+        static readonly Regex DebugWord = new Regex(@"debug|dbg|verbose", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+        // d() that only runs with the author's own debug switch on: the line itself or the "if" just above names it.
+        static bool BehindDebugSwitch(string[] lines, int line)
+        {
+            string here = lines[line - 1];
+            int call = here.IndexOf("d(", StringComparison.Ordinal);
+            if (DebugWord.IsMatch(call > 0 ? here.Substring(0, call) : "")) return true;
+            for (int n = line - 1; n >= 1 && n >= line - 3; n--)
+            {
+                string s = lines[n - 1].TrimStart();
+                if (s.StartsWith("end") || s.StartsWith("function ") || s.StartsWith("local function ")) return false;
+                if (s.StartsWith("if ") || s.StartsWith("if(") || s.StartsWith("elseif ")) return DebugWord.IsMatch(s);
+            }
+            return false;
+        }
+
+        // "MYA" of MYA_SOMETHING: a prefix that starts with a capital, two letters or more, before the first _.
+        static string FamilyHead(string name)
+        {
+            int cut = name.IndexOf('_');
+            if (cut < 2 || cut == name.Length - 1 || !char.IsUpper(name[0])) return null;
+            return name.Substring(0, cut);
         }
 
         // A name one or two letters away from a real game function is a slip of the keyboard, whatever libraries are missing.
@@ -2232,7 +2404,18 @@ namespace FurysAddonChecker
             if (cut > 0) head = name.Substring(0, cut);
             string capitals = Regex.Replace(stem, "[^A-Z0-9]", "");
             if (capitals.Length >= 2 && head == capitals && (cut > 0 || capitals.Length >= 3)) return true;
-            return head.Length >= 5 && stem.StartsWith(head, StringComparison.OrdinalIgnoreCase);
+            // MAHWindow for MyAddonHelper: its three or more capitals, then a new word.
+            if (capitals.Length >= 3 && name.Length > capitals.Length && name.StartsWith(capitals, StringComparison.Ordinal) && char.IsUpper(name[capitals.Length])) return true;
+            if (head.Length >= 5 && stem.StartsWith(head, StringComparison.OrdinalIgnoreCase)) return true;
+            // The addon's name inside the global's: AddCustomMenuItem of LibCustomMenu, COMPASS_PINS of
+            // CustomCompassPins, MyAddonsWindow2 of MyAddonHelper (six letters or more in common).
+            string f = flat.ToLowerInvariant(), s = stem.Replace("_", "").ToLowerInvariant();
+            string core = s.StartsWith("lib") ? s.Substring(3) : s;
+            if (core.Length >= 6 && f.Contains(core)) return true;
+            if (f.Length >= 8 && s.Contains(f)) return true;
+            int same = 0;
+            while (same < f.Length && same < s.Length && f[same] == s[same]) same++;
+            return same >= 6;
         }
 
         // ---- combat and effect events with no filter anywhere in the addon
@@ -2374,7 +2557,8 @@ namespace FurysAddonChecker
                     Match cm = Color.Match(k.Text);
                     if (cm.Success) Add("color-by-hand", f.Rel, k.Line, lines[k.Line - 1], cm.Value);
                 }
-                else if (k.Kind == Tok.Name && (k.Text == "d" || k.Text == "df") && after == "(" && before != "." && before != ":" && before != "function")
+                else if (k.Kind == Tok.Name && (k.Text == "d" || k.Text == "df") && after == "(" && before != "." && before != ":" && before != "function"
+                    && !BehindDebugSwitch(lines, k.Line) && PrintsAValue(plain, i + 1))
                     Add("debug-print", f.Rel, k.Line, lines[k.Line - 1]);
             }
             HandlerLoops(f);

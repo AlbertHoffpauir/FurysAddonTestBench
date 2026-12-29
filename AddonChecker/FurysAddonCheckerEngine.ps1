@@ -5,7 +5,7 @@
 # Works in Windows PowerShell 5.1 and in PowerShell 7 (Windows, Linux, Mac).
 
 $CheckerHome = $PSScriptRoot
-$CheckerVersion = '1.6.2'
+$CheckerVersion = '1.7.0'
 
 # Where the game reads the results: an addon folder inside AddOns, a file in it, and the Lua name of the table.
 # Before = the same addon while it was part of Fury's Quality of Life; whoever still has that one gets the results

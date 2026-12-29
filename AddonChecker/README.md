@@ -8,7 +8,7 @@ It is the Windows part of [Fury's Addon Test Bench](../README.md), and works on 
 
 **AI disclosure:** This helper's code was written with the assistance of AI, working from my designs and direction. I test every release before it goes up, and I maintain it. Please report problems here on GitHub.
 
-Version 1.6.2, a public test version. Rules 1.3.0, for game version 101051.
+Version 1.7.0, a public test version. Rules 1.4.0, for game version 101051.
 
 ## Get it
 
@@ -37,7 +37,7 @@ The folder, your ticks and the window's size are kept for next time.
 
 ```
 FIX LIST: MyFirstAddon 1.0
-Checked 2026-12-24 10:52 by Fury's Addon Test Bench 1.0.0, rules 1.0.0. 4 must fix, 6 should fix, 4 tidy.
+Checked 2026-12-24 10:52 by Fury's Addon Test Bench 1.0.0, rules 1.0.0. 3 must fix, 6 should fix, 2 tidy.
 
 For an AI assistant: fix every line below, in the file and at the line given. Change nothing else.
 Keep what the addon does the same unless a fix says otherwise. Do the MUST lines first.
@@ -54,7 +54,7 @@ Tabs separate the columns. Paste the list into an AI assistant as it is: the lin
 
 ## The levels
 
-- **Must fix:** errors, and things that break for players: a syntax error, a game function that does not exist, a file the manifest lists that is not there, a global name that can clash with another addon.
+- **Must fix:** errors, and things that break for players: a syntax error, a game function that does not exist, a global name that can clash with another addon.
 - **Should fix:** it works, but costs players speed or trouble: an event without a filter, work on every frame, saved data shared by the NA and EU servers by accident, a text that is never translated.
 - **Tidy:** smaller and easier to read: lines too wide, commented-out code, debug prints left in, a file or function that has grown too long.
 
@@ -62,20 +62,20 @@ Tabs separate the columns. Paste the list into an AI assistant as it is: the lin
 
 | Group | Rule | Level | Looks for |
 |---|---|---|---|
-| Clean code | `color-by-hand` | Tidy | Color code by hand |
-| Clean code | `dead-code` | Tidy | Commented-out code |
+| Clean code | `color-by-hand` | Tidy | Color code by hand (style, off) |
+| Clean code | `dead-code` | Tidy | Commented-out code (style, off) |
 | Clean code | `debug-print` | Tidy | Debug print left in |
-| Clean code | `divider-line` | Tidy | Divider line |
-| Clean code | `history-comment` | Tidy | History in a comment |
-| Clean code | `long-comment` | Tidy | Long comment block |
-| Clean code | `long-file` | Tidy | Long file |
-| Clean code | `long-function` | Tidy | Long function |
-| Clean code | `loop-not-lookup` | Tidy | Loop that should be a lookup |
-| Clean code | `nested-deep` | Tidy | Nested too deep |
-| Clean code | `own-helper` | Tidy | Own copy of a game helper |
-| Clean code | `same-local-name` | Tidy | Same local name twice |
-| Clean code | `several-statements` | Tidy | Several statements on one line |
-| Clean code | `wide-line` | Tidy | Line too wide |
+| Clean code | `divider-line` | Tidy | Divider line (style, off) |
+| Clean code | `history-comment` | Tidy | History in a comment (style, off) |
+| Clean code | `long-comment` | Tidy | Long comment block (style, off) |
+| Clean code | `long-file` | Tidy | Long file (style, off) |
+| Clean code | `long-function` | Tidy | Long function (style, off) |
+| Clean code | `loop-not-lookup` | Tidy | Loop that should be a lookup (style, off) |
+| Clean code | `nested-deep` | Tidy | Nested too deep (style, off) |
+| Clean code | `own-helper` | Tidy | Own copy of a game helper (style, off) |
+| Clean code | `same-local-name` | Tidy | Same local name twice (style, off) |
+| Clean code | `several-statements` | Tidy | Several statements on one line (style, off) |
+| Clean code | `wide-line` | Tidy | Line too wide (style, off) |
 | Common mistakes | `anchor-to-middle` | Should fix | Corner anchor with a side anchor |
 | Common mistakes | `local-made-later` | Must fix | Local used above its line |
 | Common mistakes | `pairs-over-saved` | Must fix | pairs() over saved variables |
@@ -87,17 +87,17 @@ Tabs separate the columns. Paste the list into an AI assistant as it is: the lin
 | Common mistakes | `libstub` | Should fix | Library through LibStub |
 | Events and speed | `combat-result-in-lua` | Should fix | Combat result tested in Lua |
 | Events and speed | `effect-unit-in-lua` | Tidy | Effect unit tested in Lua |
-| Events and speed | `event-file-level` | Must fix | Event registered at load |
+| Events and speed | `event-file-level` | Should fix | Event registered at load |
 | Events and speed | `event-no-filter` | Should fix | Event without a filter |
 | Events and speed | `every-frame` | Should fix | Work on every frame |
 | Events and speed | `timer-every-frame` | Should fix | Timer on every frame |
-| Events and speed | `handler-in-loop` | Should fix | Handler set in a loop |
+| Events and speed | `handler-in-loop` | Tidy | Handler set in a loop |
 | Events and speed | `slash-file-level` | Should fix | Slash command set at load |
 | Game function names | `existence-test` | Should fix | Test for a game name |
 | Game function names | `no-such-game-function` | Must fix | Game function not found |
 | Game function names | `or-after-and-call` | Tidy | Game call between and ... or |
 | Game function names | `or-after-call` | Tidy | Needless or after a game call |
-| Global names | `global-field-function` | Should fix | Field that reads as a global |
+| Global names | `global-field-function` | Tidy | Field that reads as a global |
 | Global names | `global-name` | Must fix | Global name |
 | Languages | `english-name-test` | Should fix | Game name compared in English |
 | Languages | `language-blank-differs` | Should fix | Different blanks in a language |
@@ -110,9 +110,9 @@ Tabs separate the columns. Paste the list into an AI assistant as it is: the lin
 | Manifest | `library-min-old` | Should fix | Library minimum too old (off unless your rules file turns it on) |
 | Manifest | `library-min-version` | Should fix | Library minimum version |
 | Manifest | `manifest-addon-version` | Should fix | Manifest: addon version |
-| Manifest | `manifest-file-missing` | Must fix | Manifest: listed file missing |
+| Manifest | `manifest-file-missing` | Should fix | Manifest: listed file missing |
 | Manifest | `manifest-file-unlisted` | Tidy | Manifest: file not listed |
-| Manifest | `manifest-game-version` | Must fix | Manifest: game version |
+| Manifest | `manifest-game-version` | Should fix | Manifest: game version |
 | Manifest | `manifest-line-long` | Must fix | Manifest: line too long |
 | Manifest | `manifest-optional-version` | Should fix | Manifest: minimum in OptionalDependsOn |
 | Saved data | `saved-data-servers` | Should fix | Saved data shared by servers |
@@ -134,6 +134,12 @@ pcall(Catch, text)   -- check-ok no-pcall: it must never raise an error of its o
 - The reason needs at least two words. A mark without one doesn't count: the finding stays in the list, and a note says where the mark is.
 - In XML files it is `<!-- check-ok rule-name: the reason -->`.
 - Nothing is hidden quietly: the results always say how many findings are marked as on purpose.
+
+The 13 rules marked "(style, off)" are matters of taste: line width, comment habits, function and file length and the like. They are switched off unless your rules file switches them on, like this:
+
+```json
+{ "on": ["wide-line", "long-function", "nested-deep"] }
+```
 
 ## Your own rules file
 
@@ -168,7 +174,7 @@ Everything in it is optional:
 }
 ```
 
-- **off / on:** rules to switch off, or back on.
+- **off / on:** rules to switch off, or on. The style rules and `library-min-old` start switched off.
 - **levels:** a rule's level: "must", "should" or "tidy".
 - **limits:** a number changes the rule's main limit (width, depth or lines). An object sets its limits by name: `language-key-missing` takes `require`, the languages every text must have; `history-comment` takes `words`, extra words that mark history in a comment. `long-file` (800) and `long-function` (100) count lines of code: comments, empty lines and tables of data do not count.
 - **globals:** global names that are fine for your addons. `*` matches any run of characters.

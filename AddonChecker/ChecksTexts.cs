@@ -72,6 +72,9 @@ namespace FurysAddonChecker
         bool IsName(string text)
         {
             if (text.StartsWith("@") || Regex.Replace(report.Title, @"\|c[0-9a-fA-F]{6}|\|r", "").Contains(text)) return true;
+            // "Bob's Lazy Crafter" on a title bar: a word of the addon's own folder name (5 letters or more) makes it a name.
+            foreach (Match w in Regex.Matches(text.Replace("'", ""), @"[A-Za-z]{5,}"))
+                if (addon.Name.IndexOf(w.Value, StringComparison.OrdinalIgnoreCase) >= 0) return true;
             int languages = 0;
             foreach (LuaFile f in addon.Lua)
             {
@@ -128,6 +131,7 @@ namespace FurysAddonChecker
             }
         }
 
+        static readonly Regex TextIdShape = new Regex(@"^[A-Za-z][A-Za-z0-9]*(_[A-Za-z0-9]+)+$", RegexOptions.Compiled);
         static readonly Regex XmlText = new Regex(@"\b(?:text|defaultText)=""([^""]*)""", RegexOptions.Compiled);
         static readonly Regex XmlScript = new Regex(@"(?:Tooltip|Tip|SetText)\w*\([^""\n]*""([A-Z][a-z]*:?[ ][^""\n]*)""", RegexOptions.Compiled);
 
@@ -143,6 +147,8 @@ namespace FurysAddonChecker
                     {
                         string s = m.Groups[1].Value;
                         if (s.StartsWith("SI_") || s.StartsWith("$(") || !Letters.IsMatch(s) || IsName(s)) continue;
+                        // text="MY_ADDON_TITLE" names a text id of the addon's own, as text="SI_..." names one of the game's.
+                        if (rx == XmlText && TextIdShape.IsMatch(s)) continue;
                         if (rx == XmlText && FilledByLua(lines, n - 1, m.Value.StartsWith("default"))) continue;
                         Add("text-not-translated", rel, n, lines[n - 1], s);
                     }

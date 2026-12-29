@@ -1,0 +1,11 @@
+<GuiXml>
+    <Controls>
+        <TopLevelControl name="QuietChecksWindow" hidden="true">
+            <Controls>
+                <Label name="$(parent)Title" text="QUIETCHECKS_TITLE" />
+                <Label name="$(parent)Plain" text="Plain words here" />
+                <Label name="$(parent)Name" text="Quiet Check's window" />
+            </Controls>
+        </TopLevelControl>
+    </Controls>
+</GuiXml>

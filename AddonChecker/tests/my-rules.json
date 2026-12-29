@@ -59,5 +59,10 @@
       "why": "Players look there for who made the addon.",
       "fix": "Write a name after Author:."
     }
+  ],
+  "on": [
+    "color-by-hand",
+    "wide-line",
+    "nested-deep"
   ]
 }

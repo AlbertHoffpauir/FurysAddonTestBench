@@ -401,14 +401,14 @@
   "manifest-optional-version": {
    "name": "Manifiesto: mínimo en OptionalDependsOn",
    "found": "## OptionalDependsOn indica una versión mínima: {1}.",
-   "why": "Una versión mínima solo funciona en ## DependsOn. Las comprobaciones de subida la marcan aquí.",
+   "why": "La comprobación de subida de ESOUI señala una versión mínima en una biblioteca opcional.",
    "fix": "Quita la parte >=, o mueve la biblioteca a ## DependsOn si tu addon necesita esa versión."
   },
   "manifest-file-missing": {
    "name": "Manifiesto: falta un archivo de la lista",
    "found": "El manifiesto lista {1}, pero el archivo no está.",
-   "why": "El juego no puede cargarlo, así que su código nunca se ejecuta.",
-   "fix": "Añade el archivo, o quita la línea del manifiesto. Revisa la ortografía y la carpeta."
+   "why": "El juego se salta sin avisar un archivo listado que no existe. Si el nombre está mal escrito, su código nunca se ejecuta.",
+   "fix": "Añade el archivo o quita la línea del manifiesto. Revisa la ortografía y la carpeta. Un archivo omitido a propósito puede seguir en la lista."
   },
   "manifest-file-unlisted": {
    "name": "Manifiesto: archivo fuera de la lista",
@@ -437,7 +437,7 @@
   "global-field-function": {
    "name": "Campo que parece global",
    "found": "{1} = function( empieza una función de varias líneas dentro de una tabla.",
-   "why": "Las comprobaciones de subida leen un nombre en mayúscula seguido de = function( como una nueva función global.",
+   "why": "El código es correcto. La comprobación de subida de ESOUI lee un nombre con mayúscula seguido de = function( como una nueva función global y lo señala.",
    "fix": "Escríbela después de la tabla como function YourTable.{1}(...) ... end."
   },
   "no-such-game-function": {
@@ -448,9 +448,9 @@
   },
   "existence-test": {
    "name": "Comprobación de un nombre del juego",
-   "found": "Aquí se comprueba si {1} existe. El juego siempre lo tiene.",
-   "why": "La comprobación nunca hace falta, y las comprobaciones de subida la marcan como señal de código de IA sin revisar.",
-   "fix": "Quita la comprobación y usa {1} directamente."
+   "found": "Esto comprueba si {1} existe. La versión actual del juego lo tiene.",
+   "why": "En la versión actual del juego la comprobación no hace falta, y la comprobación de subida de ESOUI la señala. Solo sirve si das soporte a una versión del juego o una plataforma que no tiene {1}.",
+   "fix": "Quita la comprobación y usa {1} directamente. Si está ahí a propósito, marca la línea: -- check-ok existence-test."
   },
   "or-after-call": {
    "name": "or innecesario tras una llamada del juego",
@@ -461,13 +461,13 @@
   "event-file-level": {
    "name": "Evento registrado al cargar",
    "found": "RegisterForEvent se ejecuta cuando se carga el archivo, antes de que el addon termine de cargarse.",
-   "why": "Las comprobaciones de subida lo marcan. Los eventos van en tu función de EVENT_ADD_ON_LOADED, cuando tus datos guardados están listos.",
+   "why": "En el juego funciona: los eventos solo llegan cuando se han ejecutado los archivos de todos los addons. La comprobación de subida de ESOUI lo señala igualmente, y los revisores piden los eventos en un solo lugar.",
    "fix": "Mueve la línea a la función que gestiona EVENT_ADD_ON_LOADED."
   },
   "slash-file-level": {
    "name": "Comando de barra definido al cargar",
    "found": "Un comando de barra se define cuando se carga el archivo.",
-   "why": "Las comprobaciones de subida lo marcan. Defínelo cuando el addon ya se haya cargado, con sus datos guardados listos.",
+   "why": "En el juego funciona. La comprobación de subida de ESOUI lo señala, y los revisores piden que los comandos se definan cuando el addon ya se ha cargado.",
    "fix": "Mueve la línea SLASH_COMMANDS[...] = ... a la función que gestiona EVENT_ADD_ON_LOADED."
   },
   "event-no-filter": {
@@ -592,9 +592,9 @@
   },
   "debug-print": {
    "name": "Mensaje de depuración olvidado",
-   "found": "Sigue habiendo un mensaje de depuración en el código.",
-   "why": "Todos los jugadores ven esta línea en el chat.",
-   "fix": "Borra la línea. Los mensajes para los jugadores van por CHAT_ROUTER:AddSystemMessage."
+   "found": "d() escribe una línea de prueba en la ventana de chat.",
+   "why": "Una línea que quedó de las pruebas aparece en el chat de todos los jugadores.",
+   "fix": "Bórrala si era para pruebas. Un mensaje que el jugador pidió puede quedarse; CHAT_ROUTER:AddSystemMessage es la forma propia del juego de escribirlo."
   },
   "color-by-hand": {
    "name": "Código de color escrito a mano",
@@ -719,7 +719,7 @@
   "timer-every-frame": {
    "name": "Temporizador en cada fotograma",
    "found": "Este temporizador está puesto a {1} ms, así que se ejecuta en cada fotograma.",
-   "why": "A 100 fotogramas por segundo son 100 ejecuciones por segundo, todo el tiempo.",
+   "why": "A 100 fotogramas por segundo son 100 ejecuciones por segundo mientras el temporizador siga registrado.",
    "fix": "Dale el tiempo más largo que aún sirva, 250 ms o más para la mayoría de tareas, o reacciona a un evento en su lugar."
   }
  }

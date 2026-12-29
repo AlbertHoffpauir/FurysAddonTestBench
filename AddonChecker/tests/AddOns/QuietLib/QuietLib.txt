@@ -1,0 +1,7 @@
+## Title: Quiet Lib
+## APIVersion: 101050 101051
+## AddOnVersion: 3
+## IsLibrary: true
+## Description: A library whose global is made in a way no scan sees.
+
+QuietLib.lua

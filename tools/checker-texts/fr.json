@@ -401,14 +401,14 @@
   "manifest-optional-version": {
    "name": "Manifeste : minimum dans OptionalDependsOn",
    "found": "## OptionalDependsOn indique une version minimale : {1}.",
-   "why": "Une version minimale ne fonctionne que dans ## DependsOn. Les contrôles à l'envoi la signalent ici.",
+   "why": "Le contrôle à l'envoi d'ESOUI signale une version minimale sur une bibliothèque facultative.",
    "fix": "Retirez la partie >=, ou déplacez la bibliothèque dans ## DependsOn si votre addon a besoin de cette version."
   },
   "manifest-file-missing": {
    "name": "Manifeste : fichier listé absent",
    "found": "Le manifeste liste {1}, mais le fichier n'existe pas.",
-   "why": "Le jeu ne peut pas le charger, donc son code ne s'exécute jamais.",
-   "fix": "Ajoutez le fichier, ou retirez la ligne du manifeste. Vérifiez l'orthographe et le dossier."
+   "why": "Le jeu saute sans rien dire un fichier listé qui n'existe pas. Si le nom est mal écrit, son code ne s'exécute jamais.",
+   "fix": "Ajoutez le fichier ou retirez la ligne du manifeste. Vérifiez l'orthographe et le dossier. Un fichier laissé de côté exprès peut rester listé."
   },
   "manifest-file-unlisted": {
    "name": "Manifeste : fichier non listé",
@@ -437,7 +437,7 @@
   "global-field-function": {
    "name": "Champ qui se lit comme un global",
    "found": "{1} = function( commence une fonction sur plusieurs lignes à l'intérieur d'une table.",
-   "why": "Les contrôles à l'envoi lisent un nom en majuscule suivi de = function( comme une nouvelle fonction globale.",
+   "why": "Le code est correct. Le contrôle à l'envoi d'ESOUI lit un nom en majuscule suivi de = function( comme une nouvelle fonction globale et le signale.",
    "fix": "Écrivez-la après la table sous la forme function YourTable.{1}(...) ... end."
   },
   "no-such-game-function": {
@@ -448,9 +448,9 @@
   },
   "existence-test": {
    "name": "Test d'un nom du jeu",
-   "found": "Ceci teste si {1} existe. Le jeu l'a toujours.",
-   "why": "Le test n'est jamais nécessaire, et les contrôles à l'envoi le signalent comme signe de code IA non vérifié.",
-   "fix": "Retirez le test et utilisez {1} directement."
+   "found": "Ceci teste si {1} existe. La version actuelle du jeu l'a.",
+   "why": "Sur la version actuelle du jeu, le test est inutile, et le contrôle à l'envoi d'ESOUI le signale. Il ne sert que si vous prenez en charge une version du jeu ou une plateforme sans {1}.",
+   "fix": "Supprimez le test et utilisez {1} directement. S'il est là exprès, marquez la ligne : -- check-ok existence-test."
   },
   "or-after-call": {
    "name": "or inutile après un appel du jeu",
@@ -461,13 +461,13 @@
   "event-file-level": {
    "name": "Événement enregistré au chargement",
    "found": "RegisterForEvent s'exécute au chargement du fichier, avant que l'addon soit chargé.",
-   "why": "Les contrôles à l'envoi le signalent. Les événements vont dans votre fonction EVENT_ADD_ON_LOADED, quand vos données sauvegardées sont prêtes.",
+   "why": "Cela fonctionne en jeu : les événements n'arrivent qu'une fois les fichiers de tous les addons exécutés. Le contrôle à l'envoi d'ESOUI le signale quand même, et les relecteurs demandent les événements à un seul endroit.",
    "fix": "Déplacez la ligne dans la fonction qui gère EVENT_ADD_ON_LOADED."
   },
   "slash-file-level": {
    "name": "Commande slash définie au chargement",
    "found": "Une commande slash est définie au chargement du fichier.",
-   "why": "Les contrôles à l'envoi le signalent. Définissez-la une fois l'addon chargé, quand ses données sauvegardées sont prêtes.",
+   "why": "Cela fonctionne en jeu. Le contrôle à l'envoi d'ESOUI le signale, et les relecteurs demandent que les commandes soient définies une fois l'addon chargé.",
    "fix": "Déplacez la ligne SLASH_COMMANDS[...] = ... dans la fonction qui gère EVENT_ADD_ON_LOADED."
   },
   "event-no-filter": {
@@ -592,9 +592,9 @@
   },
   "debug-print": {
    "name": "Affichage de débogage oublié",
-   "found": "Un affichage de débogage est encore dans le code.",
-   "why": "Chaque joueur voit cette ligne dans la fenêtre de discussion.",
-   "fix": "Supprimez la ligne. Les messages destinés aux joueurs passent par CHAT_ROUTER:AddSystemMessage."
+   "found": "d() écrit une ligne de test dans la fenêtre de discussion.",
+   "why": "Une ligne restée après des tests apparaît dans la discussion de chaque joueur.",
+   "fix": "Supprimez-la si elle servait aux tests. Un message demandé par le joueur peut rester ; CHAT_ROUTER:AddSystemMessage est la façon propre au jeu de l'écrire."
   },
   "color-by-hand": {
    "name": "Code couleur écrit à la main",
@@ -719,7 +719,7 @@
   "timer-every-frame": {
    "name": "Minuteur à chaque image",
    "found": "Ce minuteur est réglé sur {1} ms, il tourne donc à chaque image.",
-   "why": "À 100 images par seconde, cela fait 100 passages par seconde, en permanence.",
+   "why": "À 100 images par seconde, cela fait 100 exécutions par seconde tant que le minuteur reste enregistré.",
    "fix": "Donnez-lui la durée la plus longue qui convient encore, 250 ms ou plus pour la plupart des tâches, ou réagissez à un événement à la place."
   }
  }

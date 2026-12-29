@@ -1,12 +1,25 @@
 {
   "runs": [
-    {"addon": "MyFirstAddon", "note": "the 14 findings of the mockup", "levels": {"must": 4, "should": 6, "tidy": 4}, "fixlist": "MyFirstAddon-fixlist.txt", "hits": [
-      ["manifest-game-version", "MyFirstAddon.txt", 2, "must"],
+    {"addon": "MyFirstAddon", "note": "the public defaults: the style rules are off", "levels": {"must": 3, "should": 6, "tidy": 2}, "hits": [
+      ["manifest-game-version", "MyFirstAddon.txt", 2, "should"],
       ["global-name", "MyFirstAddon.lua", 42, "must"],
       ["no-such-game-function", "Bars.lua", 118, "must"],
       ["stray-file", "(folder)", 0, "must"],
       ["every-frame", "Bars.lua", 64, "should"],
-      ["handler-in-loop", "Bars.lua", 201, "should"],
+      ["handler-in-loop", "Bars.lua", 201, "tidy"],
+      ["event-no-filter", "Combat.lua", 27, "should"],
+      ["manifest-addon-version", "MyFirstAddon.txt", 0, "should"],
+      ["library-min-version", "MyFirstAddon.txt", 5, "should"],
+      ["saved-data-servers", "Settings.lua", 12, "should"],
+      ["debug-print", "Combat.lua", 88, "tidy"]
+    ] },
+    {"addon": "MyFirstAddon", "note": "the 14 findings of the mockup, with the style rules switched on", "levels": {"must": 3, "should": 6, "tidy": 5}, "fixlist": "MyFirstAddon-fixlist.txt", "rules": "style-on.json", "hits": [
+      ["manifest-game-version", "MyFirstAddon.txt", 2, "should"],
+      ["global-name", "MyFirstAddon.lua", 42, "must"],
+      ["no-such-game-function", "Bars.lua", 118, "must"],
+      ["stray-file", "(folder)", 0, "must"],
+      ["every-frame", "Bars.lua", 64, "should"],
+      ["handler-in-loop", "Bars.lua", 201, "tidy"],
       ["event-no-filter", "Combat.lua", 27, "should"],
       ["manifest-addon-version", "MyFirstAddon.txt", 0, "should"],
       ["library-min-version", "MyFirstAddon.txt", 5, "should"],
@@ -19,7 +32,7 @@
     {"addon": "MissingLibrary", "note": "a library listed in DependsOn is not installed: unknown calls become a note, but a name one or two letters from a real game function is still a finding", "notes": ["not made by this addon: GetUnitHealthPercent, NotHereDo. They may come from LibNotHere, which is not installed"], "hits": [
       ["no-such-game-function", "MissingLibrary.lua", 4, "must"]
     ] },
-    {"addon": "CodeRules", "note": "one file per code rule: hits and near-misses", "notes": ["On purpose: 6 left out", "without a reason doesn't count: check-ok.lua:10, check-ok.lua:12, check-ok.lua:13."], "hits": [
+    {"addon": "CodeRules", "note": "one file per code rule: hits and near-misses", "notes": ["On purpose: 6 left out", "without a reason doesn't count: check-ok.lua:10, check-ok.lua:12, check-ok.lua:13."], "rules": "style-on.json", "hits": [
       ["anchor-to-middle", "anchor-to-middle.lua", 3, "should"],
       ["english-name-test", "english-name-test.lua", 1, "should"],
       ["local-made-later", "local-made-later.lua", 4, "must"],
@@ -36,15 +49,21 @@
       ["text-set-while-typing", "text-set-while-typing.lua", 3, "should"],
       ["timer-id-as-value", "timer-id-as-value.lua", 4, "should"],
       ["width-in-pixels", "width-in-pixels.lua", 2, "should"],
-      ["debug-print", "check-ok.lua", 3], ["debug-print", "check-ok.lua", 9], ["debug-print", "check-ok.lua", 10], ["debug-print", "check-ok.lua", 12], ["debug-print", "check-ok.lua", 13], ["debug-print", "check-ok.lua", 14],
+      ["debug-print", "check-ok.lua", 3],
+      ["debug-print", "check-ok.lua", 9],
+      ["debug-print", "check-ok.lua", 10],
+      ["debug-print", "check-ok.lua", 12],
+      ["debug-print", "check-ok.lua", 13],
+      ["debug-print", "check-ok.lua", 14],
       ["color-by-hand", "color-by-hand.lua", 1],
       ["combat-result-in-lua", "combat-result-in-lua.lua", 10],
       ["dead-code", "dead-code.lua", 2],
       ["dead-code", "dead-code.lua", 4],
       ["dead-code", "dead-code.lua", 6],
       ["dead-code", "dead-code.lua", 8],
-      ["debug-print", "debug-print.lua", 2],
       ["debug-print", "debug-print.lua", 3],
+      ["debug-print", "debug-print.lua", 4],
+      ["debug-print", "debug-print.lua", 5],
       ["divider-line", "divider-line.lua", 1],
       ["divider-line", "divider-line.lua", 3],
       ["divider-line", "divider-line.lua", 7],
@@ -82,7 +101,6 @@
       ["same-local-name", "same-local-name.lua", 4],
       ["same-local-name", "same-local-name.lua", 9],
       ["saved-data-servers", "saved-data-servers.lua", 2],
-      ["saved-data-servers", "saved-data-servers.lua", 6],
       ["saved-data-servers", "saved-data-servers.lua", 7],
       ["several-statements", "several-statements.lua", 2],
       ["several-statements", "several-statements.lua", 4],
@@ -100,14 +118,15 @@
       ["manifest-file-unlisted", "ManifestBad.txt", 0]
     ] },
     {"addon": "MyAddonHelper", "note": "global names that are the addon's own name in another spelling", "hits": [
-      ["global-name", "MyAddonHelper.lua", 8, "must"]]},
+      ["global-name", "MyAddonHelper.lua", 12, "must"]
+    ] },
     {"addon": "OldHabits", "note": "LibStub, saved data by character name, a timer on every frame; and their near misses", "hits": [
       ["libstub", "OldHabits.lua", 2, "should"],
       ["saved-data-by-name", "OldHabits.lua", 4, "should"],
-      ["timer-every-frame", "OldHabits.lua", 6, "should"]]},
-    {"addon": "LanguageSkip", "note": "a $(language) line with a file for German only is not a missing file", "hits": []},
-    {"addon": "ManifestGood", "note": "manifest rules: near-misses only", "hits": [
+      ["timer-every-frame", "OldHabits.lua", 6, "should"]
     ] },
+    {"addon": "LanguageSkip", "note": "a $(language) line with a file for German only is not a missing file", "hits": [] },
+    {"addon": "ManifestGood", "note": "manifest rules: near-misses only", "hits": [] },
     {"addon": "StrayFiles", "note": "stray files, docs, fonts, pictures, hidden files", "hits": [
       ["stray-file", "(folder)", 0],
       ["picture-uncompressed", "art/raw.dds", 0]
@@ -145,6 +164,18 @@
       ["global-name", "UserRules.lua", 8, "must"],
       ["color-by-hand", "UserRules.lua", 10, "tidy"],
       ["nested-deep", "UserRules.lua", 11, "tidy"]
+    ] },
+    {"addon": "QuietChecks", "note": "what veteran addons do on purpose stays quiet; seven real findings stay", "levels": {"must": 2, "should": 3, "tidy": 2}, "hits": [
+      ["global-name", "QuietChecks.lua", 9, "must"],
+      ["global-name", "QuietChecks.lua", 10, "must"],
+      ["saved-data-servers", "QuietChecks.lua", 21, "should"],
+      ["manifest-file-missing", "QuietChecks.txt", 15, "should"],
+      ["text-not-translated", "QuietChecks.xml", 6, "should"],
+      ["debug-print", "QuietChecks.lua", 17, "tidy"],
+      ["manifest-file-unlisted", "QuietChecks.txt", 0, "tidy"]
+    ] },
+    {"addon": "QuietLib", "note": "a library's long-named public function stays quiet; a short leaked name does not", "levels": {"must": 1, "should": 0, "tidy": 0}, "hits": [
+      ["global-name", "QuietLib.lua", 11, "must"]
     ] }
   ]
 }

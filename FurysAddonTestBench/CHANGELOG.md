@@ -1,5 +1,17 @@
 # Fury's Addon Test Bench changelog
 
+## 2026.12.29.01
+- Windows program 1.7.0, rules 1.4.0. The code check was run against several hundred addon versions and every kind of wrong report found was fixed.
+- The 13 style rules (line width, comment habits, long functions and files, and the like) are now switched off unless your own rules file switches them on. They are matters of taste, not faults.
+- Lower levels: an event registered at load and a listed file that is missing are now "should fix"; a field that reads as a global and a handler set in a loop are now "tidy".
+- The manifest lines PCDependsOn, PCOptionalDependsOn, ConsoleDependsOn and ConsoleOptionalDependsOn are read, and so are the $(language), $(APIVersion) and $(officialLanguage) placeholders in file lines.
+- A file the manifest does not list is never loaded by the game, so its code is no longer checked. It still gets its one "file not listed" note.
+- A library called by its own name (a library listed in DependsOn) is no longer taken for a missing game function.
+- Global names: a family of three or more names with the same prefix, and names built on the addon's own name, are accepted as on purpose.
+- Saved data shared by servers: only account-wide data is reported, and only when no server name or profile is passed.
+- Debug print: only reported when d() prints a bare value or a very short marker, and not behind a debug switch. A message for the player is left alone.
+- Texts: a text id in an XML file, a data table that only looks like a language file, and a loop variable used as a text id are no longer reported.
+
 ## 2026.12.28.02
 - Code check: the count line showed the bare name N_ON_PURPOSE where it should say how many findings are marked as on purpose. The text was missing in all 7 languages.
 

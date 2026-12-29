@@ -1,0 +1,4 @@
+{
+  "on": ["wide-line", "divider-line", "long-comment", "history-comment", "color-by-hand", "several-statements", "nested-deep",
+         "long-function", "long-file", "loop-not-lookup", "dead-code", "same-local-name", "own-helper"]
+}
