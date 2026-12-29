@@ -34,8 +34,9 @@ namespace FurysTools
             string browser = FindBrowser();
             if (browser == null) throw new ToolProblem("This needs Microsoft Edge or Google Chrome, and neither was found on this PC.");
             int port = FreePort();
+            // No extensions: one that Windows adds to every browser profile can open a page of its own in this window.
             string arguments = "--remote-debugging-port=" + port + " --remote-debugging-address=127.0.0.1 --user-data-dir=\"" + Profile +
-                "\" --no-first-run --no-default-browser-check --window-size=560,780 --app=" + Dashboard;
+                "\" --no-first-run --no-default-browser-check --disable-extensions --window-size=560,780 --app=" + Dashboard;
             using (Process.Start(new ProcessStartInfo(browser, arguments) { UseShellExecute = false })) { }
             try { return WaitForSignIn(port, stop); }
             finally { CloseWindow(port); }

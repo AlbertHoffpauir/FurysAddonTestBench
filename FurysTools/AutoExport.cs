@@ -27,7 +27,9 @@ namespace FurysTools
 
         public static bool IsOn { get { return Task.IsOurs; } }
 
-        public static string Note { get { return Task.IsOlder ? "\nYour older Auto Export is on now. Turn on puts this one in its place." : ""; } }
+        public static string Note { get { return !Task.IsOlder ? ""
+                    : Scheduler.StartsFurysTools(Task.Name) ? "\nYour other Fury's Tools has Auto Export on now. Turn on puts this one in its place."
+                    : "\nYour older Auto Export is on now. Turn on puts this one in its place."; } }
 
         public static void Switch(bool on)
         {

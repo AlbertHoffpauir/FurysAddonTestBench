@@ -96,7 +96,7 @@ namespace FurysTools
             signInButton.Text = s == null ? "Sign in to sesh" : "Sign in again";
             signOutButton.Enabled = s != null;
             bool on = Calendar.IsOn;
-            byItself.Text = on ? "On. Reads sesh every 15 minutes." : Calendar.OlderIsOn ? "Your older Calendar helper does this now." : "Off. Click Read now when you want it.";
+            byItself.Text = on ? "On. Reads sesh every 15 minutes." : Calendar.OlderIsOn ? Calendar.Older + " does this now." : "Off. Click Read now when you want it.";
             byItselfButton.Text = on ? "Stop running by itself" : "Run by itself";
         }
 
@@ -124,7 +124,7 @@ namespace FurysTools
 
         void SignOut()
         {
-            string ask = "Forget the sesh sign-in on this PC?" + (Calendar.OlderIsOn ? " Your older Calendar helper uses the same one." : "");
+            string ask = "Forget the sesh sign-in on this PC?" + (Calendar.OlderSharesSignIn ? " " + Calendar.Older + " uses the same one." : "");
             if (!Ask(ask)) return;
             Work(() =>
             {
@@ -136,8 +136,9 @@ namespace FurysTools
         void SwitchByItself()
         {
             bool on = !Calendar.IsOn;
-            if (on && Calendar.OlderIsOn && !Ask("Your older Calendar helper runs every 15 minutes now. Put this one in its place?\n\n" +
-                "The older one's files stay. To go back, open its Calendar helper.cmd and pick 1.")) return;
+            if (on && Calendar.OlderIsOn && !Ask(Calendar.Older + " runs every 15 minutes now. Put this one in its place?\n\n" +
+                (Calendar.OlderIsFurysTools ? "To go back, open the Calendar Helper there and click Run by itself."
+                    : "The older one's files stay. To go back, open its Calendar helper.cmd and pick 1."))) return;
             Calendar.RunByItself(on);
             Say(on ? "It reads sesh by itself from now on, every 15 minutes." : "It no longer runs by itself.");
             ShowState();

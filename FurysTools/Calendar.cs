@@ -37,12 +37,23 @@ namespace FurysTools
         public static bool IsOn { get { return Task.IsOurs; } }
         public static bool OlderIsOn { get { return Task.IsOlder; } }
 
+        // What runs it now when this copy doesn't: the script version, or this program's other version (someone can
+        // have the one from the website and the one from the Microsoft Store). Only the script version and the
+        // website version keep their data in the same folder.
+        public static bool OlderIsFurysTools { get { return Scheduler.StartsFurysTools(Task.Name); } }
+        public static string Older { get { return OlderIsFurysTools ? "Your other Fury's Tools" : "Your older Calendar helper"; } }
+#if STORE
+        public static bool OlderSharesSignIn { get { return false; } }
+#else
+        public static bool OlderSharesSignIn { get { return OlderIsOn; } }
+#endif
+
         public static string Note
         {
             get
             {
                 return IsOn ? "\nReads sesh every 15 minutes."
-                    : OlderIsOn ? "\nYour older Calendar helper runs by itself now. It stays until you switch." : "";
+                    : OlderIsOn ? "\n" + Older + " runs by itself now. It stays until you switch." : "";
             }
         }
 

@@ -19,6 +19,13 @@ namespace FurysTools
             catch (Exception) { return null; }
         }
 
+        // True when the task starts a copy of this program (its other version), not a script.
+        public static bool StartsFurysTools(string name)
+        {
+            string program = (Starts(name) ?? "").Trim('"');
+            return program.EndsWith("\\FurysTools.exe", StringComparison.OrdinalIgnoreCase);
+        }
+
         public static void Delete(string name)
         {
             if (Starts(name) == null) return;
