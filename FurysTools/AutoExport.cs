@@ -112,8 +112,19 @@ namespace FurysTools
 #endif
                 ToolLog.Add("Auto Export is waiting for exports.");
                 var seen = new Dictionary<string, DateTime>();
+#if !STORE
+                DateTime lookForUpdate = DateTime.UtcNow;
+#endif
                 while (!stop.WaitOne(LookEvery))
                 {
+#if !STORE
+                    // This copy waits on as it is; the new version starts at the next sign-in.
+                    if (DateTime.UtcNow >= lookForUpdate)
+                    {
+                        lookForUpdate = DateTime.UtcNow.AddHours(1);
+                        Updater.ByItselfQuietly(false);
+                    }
+#endif
                     if (!Changed(seen)) continue;
                     if (stop.WaitOne(LetGameFinish)) break;
                     try { ExportNew(); }

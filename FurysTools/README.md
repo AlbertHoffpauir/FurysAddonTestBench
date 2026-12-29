@@ -15,6 +15,9 @@ Auto Export, the Guild Toolset Calendar Helper, and the Inventory Toolset Excel 
 - It goes online only for **Check for updates**, the **Calendar Helper** and the no-game test's first run. Check for updates asks toolset.furyous.me for the newest version, and a yes
   from you downloads it, checks its size and SHA-256 against the site's version file, and swaps it in. If that can't
   be done, nothing changes and it offers to open the site, where you download the same single file yourself.
+- **Update by itself** (website version, off until you turn it on) does the same without the question: it looks when you open
+  Fury's Tools, and once a day while a tool runs by itself. This copy works on as it is, and
+  the new version opens at the next start. A problem is a line in the log, never a message.
 - It opens a web page only when you click a button that says so.
 - It never changes your addons. Only **Account Sync** changes their saved data, and only when you press Apply or
   restore a backup: it shows the changes first, backs up the whole SavedVariables folder, and puts everything back if

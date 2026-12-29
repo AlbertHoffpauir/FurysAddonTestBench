@@ -1,5 +1,7 @@
 // Updates: reads the newest version from toolset.furyous.me, downloads it, checks it and puts it in this program's place.
 // Nothing here runs until the player clicks Check for updates, and nothing is replaced until they say yes.
+// Unless they turned on Update by itself (off for everyone at first): then the copy in the shared folder looks when its
+// window opens, and once a day when a tool runs by itself, and takes a newer version without a question.
 //
 // The site has FurysTools.exe and, beside it, FurysTools.json: {"version": "2026.12.29.01", "size": 123, "sha256": "..."}.
 // A download is used only if its size and SHA-256 are the ones in that file.
@@ -10,6 +12,7 @@ using System.IO;
 using System.Net;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading;
 using System.Windows.Forms;
 using FurysAddonChecker;
 
@@ -67,6 +70,51 @@ namespace FurysTools
             Uri own;
             if (Uri.TryCreate(Environment.GetEnvironmentVariable("FURYS_TOOLS_SITE"), UriKind.Absolute, out own) && own.IsLoopback) return own;
             return new Uri("https://toolset.furyous.me/");
+        }
+
+        // ---- update by itself ----
+
+        public const string CheckedName = "update-checked.txt";   // when a tool that runs by itself last looked
+        const int HoursBetween = 20;
+
+        // True for the copy in the shared folder, the only one that updates by itself.
+        public static bool InPlace
+        {
+            get { return string.Equals(Path.GetFullPath(Exe), Path.GetFullPath(Places.SharedProgram), StringComparison.OrdinalIgnoreCase); }
+        }
+
+        // Looks for a newer version and puts it in this program's place. Returns its version, or null when there is
+        // nothing to do. This copy runs on as it is; the next start is the new version. One at a time.
+        public static string ByItself(bool onceADay)
+        {
+            if (!InPlace || !Choices.Read().UpdateByItself) return null;
+            string stamp = Path.Combine(Places.Shared, CheckedName);
+            if (onceADay && File.Exists(stamp) && (DateTime.UtcNow - File.GetLastWriteTimeUtc(stamp)).TotalHours < HoursBetween) return null;
+            bool first;
+            using (new Mutex(false, "FurysToolsUpdate", out first))
+            {
+                if (!first) return null;
+                Helper.WriteFile(stamp, DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture) + " UTC\r\n");
+                Release newest = Newest();
+                if (!newest.IsNewer) return null;
+                Download(newest);
+                Swap();
+                return Program.Dated(newest.Version);
+            }
+        }
+
+        // For a tool that runs by itself: no window to tell, so the log gets the line. Never stops the tool's own work.
+        public static void ByItselfQuietly(bool restartAutoExport)
+        {
+            try
+            {
+                string version = ByItself(true);
+                if (version == null) return;
+                if (restartAutoExport && AutoExport.Stop()) AutoExport.Resume();   // on the new version
+                ToolLog.Add("Updated by itself from " + Program.Version + " to " + version + ".");
+            }
+            catch (UpdateProblem e) { ToolLog.Add("No update by itself: " + e.Message); }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { ToolLog.Add("No update by itself: " + e.Message); }
         }
 
         public static Release Newest()

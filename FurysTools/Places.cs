@@ -67,7 +67,7 @@ namespace FurysTools
     sealed class Choices
     {
         public readonly HashSet<string> On = new HashSet<string>();
-        public bool SetUpAsked, StartMenuDone;
+        public bool SetUpAsked, StartMenuDone, UpdateByItself;
 
         public const string FileName = "choices.json";
 
@@ -85,6 +85,7 @@ namespace FurysTools
                 foreach (string id in Json.List(d, "on").OfType<string>()) c.On.Add(id);
                 c.SetUpAsked = Flag(d, "setUpAsked");
                 c.StartMenuDone = Flag(d, "startMenuDone");
+                c.UpdateByItself = Flag(d, "updateByItself");
             }
             catch (Exception) { return new Choices(); }
             return c;
@@ -101,7 +102,8 @@ namespace FurysTools
         public void Save()
         {
             string on = string.Join(", ", On.OrderBy(id => id, StringComparer.Ordinal).Select(Json.Quote));
-            Helper.WriteFile(FilePath, "{\r\n  \"on\": [" + on + "]" + Line("setUpAsked", SetUpAsked) + Line("startMenuDone", StartMenuDone) + "\r\n}\r\n");
+            Helper.WriteFile(FilePath, "{\r\n  \"on\": [" + on + "]" + Line("setUpAsked", SetUpAsked) + Line("startMenuDone", StartMenuDone) +
+                Line("updateByItself", UpdateByItself) + "\r\n}\r\n");
         }
     }
 

@@ -21,7 +21,7 @@ namespace FurysTools
         partial void AddOwnButtons()
         {
             update = Place(this, look.MakeButton("Check for updates", new Rectangle(376, 540, 170, ButtonHeight), look.Normal), BottomLeft,
-                "Asks toolset.furyous.me for the newest version. This is the only time the program goes online, and nothing is replaced until you say yes.");
+                "Asks toolset.furyous.me for the newest version. Nothing is replaced until you say yes.");
             update.Click += (s, e) => CheckForUpdates();
             desktop = Place(this, look.MakeButton("", new Rectangle(554, 540, 200, ButtonHeight), look.Normal), BottomLeft);
             desktop.Click += (s, e) => Guard(SwitchDesktop);
@@ -36,11 +36,16 @@ namespace FurysTools
                 if (!choices.StartMenuDone) AddToStartMenu();
             }
             ShowDesktopButton();
+            if (!Testing) UpdateByItself();
         }
 
         partial void AddFirstRows(ref int top) { if (OffersSetUp) SetUpRow(ref top); }
 
-        partial void AddLastRows(ref int top) { if (PersonalList.Exists && !personalHidden) PersonalRows(ref top); }
+        partial void AddLastRows(ref int top)
+        {
+            if (InPlace) UpdateRow(ref top);
+            if (PersonalList.Exists && !personalHidden) PersonalRows(ref top);
+        }
 
         // ---- set it up, and the shortcuts ----
 
@@ -48,14 +53,7 @@ namespace FurysTools
         bool OffersSetUp { get { return !choices.SetUpAsked && !InPlace; } }
 
         // True for the copy in the shared folder.
-        static bool InPlace
-        {
-            get
-            {
-                return string.Equals(Path.GetFullPath(Application.ExecutablePath), Path.GetFullPath(Places.SharedProgram),
-                    StringComparison.OrdinalIgnoreCase);
-            }
-        }
+        static bool InPlace { get { return Updater.InPlace; } }
 
         void SetUpRow(ref int top)
         {
@@ -251,6 +249,46 @@ namespace FurysTools
             catch (UpdateProblem e) { if (!IsDisposed) Guard(() => OfferPage(e.Message)); }
             catch (Exception e) { if (!IsDisposed) Guard(() => { throw new InvalidOperationException(e.Message, e); }); }
             finally { if (!IsDisposed) update.Enabled = true; }
+        }
+
+        // ---- update by itself ----
+
+        void UpdateRow(ref int top)
+        {
+            bool on = choices.UpdateByItself;
+            Heading("Updates", ref top);
+            Panel row = Row("Update by itself", on
+                ? "On. Looks for a new version when you open Fury's Tools, and once a day while a tool runs by itself."
+                : "Gets new versions from toolset.furyous.me without a click. While it is off, you click Check for updates.", !on, ref top);
+            Buttons(row, on
+                ? MakeButton("Turn off", look.Normal, "New versions wait until you click Check for updates.", () => SwitchUpdates(false))
+                : MakeButton("Turn on", look.Normal, "Looks for a new version now and from then on. Each download is checked against the site's checksum before it is used.",
+                    () => SwitchUpdates(true)));
+        }
+
+        void SwitchUpdates(bool on)
+        {
+            choices.UpdateByItself = on;
+            SaveChoices();
+            Later(FillList);
+            Report("Update by itself is " + (on ? "on." : "off."));
+            if (on && !Testing) UpdateByItself();
+        }
+
+        // Away from the window, and without a question or a message: a problem is a line in the log, and this copy
+        // works on as it is. The new version opens at the next start.
+        async void UpdateByItself()
+        {
+            if (!InPlace || !choices.UpdateByItself) return;
+            try
+            {
+                string version = await Task.Run(() => Updater.ByItself(false));
+                if (IsDisposed || version == null) return;
+                if (AutoExport.Stop()) AutoExport.Resume();   // on the new version
+                Report("Updated by itself from " + Program.Version + " to " + version + ". The new version opens the next time you start Fury's Tools.");
+            }
+            catch (UpdateProblem e) { if (!IsDisposed) Report("No update by itself: " + e.Message); }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { if (!IsDisposed) Report("No update by itself: " + ShowPath(e.Message)); }
         }
 
         // When it can't update itself, the player downloads the same single file by hand.

@@ -16,7 +16,7 @@ namespace FurysTools
         const string Go = "go", Key = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\FurysTools";
 
         // Only these are deleted from the shared folder. Anything else in it stays, and then the folder does too.
-        static readonly string[] OwnFiles = { Choices.FileName, ToolLog.Own, SyncWindow.LogFile, AutoExport.DoneName, Calendar.LogFile, NoGameReport.FileName };
+        static readonly string[] OwnFiles = { Choices.FileName, ToolLog.Own, SyncWindow.LogFile, AutoExport.DoneName, Calendar.LogFile, NoGameReport.FileName, Updater.CheckedName };
 
         // Written at every start of the copy in the shared folder, so the version is right after an update.
         public static void Register()

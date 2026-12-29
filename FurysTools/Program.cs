@@ -1,5 +1,5 @@
 // Fury's Tools: every Windows tool for Fury's Elder Scrolls Online addons in one program.
-// It goes online when you click Check for updates (see Updater.cs), when the Calendar Helper reads sesh (see
+// It goes online when you click Check for updates, or by itself once you turned on Update by itself (see Updater.cs), when the Calendar Helper reads sesh (see
 // Calendar.cs) and when you let the no-game test get the game's interface code (see NoGame/GameCode.cs), and opens a web page in your browser only when you click a button that says so.
 //
 // Files it writes: its own folder Documents\Elder Scrolls Online\Fury's Tools (choices and logs), and what each

@@ -140,6 +140,9 @@ namespace FurysTools
                 log(e.Message);
                 return 1;
             }
+#if !STORE
+            finally { Updater.ByItselfQuietly(true); }   // only when Update by itself is on, and once a day
+#endif
         }
 
         // Reads every guild's calendar and writes the file for the game. Returns the state of the sesh sign-in: none, ok or expired.
