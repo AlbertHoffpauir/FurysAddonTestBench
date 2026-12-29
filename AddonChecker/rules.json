@@ -1,5 +1,5 @@
 {
-  "version": "1.6.0",
+  "version": "1.7.0",
   "levels": { "must": "Must fix", "should": "Should fix", "tidy": "Tidy" },
   "groups": ["Clean code", "Common mistakes", "Events and speed", "Game function names", "Global names", "Languages", "Lua syntax",
              "Manifest", "Saved data", "Stray files"],
@@ -19,13 +19,13 @@
     { "id": "manifest-line-long", "level": "must", "group": "Manifest", "since": "1.0.0", "on": true,
       "name": "Manifest: line too long",
       "found": "This manifest line is {1} bytes long. The limit is 301.",
-      "why": "The game cuts what is past the limit, and upload checks flag it.",
+      "why": "The game cuts what is past the limit.",
       "fix": "Shorten the line to 301 bytes or less." },
 
-    { "id": "manifest-optional-version", "level": "should", "group": "Manifest", "since": "1.0.0", "on": true,
+    { "id": "manifest-optional-version", "level": "should", "group": "Manifest", "since": "1.0.0", "on": false,
       "name": "Manifest: minimum in OptionalDependsOn",
       "found": "## OptionalDependsOn names a minimum version: {1}.",
-      "why": "ESOUI's upload check flags a minimum version on an optional library.",
+      "why": "A minimum version belongs to a library the addon needs. On an optional one it is easy to misread.",
       "fix": "Remove the >= part, or move the library to ## DependsOn if your addon needs that version." },
 
     { "id": "manifest-file-missing", "level": "should", "group": "Manifest", "since": "1.0.0", "on": true,
@@ -70,10 +70,10 @@
       "why": "Every addon shares one list of global names. A few letters are easy for another addon to pick too, and then one overwrites the other. Your addon's full name is far less likely to be taken.",
       "fix": "Start these names with your addon's full name ({3}_Name in place of {1}_Name), or keep them in your addon's own table. If you keep the prefix on purpose, mark the line: -- check-ok global-short-prefix: reason" },
 
-    { "id": "global-field-function", "level": "tidy", "group": "Global names", "since": "1.0.0", "on": true,
+    { "id": "global-field-function", "level": "tidy", "group": "Global names", "since": "1.0.0", "on": false,
       "name": "Field that reads as a global",
       "found": "{1} = function( starts a function over several lines inside a table.",
-      "why": "The code is right. ESOUI's upload check reads a capitalized name followed by = function( as a new global function and flags it.",
+      "why": "The code is right. A capitalized name followed by = function( can be mistaken for a new global function.",
       "fix": "Write it after the table as function YourTable.{1}(...) ... end." },
 
     { "id": "no-such-game-function", "level": "must", "group": "Game function names", "since": "1.0.0", "on": true,
@@ -85,25 +85,25 @@
     { "id": "existence-test", "level": "should", "group": "Game function names", "since": "1.0.0", "on": true,
       "name": "Test for a game name",
       "found": "This tests whether {1} exists. The live game version has it.",
-      "why": "On the live game the test is not needed, and ESOUI's upload check flags it. It has a use only if you support a game version or a platform that lacks {1}.",
+      "why": "On the live game the test is not needed. It has a use only if you support a game version or a platform that lacks {1}.",
       "fix": "Remove the test and use {1} directly. If it is there on purpose, mark the line: -- check-ok existence-test." },
 
     { "id": "or-after-call", "level": "tidy", "group": "Game function names", "since": "1.0.0", "on": true,
       "name": "Needless or after a game call",
       "found": "{1}() always gives a value, so the or {2} after it never applies.",
-      "why": "It reads as if the call could fail, and upload checks flag it.",
+      "why": "It reads as if the call could fail.",
       "fix": "Remove or {2}." },
 
     { "id": "event-file-level", "level": "should", "group": "Events and speed", "since": "1.0.0", "on": true,
       "name": "Event registered at load",
       "found": "RegisterForEvent runs when the file loads, before the addon has loaded.",
-      "why": "It works in the game: events only arrive after every addon's files have run. ESOUI's upload check flags it all the same, and reviewers ask for events in one place.",
+      "why": "It works in the game: events only arrive after every addon's files have run. Events set up in one place, once the addon has loaded, are easier to follow.",
       "fix": "Move the line into the function that handles EVENT_ADD_ON_LOADED." },
 
     { "id": "slash-file-level", "level": "should", "group": "Events and speed", "since": "1.0.0", "on": true,
       "name": "Slash command set at load",
       "found": "A slash command is set when the file loads.",
-      "why": "It works in the game. ESOUI's upload check flags it, and reviewers ask for slash commands to be set once the addon has loaded.",
+      "why": "It works in the game. Slash commands set once the addon has loaded are easier to follow.",
       "fix": "Move the SLASH_COMMANDS[...] = ... line into the function that handles EVENT_ADD_ON_LOADED." },
 
     { "id": "event-no-filter", "level": "should", "group": "Events and speed", "since": "1.0.0", "on": true,
@@ -145,13 +145,13 @@
     { "id": "stray-file", "level": "should", "group": "Stray files", "since": "1.0.0", "on": true,
       "name": "Stray file",
       "found": "Files that are not part of the addon are in its folder: {1}.",
-      "why": "They ship to every player and get flagged at upload.",
+      "why": "They ship to every player.",
       "fix": "Delete them or keep them outside the addon folder, unless the addon ships them on purpose." },
 
     { "id": "picture-uncompressed", "level": "should", "group": "Stray files", "since": "1.0.0", "on": true,
       "name": "Picture not compressed",
       "found": "This picture is saved without compression.",
-      "why": "It takes more memory and loads slower, and upload checks flag it.",
+      "why": "It takes more memory and loads slower.",
       "fix": "Save it again as DDS with DXT5 compression (DXT1 if it has no see-through parts)." },
 
     { "id": "language-key-missing", "level": "should", "group": "Languages", "since": "1.0.0", "on": true,
@@ -180,7 +180,7 @@
 
     { "id": "history-comment", "level": "tidy", "group": "Clean code", "since": "1.0.0", "on": false,
       "name": "History in a comment", "limits": { "words": [] },
-      "found": "A comment holds a date, a version or a review label.",
+      "found": "A comment holds a date, a version or a label from a work note.",
       "why": "Version control keeps the history. In the code it goes stale and costs reading time.",
       "fix": "Delete the history part. Keep only what the code does and why." },
 
@@ -211,7 +211,7 @@
     { "id": "wide-line", "level": "tidy", "group": "Clean code", "since": "1.0.0", "on": false,
       "name": "Line too wide", "limits": { "width": 140 },
       "found": "This line is {1} characters wide. The limit is {2}.",
-      "why": "Wide lines are hard to read and hard to review.",
+      "why": "Wide lines are hard to read.",
       "fix": "Break it at a comma or at and / or." },
 
     { "id": "several-statements", "level": "tidy", "group": "Clean code", "since": "1.0.0", "on": false,
@@ -244,10 +244,10 @@
       "why": "The game's own version is tested, and readers already know it.",
       "fix": "Use the game's own: zo_strtrim, zo_clamp, zo_round, ZO_ShallowTableCopy or ZO_DeepTableCopy." },
 
-    { "id": "or-after-and-call", "level": "tidy", "group": "Game function names", "since": "1.1.0", "on": true,
+    { "id": "or-after-and-call", "level": "tidy", "group": "Game function names", "since": "1.1.0", "on": false,
       "name": "Game call between and ... or",
       "found": "{1}() always gives a value, but or {2} still applies when the part before it is false.",
-      "why": "The line is right, yet upload checks read it as a needless default for {1}().",
+      "why": "The line is right, yet it can be read as a needless default for {1}().",
       "fix": "Write it as if ... then ... else ... end." },
 
     { "id": "local-made-later", "level": "must", "group": "Common mistakes", "since": "1.1.0", "on": true,
@@ -343,7 +343,7 @@
     { "id": "libstub", "level": "should", "group": "Common mistakes", "since": "1.2.0", "on": true,
       "name": "Library through LibStub",
       "found": "This gets a library through LibStub.",
-      "why": "LibStub is retired. Libraries make a global name of their own now, and upload reviews ask for it.",
+      "why": "LibStub is retired. Libraries make a global name of their own now.",
       "fix": "Name the library in ## DependsOn and use its global name: LibExample in place of LibStub(\"LibExample\")." },
 
     { "id": "saved-data-by-name", "level": "should", "group": "Saved data", "since": "1.2.0", "on": true,

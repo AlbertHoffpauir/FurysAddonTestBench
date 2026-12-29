@@ -5,7 +5,7 @@
 # Works in Windows PowerShell 5.1 and in PowerShell 7 (Windows, Linux, Mac).
 
 $CheckerHome = $PSScriptRoot
-$CheckerVersion = '1.7.4'
+$CheckerVersion = '1.8.0'
 
 # Where the game reads the results: an addon folder inside AddOns, a file in it, and the Lua name of the table.
 # Before = the same addon while it was part of Fury's Quality of Life; whoever still has that one gets the results
@@ -66,7 +66,8 @@ function Import-CheckerEngine {
     if (-not ('FurysAddonChecker.Checker' -as [type])) { Add-Type -TypeDefinition $source -Language CSharp -IgnoreWarnings }
 }
 
-# A user's own rules file: -Rules, else the ADDON_CHECKER_RULES variable, else my-rules.json in the data folder.
+# A user's own rules file: -Rules, else the ADDON_CHECKER_RULES variable, else my-rules.json in
+# Documents\Elder Scrolls Online\Fury's Tools, else the one in the data folder (its place until 1.8.0).
 function Find-CheckerUserRules([string]$Rules) {
     if ($Rules) {
         if (-not (Test-Path -LiteralPath $Rules)) { throw "Rules file not found: $Rules" }
@@ -74,6 +75,10 @@ function Find-CheckerUserRules([string]$Rules) {
     }
     if ($env:ADDON_CHECKER_RULES -and (Test-Path -LiteralPath $env:ADDON_CHECKER_RULES)) {
         return (Resolve-Path -LiteralPath $env:ADDON_CHECKER_RULES).ProviderPath
+    }
+    if (-not $env:ADDON_CHECKER_DATA) {
+        $documents = Join-Path ([Environment]::GetFolderPath('MyDocuments')) "Elder Scrolls Online\Fury's Tools\my-rules.json"
+        if (Test-Path -LiteralPath $documents) { return $documents }
     }
     $mine = Join-Path (Get-CheckerDataFolder) 'my-rules.json'
     if (Test-Path -LiteralPath $mine) { return $mine }

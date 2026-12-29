@@ -488,7 +488,7 @@ function Get-WindowSetup {
 
 function Set-RulesLine($source) {
     $rulesLine.Text = Get-CheckerRulesLine $source
-    $own = 'Your own rules file is looked for here: ' + (Join-Path (Get-CheckerDataFolder) 'my-rules.json') + '. The README says what it can hold.'
+    $own = 'You have no rules file of your own. The README says where it goes and what it can hold.'
     if ($source.UserRules) { $own = 'Your own rules file: ' + $source.UserRules }
     $tip.SetToolTip($rulesLine, $own)
 }

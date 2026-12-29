@@ -1,0 +1,22 @@
+{
+  "about": "Your own rules for Fury's Addon Test Bench. Change this file, save it, and press Check again. Everything in it is optional; a list left empty changes nothing. AddonChecker/README.md on GitHub explains every part.",
+
+  "on": [],
+  "off": [],
+  "levels": {},
+  "limits": {},
+  "globals": [],
+  "skip": [],
+  "rules": [],
+
+  "examples, not read by the program": {
+    "on": ["wide-line", "long-function", "manifest-optional-version", "global-field-function", "or-after-and-call"],
+    "off": ["debug-print"],
+    "levels": { "global-unprefixed": "must", "stray-file": "tidy" },
+    "limits": { "wide-line": { "width": 120 }, "nested-deep": { "depth": 4 } },
+    "globals": ["MyAddon*"],
+    "skip": [ { "rule": "color-by-hand", "file": "Colors.lua", "text": "|cFFFFFF" } ],
+    "rules": [ { "id": "no-print", "level": "should", "name": "No print", "pattern": "\\bprint\\s*\\(", "where": "code",
+                 "found": "A print() call.", "why": "Players never see what print writes.", "fix": "Remove the print call." } ]
+  }
+}

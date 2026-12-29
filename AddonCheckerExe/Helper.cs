@@ -146,7 +146,20 @@ namespace FurysAddonChecker
             }
         }
 
-        public static string OwnRulesPath { get { return Path.Combine(DataFolder, "my-rules.json"); } }
+        // A user's own rules file: Documents\Elder Scrolls Online\Fury's Tools, where Notepad finds it however the
+        // program was installed. Until 1.8.0 it was in the data folder, and a file left there is still read.
+        public static string OwnRulesPath
+        {
+            get
+            {
+                string own = Environment.GetEnvironmentVariable("ADDON_CHECKER_DATA");
+                if (!string.IsNullOrEmpty(own)) return Path.Combine(own, "my-rules.json");
+                string documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+                return Path.Combine(Path.Combine(documents, "Elder Scrolls Online"), Path.Combine("Fury's Tools", "my-rules.json"));
+            }
+        }
+
+        static string OldRulesPath { get { return Path.Combine(DataFolder, "my-rules.json"); } }
 
         public static void WriteFile(string path, string text)
         {
@@ -164,12 +177,24 @@ namespace FurysAddonChecker
         // The game name lists are big, so they are read once.
         static readonly Lazy<GameData> Game = new Lazy<GameData>(() => GameData.Load(OpenOwn));
 
-        // A user's own rules file: the ADDON_CHECKER_RULES variable, else my-rules.json in the data folder.
+        // A user's own rules file: the ADDON_CHECKER_RULES variable, else my-rules.json in its place, else the old place.
         static string FindUserRules()
         {
             string named = Environment.GetEnvironmentVariable("ADDON_CHECKER_RULES");
             if (!string.IsNullOrEmpty(named) && File.Exists(named)) return Path.GetFullPath(named);
-            return File.Exists(OwnRulesPath) ? OwnRulesPath : null;
+            if (File.Exists(OwnRulesPath)) return OwnRulesPath;
+            return File.Exists(OldRulesPath) ? OldRulesPath : null;
+        }
+
+        // The rules file to edit: the one in use, else a new one made from the template (which changes nothing yet).
+        public static string RulesFileToEdit()
+        {
+            string inUse = FindUserRules();
+            if (inUse != null) return inUse;
+            string text;
+            using (var r = OpenOwn("my-rules-template.json")) text = r.ReadToEnd();
+            WriteFile(OwnRulesPath, text);
+            return OwnRulesPath;
         }
 
         public static Setup GetSetup(bool useOwnRules)

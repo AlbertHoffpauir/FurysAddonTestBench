@@ -1971,7 +1971,7 @@ namespace FurysAddonChecker
                     if (f.Text.Contains("GetWorldName")) continue;
                     if (SharedByServers(m.Groups[1].Value, call)) Add("saved-data-servers", f.Rel, n, raw, "ZO_SavedVars:" + m.Groups[1].Value);
                 }
-                // Three old habits that upload reviews raise.
+                // Three old habits.
                 if (addon.Stem != "LibStub" && Regex.IsMatch(line, @"\bLibStub\s*[(:]")) Add("libstub", f.Rel, n, raw);
                 Match byName = Regex.Match(line, @"\bZO_SavedVars\s*:\s*New\s*\(");
                 if (byName.Success && !DefinesIt(line, byName.Index)) Add("saved-data-by-name", f.Rel, n, raw);

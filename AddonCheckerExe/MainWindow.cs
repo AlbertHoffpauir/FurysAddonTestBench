@@ -30,7 +30,7 @@ namespace FurysAddonChecker
         readonly Timer settle = new Timer { Interval = 2000 };
 
         TextBox folderBox, logBox;
-        Button browse, all, check, copy, save, openFolder, viewUpload, viewAll;
+        Button browse, all, check, copy, save, openFolder, viewBest, viewAll, editRules;
         CheckedListBox addonList, checksList;
         CheckBox watchTick;
         ListView results;
@@ -41,9 +41,9 @@ namespace FurysAddonChecker
         List<Row> rows = new List<Row>();
         int sortColumn = -1;
         bool sortBack, busy, stopAsked, filling, gameNoteShown, logFileOk;
-        bool uploadView = true;                                         // the first view: one verdict, one line per kind
+        bool bestView = true;                                         // the first view (Best practices): one verdict, one line per kind
         readonly HashSet<string> opened = new HashSet<string>();        // the kinds whose places are shown, and "tidy"
-        const string HeadColumns = "What a reviewer sees|330|Places|60|First place|190|What to do|200";
+        const string HeadColumns = "What was found|330|Places|60|First place|190|What to do|200";
         const string AllColumns = "Level|82|File|160|Line|50|Rule|190|What to do|280";
 
         public MainWindow(string addOns, string selfTestFolder)
@@ -105,7 +105,9 @@ namespace FurysAddonChecker
                 "Ticks every addon in the list. When all are ticked, it clears them all.");
             addonList = Place(look.MakeTickList(new Rectangle(20, 138, 270, 170)), topLeft | AnchorStyles.Bottom,
                 "Every addon in the folder, A to Z. Tick the ones to check. Your ticks are kept for next time.");
-            Place(look.MakeLabel("Checks:", new Rectangle(20, 316, 270, 24), look.Blue, look.Bold), BottomLeft);
+            Place(look.MakeLabel("Checks:", new Rectangle(20, 316, 140, 24), look.Blue, look.Bold), BottomLeft);
+            editRules = Place(look.MakeButton("Edit my rules", new Rectangle(166, 312, 124, 26), look.Normal), BottomLeft,
+                "Opens your own rules file in Notepad. The first time it is made from a template that changes nothing until you fill it in.");
             checksList = Place(look.MakeTickList(new Rectangle(20, 342, 270, 186)), BottomLeft,
                 "The groups of rules to check. All are ticked at first. Your ticks are kept for next time.");
             rulesLine = Place(look.MakeLabel("", new Rectangle(20, 534, 270, 58), look.Muted, look.Body), BottomLeft);
@@ -121,7 +123,7 @@ namespace FurysAddonChecker
             dot2 = HeadLabel(head, "\u00B7", look.Muted, 4);
             countTidy = HeadLabel(head, "", look.Tidy, 4);
             dot1.Visible = dot2.Visible = false;
-            viewUpload = Place(look.MakeButton("Upload check", new Rectangle(860, 106, 124, 28), look.Normal), AnchorStyles.Top | AnchorStyles.Right,
+            viewBest = Place(look.MakeButton("Best practices", new Rectangle(860, 106, 124, 28), look.Normal), AnchorStyles.Top | AnchorStyles.Right,
                 "One verdict, and one line for each kind of finding. Click a line to see its places. Tidy notes stay closed until you click them.");
             viewAll = Place(look.MakeButton("All findings", new Rectangle(988, 106, 112, 28), look.Normal), AnchorStyles.Top | AnchorStyles.Right,
                 "Every finding on a line of its own. Click a column's heading to sort.");
@@ -147,22 +149,22 @@ namespace FurysAddonChecker
         // The two views have their own columns.
         void SetColumns()
         {
-            string[] parts = (uploadView ? HeadColumns : AllColumns).Split('|');
+            string[] parts = (bestView ? HeadColumns : AllColumns).Split('|');
             results.Columns.Clear();
             for (int i = 0; i < parts.Length; i += 2)
             {
                 bool number = parts[i] == "Line" || parts[i] == "Places";
                 results.Columns.Add(parts[i], int.Parse(parts[i + 1]), number ? HorizontalAlignment.Right : HorizontalAlignment.Left);
             }
-            look.Normal.Paint(viewUpload, uploadView);
-            look.Normal.Paint(viewAll, !uploadView);
+            look.Normal.Paint(viewBest, bestView);
+            look.Normal.Paint(viewAll, !bestView);
             FitLastColumn();
         }
 
-        void PickView(bool upload)
+        void PickView(bool best)
         {
-            if (uploadView == upload) return;
-            uploadView = upload;
+            if (bestView == best) return;
+            bestView = best;
             SetColumns();
             ShowRows();
         }
@@ -216,12 +218,12 @@ namespace FurysAddonChecker
             addonList.ItemCheck += (s, e) => Later(() => { NameAllButton(); SetWatchers(); SaveChoices(); });
             checksList.ItemCheck += (s, e) => Later(SaveChoices);
             results.Resize += (s, e) => FitLastColumn();
-            results.ColumnClick += (s, e) => Guard(() => { if (uploadView) return; PickSort(e.Column); ShowRows(); });
+            results.ColumnClick += (s, e) => Guard(() => { if (bestView) return; PickSort(e.Column); ShowRows(); });
             results.MouseClick += (s, e) => Guard(() => ToggleLine(results.GetItemAt(e.X, e.Y)));
-            viewUpload.Click += (s, e) => Guard(() => PickView(true));
+            viewBest.Click += (s, e) => Guard(() => PickView(true));
             viewAll.Click += (s, e) => Guard(() => PickView(false));
-            viewUpload.MouseLeave += (s, e) => look.Normal.Paint(viewUpload, uploadView);
-            viewAll.MouseLeave += (s, e) => look.Normal.Paint(viewAll, !uploadView);
+            viewBest.MouseLeave += (s, e) => look.Normal.Paint(viewBest, bestView);
+            viewAll.MouseLeave += (s, e) => look.Normal.Paint(viewAll, !bestView);
             results.DoubleClick += (s, e) => Guard(() => { if (!OnKindLine) OpenRow(SelectedRow); });
             results.KeyDown += (s, e) =>
             {
@@ -233,6 +235,7 @@ namespace FurysAddonChecker
             copy.Click += (s, e) => Guard(CopyFixList);
             save.Click += (s, e) => Guard(SaveFixList);
             openFolder.Click += (s, e) => Guard(OpenAddonFolder);
+            editRules.Click += (s, e) => Guard(EditRules);
             watchTick.CheckedChanged += (s, e) => Guard(() =>
             {
                 SetWatchers();
@@ -408,7 +411,14 @@ namespace FurysAddonChecker
             rulesLine.Text = setup.Line();
             tip.SetToolTip(rulesLine, setup.UserRules != null
                 ? "Your own rules file: " + setup.UserRules
-                : "Your own rules file is looked for here: " + Helper.OwnRulesPath + ". The README says what it can hold.");
+                : "You have no rules file of your own yet. Edit my rules makes one here: " + Helper.OwnRulesPath);
+        }
+
+        void EditRules()
+        {
+            string path = Helper.RulesFileToEdit();
+            Process.Start("notepad.exe", "\"" + path + "\"");
+            Log("Your rules file is open in Notepad: " + path + ". Save it, then press Check again.");
         }
 
         // ---- the lists on the left ----
@@ -537,8 +547,8 @@ namespace FurysAddonChecker
 
         // ---- the results list ----
 
-        // A line of the upload check that opens and closes its places: a click belongs to that, not to opening a file.
-        bool OnKindLine { get { return uploadView && results.SelectedItems.Count > 0 && !string.IsNullOrEmpty(results.SelectedItems[0].Name); } }
+        // A line of the Best practices view that opens and closes its places: a click belongs to that, not to opening a file.
+        bool OnKindLine { get { return bestView && results.SelectedItems.Count > 0 && !string.IsNullOrEmpty(results.SelectedItems[0].Name); } }
 
         Row SelectedRow { get { return results.SelectedItems.Count == 0 ? null : results.SelectedItems[0].Tag as Row; } }
 
@@ -558,7 +568,7 @@ namespace FurysAddonChecker
             try
             {
                 results.Items.Clear();
-                if (uploadView) results.Items.AddRange(UploadItems().ToArray());
+                if (bestView) results.Items.AddRange(BestItems().ToArray());
                 else results.Items.AddRange(rows.Take(MaxRows).Select(MakeItem).ToArray());
             }
             finally { results.EndUpdate(); }
@@ -566,7 +576,7 @@ namespace FurysAddonChecker
             ShowVerdict();
         }
 
-        // ---- the upload check: one verdict, one line per kind of finding ----
+        // ---- Best practices: one verdict, one line per kind of finding ----
 
         static string Many(int n, string one, string more) { return n.ToString("N0") + " " + (n == 1 ? one : more); }
 
@@ -577,15 +587,15 @@ namespace FurysAddonChecker
                 .OrderByDescending(g => g.Count).ThenBy(g => g[0].Rule, StringComparer.OrdinalIgnoreCase).ToList();
         }
 
-        // What the box above the list says. It never says that an upload passes: no tool can know that.
+        // What the box above the list says. It never says that an addon passes: no tool can know that.
         void ShowVerdict()
         {
             if (verdict == null) return;
             if (result == null)
             {
                 verdict.ForeColor = look.Muted;
-                verdict.Text = "Press Check. The verdict for an upload shows here.";
-                verdictSmall.Text = "My own checks, not ESOUI's. It looks for what the people who review uploads most often raise.";
+                verdict.Text = "Press Check. The verdict shows here.";
+                verdictSmall.Text = "My own checks, not ESOUI's. They look for common mistakes and for habits that cost players speed or trouble.";
                 return;
             }
             int must = Kinds("must").Count, should = result.Count("should"), tidy = result.Count("tidy");
@@ -595,20 +605,20 @@ namespace FurysAddonChecker
             {
                 int addons = rows.Where(r => r.Level == "must").Select(r => r.AddonFolder).Distinct().Count();
                 verdict.ForeColor = look.Bad;
-                verdict.Text = "Not ready to upload: " + Many(must, "thing", "things") + " a reviewer would raise"
+                verdict.Text = Many(must, "thing", "things") + " to fix first"
                     + (result.Reports.Count > 1 ? " in " + addons + " of " + result.Reports.Count + " addons" : "");
-                verdictSmall.Text = "My own checks, not ESOUI's. Fix the first list, then check again. This is not a promise that an upload passes." + partly;
+                verdictSmall.Text = "My own checks, not ESOUI's. Fix the first list, then check again. A clean list is not a promise that an addon works." + partly;
             }
             else
             {
                 verdict.ForeColor = look.Good;
-                verdict.Text = "Nothing here that reviewers usually raise";
+                verdict.Text = "Nothing to fix first";
                 verdictSmall.Text = (should + tidy > 0 ? Many(should, "thing", "things") + " worth fixing and " + Many(tidy, "tidy note", "tidy notes") + " are left. " : "")
-                    + "My own checks, not ESOUI's. Not a promise that an upload passes: a reviewer also reads what no tool can." + partly;
+                    + "My own checks, not ESOUI's. Not a promise that an addon works: try it in game." + partly;
             }
         }
 
-        List<ListViewItem> UploadItems()
+        List<ListViewItem> BestItems()
         {
             var items = new List<ListViewItem>();
             if (result == null) return items;
@@ -619,9 +629,9 @@ namespace FurysAddonChecker
                 int places = kinds.Sum(k => k.Count);
                 if (places == 0) continue;
                 bool closed = level == "tidy" && !opened.Contains("tidy");
-                string title = level == "must" ? "A REVIEWER WOULD RAISE THESE" : level == "should" ? "WORTH FIXING, PLAYERS WILL NOTICE" : "TIDY NOTES";
+                string title = level == "must" ? "FIX THESE FIRST" : level == "should" ? "WORTH FIXING, PLAYERS WILL NOTICE" : "TIDY NOTES";
                 items.Add(HeadItem(title, Many(kinds.Count, "kind", "kinds") + ", " + Many(places, "place", "places"),
-                    level == "tidy" ? "Nobody holds an upload for these. " + (closed ? "Click to show them." : "Click to close them.") : "",
+                    level == "tidy" ? "Nothing breaks because of these. " + (closed ? "Click to show them." : "Click to close them.") : "",
                     look.Level(level), level == "tidy" ? "tidy" : ""));
                 if (closed) continue;
                 foreach (List<Row> kind in kinds)
@@ -677,7 +687,7 @@ namespace FurysAddonChecker
         // A click on a kind with several places shows or hides them; a click on the tidy heading shows or hides the tidy notes.
         void ToggleLine(ListViewItem item)
         {
-            if (!uploadView || item == null || string.IsNullOrEmpty(item.Name)) return;
+            if (!bestView || item == null || string.IsNullOrEmpty(item.Name)) return;
             if (!opened.Remove(item.Name)) opened.Add(item.Name);
             int top = results.TopItem == null ? 0 : results.TopItem.Index;
             ShowRows();

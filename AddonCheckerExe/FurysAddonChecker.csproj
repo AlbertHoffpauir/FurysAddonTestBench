@@ -10,7 +10,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <ApplicationIcon>icon.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.7.4</Version>
+    <Version>1.8.0</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <AssemblyTitle>Fury's Addon Test Bench</AssemblyTitle>
     <Product>Fury's Addon Test Bench</Product>
@@ -28,6 +28,7 @@
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
     <Compile Include="Program.cs;Helper.cs;Look.cs;MainWindow.cs;../AddonChecker/FurysAddonCheckerEngine.cs;../AddonChecker/ChecksMistakes.cs;../AddonChecker/ChecksSize.cs;../AddonChecker/ChecksTexts.cs" />
     <EmbeddedResource Include="../AddonChecker/rules.json" LogicalName="rules.json" />
+    <EmbeddedResource Include="../AddonChecker/my-rules-template.json" LogicalName="my-rules-template.json" />
     <EmbeddedResource Include="../AddonChecker/game-names.txt" LogicalName="game-names.txt" />
     <EmbeddedResource Include="../AddonChecker/game-methods.txt" LogicalName="game-methods.txt" />
     <EmbeddedResource Include="../AddonChecker/game-returns.txt" LogicalName="game-returns.txt" />

@@ -10,7 +10,7 @@ It is the Windows part of [Fury's Addon Test Bench](../README.md), and works on 
 
 **AI disclosure:** This helper's code was written with the assistance of AI, working from my designs and direction. I test every release before it goes up, and I maintain it. Please report problems here on GitHub.
 
-Version 1.7.4, a public test version. Rules 1.6.0, for game version 101051.
+Version 1.8.0, a public test version. Rules 1.7.0, for game version 101051.
 
 ## Get it
 
@@ -26,7 +26,7 @@ You don't have to take the program on trust. All of the checker's source code is
 2. **Addons to check.** Every addon in the folder, A to Z. Tick the ones to check. Libraries are listed too. **Select all** ticks them all; when all are ticked it reads **Clear all**.
 3. **Checks.** The groups of rules. All are ticked at first.
 4. Press **Check** (or F5). While more than one addon is checked, the button reads **Stop** with how far it is; Stop ends the check after the addon being read, and the list shows the addons checked so far. A stopped check saves nothing for the game.
-5. **Results.** Two views, picked with the two buttons above the list. **Upload check** comes first: a verdict ("Not ready to upload: 3 things a reviewer would raise", or "Nothing here that reviewers usually raise"), then one line for each kind of finding with the number of places. Click a line to see its places; the tidy notes stay closed until you click their heading. **All findings** has every finding on its own line: Level, File, Line, Rule and What to do; click a header to sort by it. In both, hover over a row to see what was found and why it matters, and double-click a place to open the file. The verdict looks for what the people who review uploads most often raise. It is not a promise that an upload passes: a reviewer also reads what no tool can.
+5. **Results.** Two views, picked with the two buttons above the list. **Best practices** comes first: a verdict ("3 things to fix first", or "Nothing to fix first"), then one line for each kind of finding with the number of places. Click a line to see its places; the tidy notes stay closed until you click their heading. **All findings** has every finding on its own line: Level, File, Line, Rule and What to do; click a header to sort by it. In both, hover over a row to see what was found and why it matters, and double-click a place to open the file. The verdict counts the Must fix findings. It is not a promise that an addon works: try it in game.
 6. **Copy fix list** and **Save fix list...** give the same list as text.
 7. **Check again when a file changes.** While it is ticked, the ticked addons are checked again 2 seconds after one of their files is saved.
 
@@ -94,9 +94,9 @@ Tabs separate the columns. Paste the list into an AI assistant as it is: the lin
 | Events and speed | `slash-file-level` | Should fix | Slash command set at load |
 | Game function names | `existence-test` | Should fix | Test for a game name |
 | Game function names | `no-such-game-function` | Must fix | Game function not found |
-| Game function names | `or-after-and-call` | Tidy | Game call between and ... or |
+| Game function names | `or-after-and-call` | Tidy | Game call between and ... or (off unless your rules file turns it on) |
 | Game function names | `or-after-call` | Tidy | Needless or after a game call |
-| Global names | `global-field-function` | Tidy | Field that reads as a global |
+| Global names | `global-field-function` | Tidy | Field that reads as a global (off unless your rules file turns it on) |
 | Global names | `global-name` | Must fix | Global name |
 | Global names | `global-short-prefix` | Should fix | Short prefix in place of your addon's name |
 | Global names | `global-unprefixed` | Should fix | Global name without your addon's name |
@@ -115,7 +115,7 @@ Tabs separate the columns. Paste the list into an AI assistant as it is: the lin
 | Manifest | `manifest-file-unlisted` | Tidy | Manifest: file not listed |
 | Manifest | `manifest-game-version` | Should fix | Manifest: game version |
 | Manifest | `manifest-line-long` | Must fix | Manifest: line too long |
-| Manifest | `manifest-optional-version` | Should fix | Manifest: minimum in OptionalDependsOn |
+| Manifest | `manifest-optional-version` | Should fix | Manifest: minimum in OptionalDependsOn (off unless your rules file turns it on) |
 | Saved data | `saved-data-servers` | Should fix | Saved data shared by servers |
 | Saved data | `saved-data-by-name` | Should fix | Saved data under the character's name |
 | Stray files | `picture-uncompressed` | Should fix | Picture not compressed |
@@ -136,7 +136,7 @@ pcall(Catch, text)   -- check-ok no-pcall: it must never raise an error of its o
 - In XML files it is `<!-- check-ok rule-name: the reason -->`.
 - Nothing is hidden quietly: the results always say how many findings are marked as on purpose.
 
-The 13 rules marked "(style, off)" are matters of taste: line width, comment habits, function and file length and the like. They are switched off unless your rules file switches them on, like this:
+The 13 rules marked "(style, off)" are matters of taste: line width, comment habits, function and file length and the like. Three more start switched off because they flag code that works: a minimum version on an optional library, a field that reads as a global, and a game call between and ... or. All of these are switched off unless your rules file switches them on, like this:
 
 ```json
 { "on": ["wide-line", "long-function", "nested-deep"] }
@@ -144,7 +144,7 @@ The 13 rules marked "(style, off)" are matters of taste: line width, comment hab
 
 ## Your own rules file
 
-Put a file named my-rules.json in %LOCALAPPDATA%\Fury's Addon Checker (paste that into the address bar of File Explorer). The line under Checks says when it is found. Press Check again after a change. A mistake in the file is shown in a message, and the checks run without it until it is fixed.
+Press **Edit my rules** above the Checks list. The first time, it makes my-rules.json in Documents\Elder Scrolls Online\Fury's Tools from a template ([my-rules-template.json](my-rules-template.json)) that changes nothing until you fill it in, and opens it in Notepad. A file from before version 1.8.0 in %LOCALAPPDATA%\Fury's Addon Checker is still read. The line under Checks says when a file is found. Press Check again after a change. A mistake in the file is shown in a message, and the checks run without it until it is fixed.
 
 Everything in it is optional:
 
