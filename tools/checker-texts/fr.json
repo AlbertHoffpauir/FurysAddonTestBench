@@ -371,6 +371,7 @@
   "GUIDE_LIMITS_TITLE": "4. Ce qu'il ne voit pas",
   "GUIDE_LIMITS_1": "Il lit le code, il ne l'exécute pas. Une liste propre ne garantit pas qu'un addon fonctionne ou passe une vérification : essayez-le dans le jeu.",
   "GUIDE_LIMITS_2": "Désactivez Fury's Addon Test Bench dans la liste des Extensions quand vous avez fini.",
+  "OWN_CHECKS": "Mes propres vérifications, pas celles d'ESOUI.",
   "MOVED_TITLE": "Le vérificateur d'addons a déménagé",
   "MOVED_TEXT": "Cet addon faisait jusqu'ici partie de Fury's Quality of Life, et l'ancien est encore activé. Deux ne peuvent pas mesurer en même temps, donc celui-ci attend.\n\nDésactiver l'ancien ? Ses réglages et ses enregistrements sont d'abord copiés ici, sauf si celui-ci a déjà les siens. Ensuite l'interface se recharge.",
   "MOVED_YES": "Désactiver et recharger",

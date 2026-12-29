@@ -371,6 +371,7 @@
   "GUIDE_LIMITS_TITLE": "4. 它看不到的东西",
   "GUIDE_LIMITS_1": "它只读取代码，不运行代码。清单为空并不保证插件能正常工作或通过审核：请在游戏中试一试。",
   "GUIDE_LIMITS_2": "用完后请在游戏的插件列表中关闭 Fury's Addon Test Bench。",
+  "OWN_CHECKS": "这是我自己的检查，不是 ESOUI 的检查。",
   "MOVED_TITLE": "插件检查器已搬家",
   "MOVED_TEXT": "此插件此前是 Fury's Quality of Life 的一部分，而旧的那个仍处于开启状态。两个不能同时测量，所以这个在等待。\n\n要关闭旧的吗？除非这个已有自己的数据，否则会先把旧的设置和记录复制到这里。然后重新加载界面。",
   "MOVED_YES": "关闭并重新加载",

@@ -1,5 +1,8 @@
 # Fury's Addon Test Bench changelog
 
+## 2026.12.29.07
+- The Code check and its Start here page now say whose checks these are: my own, not ESOUI's. They are not made, approved or endorsed by ESOUI, its moderators or ZeniMax.
+
 ## 2026.12.29.06
 - **A page under Settings > Addons**, like every Fury addon: what the Test Bench is, and one big button that opens its window. There are no settings on the page; every choice stays in the window. This needs LibAddonMenu-2.0, which is now a required library.
 - Code check: the count line (must fix, should fix, tidy, on purpose) has the whole row and is no longer cut off. The files and lines checked moved to the end of the line below it.

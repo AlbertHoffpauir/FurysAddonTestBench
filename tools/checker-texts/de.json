@@ -371,6 +371,7 @@
   "GUIDE_LIMITS_TITLE": "4. Was er nicht sieht",
   "GUIDE_LIMITS_1": "Er liest Code, er führt ihn nicht aus. Eine saubere Liste verspricht nicht, dass ein Addon funktioniert oder eine Prüfung besteht: Probiere es im Spiel aus.",
   "GUIDE_LIMITS_2": "Schalte Fury's Addon Test Bench in der Liste der Erweiterungen aus, wenn du fertig bist.",
+  "OWN_CHECKS": "Meine eigenen Prüfungen, nicht die von ESOUI.",
   "MOVED_TITLE": "Der Addon-Checker ist umgezogen",
   "MOVED_TEXT": "Dieses Addon war bisher ein Teil von Fury's Quality of Life, und das alte ist noch an. Zwei davon können nicht gleichzeitig messen, deshalb wartet dieses.\n\nDas alte ausschalten? Seine Einstellungen und Aufnahmen werden vorher hierher kopiert, außer dieses hat schon eigene. Danach lädt die Oberfläche neu.",
   "MOVED_YES": "Ausschalten und neu laden",

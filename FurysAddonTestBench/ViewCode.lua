@@ -385,9 +385,10 @@ end
 local function FillFoot(results)
     local newer = results and C.Newer(C.NEWEST_HELPER, results.helper)
     if results then
-        foot.versions:SetText(string.format(S.VERSIONS, tostring(results.helper or "?"), tostring(results.rules or "?")))
+        foot.versions:SetText(string.format(S.VERSIONS, tostring(results.helper or "?"), tostring(results.rules or "?"))
+            .. " · " .. S.OWN_CHECKS)
     else
-        foot.versions:SetText("")
+        foot.versions:SetText(S.OWN_CHECKS)
     end
     foot.newer:SetText(newer and string.format(S.NEWER_HELPER, C.NEWEST_HELPER) or "")
     foot.newer:SetHidden(not newer)

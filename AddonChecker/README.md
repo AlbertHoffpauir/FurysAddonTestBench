@@ -2,6 +2,8 @@
 
 A Windows helper that reads an Elder Scrolls Online addon's files and lists what to fix, in three levels: **Must fix**, **Should fix** and **Tidy**. It also makes a fix list to paste into an AI assistant, or to work through yourself.
 
+**These checks are my own picks for good addon code.** They are not made, approved or endorsed by ESOUI, its moderators or ZeniMax. A clean list doesn't mean an addon will be accepted anywhere.
+
 It reads code; it does not run it. A clean list means that none of these rules found anything. It does not mean that the addon works, that it is fast, or that it passes any site's review. Try every addon in game.
 
 It is the Windows part of [Fury's Addon Test Bench](../README.md), and works on its own too: it needs neither the game nor the in-game addon.

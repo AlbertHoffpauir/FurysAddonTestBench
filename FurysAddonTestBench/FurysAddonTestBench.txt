@@ -1,8 +1,8 @@
-## Title: |cA08CFFFury's Addon Test Bench|r |c8A86B0v2026.12.29.06 Alpha|r
+## Title: |cA08CFFFury's Addon Test Bench|r |c8A86B0v2026.12.29.07 Alpha|r
 ## Description: ALPHA. For addon authors. Shows what the Windows helper found in your addons' files, catches addon errors and freezes, times each addon's load and records which addon uses the time, with a fix list for you or an AI assistant. Turn it on only while you work on an addon.
 ## Author: Furyous
-## Version: 2026.12.29.06
-## AddOnVersion: 2026122906
+## Version: 2026.12.29.07
+## AddOnVersion: 2026122907
 ## APIVersion: 101051 101052
 ## SavedVariables: FurysAddonTestBench_SV
 ## DependsOn: LibFury>=2026122505 LibAddonMenu-2.0>=43

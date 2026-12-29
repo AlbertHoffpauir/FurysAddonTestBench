@@ -2,6 +2,8 @@
 
 *Tools for Elder Scrolls Online addon authors, also for those who write their code with an AI assistant.*
 
+**These checks are my own picks for good addon code.** They are not made, approved or endorsed by ESOUI, its moderators or ZeniMax. A clean list doesn't mean an addon will be accepted anywhere.
+
 It has three parts. Each works without the others.
 
 | Part | What it does | Where |

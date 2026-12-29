@@ -13,7 +13,7 @@ ZO_CreateStringId("SI_BINDING_NAME_FURYSADDONTESTBENCH_RECORD", S.BINDING_RECORD
 
 C.name = "FurysAddonTestBench"
 C.title = "Fury's Addon Test Bench"
-C.version = "2026.12.29.06"
+C.version = "2026.12.29.07"
 -- The newest helper, the one inside Fury's Tools (the helper's tests hold it to AddonChecker/version.json),
 -- so results from an older helper get a line that a newer one is out.
 C.NEWEST_HELPER = "1.7.3"

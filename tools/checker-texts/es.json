@@ -371,6 +371,7 @@
   "GUIDE_LIMITS_TITLE": "4. Lo que no puede ver",
   "GUIDE_LIMITS_1": "Lee el código, no lo ejecuta. Una lista limpia no garantiza que un addon funcione o pase una revisión: pruébalo en el juego.",
   "GUIDE_LIMITS_2": "Desactiva Fury's Addon Test Bench en la lista de Complementos cuando termines.",
+  "OWN_CHECKS": "Mis propias comprobaciones, no las de ESOUI.",
   "MOVED_TITLE": "El comprobador de addons se ha mudado",
   "MOVED_TEXT": "Este addon era hasta ahora parte de Fury's Quality of Life, y el antiguo sigue activado. Dos no pueden medir a la vez, así que este espera.\n\n¿Desactivar el antiguo? Sus ajustes y sus grabaciones se copian aquí primero, salvo que este ya tenga los suyos. Después se recarga la interfaz.",
   "MOVED_YES": "Desactivar y recargar",

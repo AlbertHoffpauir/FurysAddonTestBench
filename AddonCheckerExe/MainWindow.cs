@@ -584,7 +584,7 @@ namespace FurysAddonChecker
             {
                 verdict.ForeColor = look.Muted;
                 verdict.Text = "Press Check. The verdict for an upload shows here.";
-                verdictSmall.Text = "It looks for what the people who review uploads most often raise.";
+                verdictSmall.Text = "My own checks, not ESOUI's. It looks for what the people who review uploads most often raise.";
                 return;
             }
             int must = Kinds("must").Count, should = result.Count("should"), tidy = result.Count("tidy");
@@ -596,14 +596,14 @@ namespace FurysAddonChecker
                 verdict.ForeColor = look.Bad;
                 verdict.Text = "Not ready to upload: " + Many(must, "thing", "things") + " a reviewer would raise"
                     + (result.Reports.Count > 1 ? " in " + addons + " of " + result.Reports.Count + " addons" : "");
-                verdictSmall.Text = "Fix the first list, then check again. This is not a promise that an upload passes." + partly;
+                verdictSmall.Text = "My own checks, not ESOUI's. Fix the first list, then check again. This is not a promise that an upload passes." + partly;
             }
             else
             {
                 verdict.ForeColor = look.Good;
                 verdict.Text = "Nothing here that reviewers usually raise";
                 verdictSmall.Text = (should + tidy > 0 ? Many(should, "thing", "things") + " worth fixing and " + Many(tidy, "tidy note", "tidy notes") + " are left. " : "")
-                    + "Not a promise that an upload passes: a reviewer also reads what no tool can." + partly;
+                    + "My own checks, not ESOUI's. Not a promise that an upload passes: a reviewer also reads what no tool can." + partly;
             }
         }
 

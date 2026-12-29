@@ -143,6 +143,6 @@ function C.ShowGuide()
         { title = S.GUIDE_READ_TITLE, lines = { S.GUIDE_READ_1, S.GUIDE_READ_2, S.GUIDE_READ_3 } },
         { title = S.GUIDE_MEASURE_TITLE,
           lines = { S.GUIDE_MEASURE_1, S.GUIDE_MEASURE_2, S.GUIDE_MEASURE_3, S.GUIDE_MEASURE_4, S.GUIDE_MEASURE_5 } },
-        { title = S.GUIDE_LIMITS_TITLE, lines = { S.GUIDE_LIMITS_1, S.GUIDE_LIMITS_2 } },
+        { title = S.GUIDE_LIMITS_TITLE, lines = { S.GUIDE_LIMITS_1, S.GUIDE_LIMITS_2, S.OWN_CHECKS } },
     })
 end

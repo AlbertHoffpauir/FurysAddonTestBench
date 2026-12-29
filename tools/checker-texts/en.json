@@ -370,6 +370,7 @@
  "GUIDE_LIMITS_TITLE": "4. What it cannot see",
  "GUIDE_LIMITS_1": "It reads code, it does not run it. A clean list is no promise that an addon works or passes a review: try it in game.",
  "GUIDE_LIMITS_2": "Turn Fury's Addon Test Bench off in the game's addon list when you are done.",
+ "OWN_CHECKS": "My own checks, not ESOUI's.",
  "MOVED_TITLE": "The addon checker moved",
  "MOVED_TEXT": "This addon was part of Fury's Quality of Life until now, and that old one is still on. Two of them can't measure at once, so this one waits.\n\nTurn the old one off? Its settings and what it recorded are copied here first, unless this one already has its own. Then the UI reloads.",
  "MOVED_YES": "Turn it off and reload",
