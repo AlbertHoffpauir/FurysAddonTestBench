@@ -126,9 +126,10 @@ namespace FurysAddonChecker
             viewAll = Place(look.MakeButton("All findings", new Rectangle(988, 106, 112, 28), look.Normal), AnchorStyles.Top | AnchorStyles.Right,
                 "Every finding on a line of its own. Click a column's heading to sort.");
 
-            var box = Place(new Panel { Bounds = new Rectangle(310, 140, 790, 56), BackColor = look.Stripe }, TopWide);
+            var box = Place(new Panel { Bounds = new Rectangle(310, 140, 790, 74), BackColor = look.Stripe }, TopWide);
             verdict = look.MakeLabel("", new Rectangle(10, 5, 770, 24), look.Muted, look.Bold);
-            verdictSmall = look.MakeLabel("", new Rectangle(10, 30, 770, 22), look.Sub, look.Body);
+            verdictSmall = look.MakeLabel("", new Rectangle(10, 29, 770, 41), look.Sub, look.Body);
+            verdictSmall.AutoEllipsis = true;
             verdict.Anchor = verdictSmall.Anchor = TopWide;
             verdict.BackColor = verdictSmall.BackColor = Color.Transparent;
             box.Controls.Add(verdict);
@@ -136,7 +137,7 @@ namespace FurysAddonChecker
 
             results = Place(new ListView
             {
-                Bounds = new Rectangle(310, 200, 790, 392), View = View.Details, FullRowSelect = true, MultiSelect = false,
+                Bounds = new Rectangle(310, 218, 790, 374), View = View.Details, FullRowSelect = true, MultiSelect = false,
                 HideSelection = false, ShowItemToolTips = true, BackColor = look.Deep, ForeColor = look.Text, BorderStyle = BorderStyle.FixedSingle
             }, TopWide | AnchorStyles.Bottom);
             SetColumns();
