@@ -34,6 +34,8 @@ Auto Export, the Guild Toolset Calendar Helper, and the Inventory Toolset Excel 
     and to discord.com to ask when it runs out. **Forget the sign-in** deletes it and the window's Discord login.
   - Its data is in `%LOCALAPPDATA%\Fury's Guild Toolset Calendar`, not in the shared folder. Its log,
     `calendar-log.txt`, is in the shared folder and is not part of Copy details for help.
+- The **Addon Test Bench**'s checks are my own picks for good addon code. They are not made, approved or endorsed by ESOUI,
+  its moderators or ZeniMax. A clean list doesn't mean an addon will be accepted anywhere.
 - **Test without the game**, a button of the Addon Test Bench, is experimental. It runs an addon with the game closed: it logs
   in, uses the addon's settings pages, chat commands and windows, and tells what went wrong. Errors and refusals are
   proven by the run; texts that may not fit are for you to look at. It does not replace a test in the game.
