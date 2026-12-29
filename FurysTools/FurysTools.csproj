@@ -14,7 +14,7 @@
     <ApplicationIcon>icon.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- YYYY.MM.DD.XX like the addons: the Chicago date and the build of that day. The only place it is written. -->
-    <Version>2026.12.29.01</Version>
+    <Version>2026.12.29.02</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <AssemblyTitle>Fury's Tools</AssemblyTitle>
     <Product>Fury's Tools</Product>
@@ -29,7 +29,7 @@
   <ItemGroup>
     <Reference Include="Microsoft.CSharp;System.Drawing;System.IO.Compression;System.IO.Compression.FileSystem;System.Management;System.Security;System.Windows.Forms" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
-    <Compile Include="*.cs" />
+    <Compile Include="*.cs;NoGame/*.cs" />
     <Compile Include="../AddonCheckerExe/Helper.cs;../AddonCheckerExe/Look.cs;../AddonCheckerExe/MainWindow.cs" LinkBase="Bench" />
     <Compile Include="../AddonChecker/FurysAddonCheckerEngine.cs;../AddonChecker/ChecksMistakes.cs;../AddonChecker/ChecksSize.cs;../AddonChecker/ChecksTexts.cs" LinkBase="Bench" />
     <EmbeddedResource Include="../AddonChecker/rules.json" LogicalName="rules.json" />
@@ -37,6 +37,13 @@
     <EmbeddedResource Include="../AddonChecker/game-methods.txt" LogicalName="game-methods.txt" />
     <EmbeddedResource Include="../AddonChecker/game-returns.txt" LogicalName="game-returns.txt" />
     <EmbeddedResource Include="Viewer/viewer.html" LogicalName="viewer.html" />
+    <!-- The no-game test: the bench's own files as they are, unpacked when it first runs. -->
+    <EmbeddedResource Include="../bench/engine/*.lua" LogicalName="bench/engine/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../bench/world/*.lua" LogicalName="bench/world/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../bench/play/check.lua;../bench/play/default.lua;../bench/play/fit.lua;../bench/play/house.lua;../bench/play/player.lua;../bench/play/report_lines.lua;../bench/play/settings_click.lua;../bench/play/windows.lua" LogicalName="bench/play/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../bench/game.py" LogicalName="game.py" />
+    <EmbeddedResource Include="NoGame/Lua/LICENSE.txt" LogicalName="bench/lua-license.txt" />
+    <EmbeddedResource Include="NoGame/Lua/lua.exe" LogicalName="bench/lua.exe" Condition="'$(Store)' != 'true'" />
   </ItemGroup>
   <!-- The Microsoft Store version (dotnet build -p:Store=true, or Store/make_package.py): see Store/README.md. -->
   <PropertyGroup Condition="'$(Store)' == 'true'">

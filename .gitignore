@@ -10,3 +10,5 @@ FurysTools/bin/
 FurysTools/obj/
 FurysTools/out/
 bench/bin/lua.exe
+FurysTools/NoGame/Check/bin/
+FurysTools/NoGame/Check/obj/

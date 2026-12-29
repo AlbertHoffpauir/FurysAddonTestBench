@@ -16,7 +16,7 @@ namespace FurysTools
         const string Go = "go", Key = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\FurysTools";
 
         // Only these are deleted from the shared folder. Anything else in it stays, and then the folder does too.
-        static readonly string[] OwnFiles = { Choices.FileName, ToolLog.Own, SyncWindow.LogFile, AutoExport.DoneName, Calendar.LogFile };
+        static readonly string[] OwnFiles = { Choices.FileName, ToolLog.Own, SyncWindow.LogFile, AutoExport.DoneName, Calendar.LogFile, NoGameReport.FileName };
 
         // Written at every start of the copy in the shared folder, so the version is right after an update.
         public static void Register()
@@ -40,7 +40,7 @@ namespace FurysTools
         public static int Run(string step)
         {
             if (step == Go) return Remove();
-            string ask = "Remove Fury's Tools from this PC?\n\nThis turns off Auto Export and the Calendar Helper, forgets the sesh sign-in, and deletes the program, its shortcuts, choices and logs.\n\n" +
+            string ask = "Remove Fury's Tools from this PC?\n\nThis turns off Auto Export and the Calendar Helper, forgets the sesh sign-in, and deletes the program, its shortcuts, choices and logs, and what the no-game test keeps.\n\n" +
                 "Your Excel files, the character board and your Account Sync backups stay. So do your addons.";
             if (MessageBox.Show(ask, Program.Title, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return 0;
             string copy = Path.Combine(Path.GetTempPath(), "FurysTools-uninstall.exe");
@@ -61,6 +61,7 @@ namespace FurysTools
             if (AutoExport.IsOn) AutoExport.Switch(false);
             Calendar.RunByItself(false);
             Calendar.DeleteData();
+            NoGame.DeleteData();
             foreach (string file in OwnFiles) File.Delete(Path.Combine(Places.Shared, file));
             File.Delete(Shortcuts.StartMenu);
             File.Delete(Shortcuts.Desktop);

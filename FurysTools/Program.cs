@@ -1,6 +1,6 @@
 // Fury's Tools: every Windows tool for Fury's Elder Scrolls Online addons in one program.
-// It goes online when you click Check for updates (see Updater.cs) and when the Calendar Helper reads sesh (see
-// Calendar.cs), and opens a web page in your browser only when you click a button that says so.
+// It goes online when you click Check for updates (see Updater.cs), when the Calendar Helper reads sesh (see
+// Calendar.cs) and when you let the no-game test get the game's interface code (see NoGame/GameCode.cs), and opens a web page in your browser only when you click a button that says so.
 //
 // Files it writes: its own folder Documents\Elder Scrolls Online\Fury's Tools (choices and logs), and what each
 // tool makes: "ESO Characters <date>.csv" and "Fury's Character Tracker.html" in Documents\Elder Scrolls Online,
@@ -11,10 +11,12 @@
 // Toolset Calendar, and has a task there too while it runs by itself.
 // (The Microsoft Store version, STORE in the code, does without tasks, Set it up, updates of its own and the personal
 // list. See Store/README.md.)
+// The no-game test keeps its files in %LOCALAPPDATA%\Fury's Tools no-game test and its last report, "No-game test.html",
+// in the shared folder. It runs addons in a Lua of its own, lua.exe, which can't start programs or delete files.
 // Set it up adds a Start menu entry, a line in Windows' Installed apps, and a desktop shortcut if you say yes.
 //
 //   -Tool <id>          runs one tool without the main window (for a shortcut): account-sync, bench, calendar,
-//                       character-board, character-excel or inventory-excel
+//                       character-board, character-excel, inventory-excel or no-game-test
 //                       (auto-export-watch and calendar-read are what the Windows tasks start)
 //   -Uninstall          what Uninstall in Windows' Installed apps starts (see Uninstall.cs)
 //   -SelfTest <folder>  for troubleshooting: runs the exports into <folder>, opens nothing, and saves a log and

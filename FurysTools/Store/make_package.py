@@ -86,6 +86,8 @@ def main():
     with tempfile.TemporaryDirectory() as folder:
         program = build(folder)
     files = {"FurysTools.exe": program, "FurysToolsStart.exe": program}
+    with open(os.path.join(PROJECT, "NoGame", "Lua", "lua.exe"), "rb") as f:
+        files["lua.exe"] = f.read()   # the no-game test runs it; the website version carries it inside
     files.update(("Assets/%s.png" % name, logo(size)) for name, size in LOGOS.items())
     files["AppxManifest.xml"] = manifest(store_version())
     os.makedirs(out, exist_ok=True)

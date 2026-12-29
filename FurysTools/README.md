@@ -12,7 +12,7 @@ Auto Export, the Guild Toolset Calendar Helper, and the Inventory Toolset Excel 
   Helper, forgets the sesh sign-in, and deletes the program, its shortcuts, choices and logs. Your Excel files, the character board, your Account Sync backups and your
   addons stay. It works from a copy in your Temp folder, `FurysTools-uninstall.exe`, which Windows clears in time.
 - **Copy details for help** copies the version, folders, tools and newest log lines, without your Windows user name.
-- It goes online only for **Check for updates** and the **Calendar Helper**. Check for updates asks toolset.furyous.me for the newest version, and a yes
+- It goes online only for **Check for updates**, the **Calendar Helper** and the no-game test's first run. Check for updates asks toolset.furyous.me for the newest version, and a yes
   from you downloads it, checks its size and SHA-256 against the site's version file, and swaps it in. If that can't
   be done, nothing changes and it offers to open the site, where you download the same single file yourself.
 - It opens a web page only when you click a button that says so.
@@ -34,6 +34,15 @@ Auto Export, the Guild Toolset Calendar Helper, and the Inventory Toolset Excel 
     and to discord.com to ask when it runs out. **Forget the sign-in** deletes it and the window's Discord login.
   - Its data is in `%LOCALAPPDATA%\Fury's Guild Toolset Calendar`, not in the shared folder. Its log,
     `calendar-log.txt`, is in the shared folder and is not part of Copy details for help.
+- **Test without the game**, a button of the Addon Test Bench, is experimental. It runs an addon with the game closed: it logs
+  in, uses the addon's settings pages, chat commands and windows, and tells what went wrong. Errors and refusals are
+  proven by the run; texts that may not fit are for you to look at. It does not replace a test in the game.
+  - It runs the test bench in `../bench` as it is. The game's own interface code belongs to ZeniMax and is not in the
+    program: after a yes from you it comes from github.com/esoui/esoui, about 9 MB once.
+  - Its files are in `%LOCALAPPDATA%\Fury's Tools no-game test`. The last report, `No-game test.html`, is in the shared folder.
+  - The addon runs in `lua.exe`, Lua 5.1.5 from lua.org with a few changed lines. It can't start a program, load a library
+    or delete a file. `NoGame/Lua/build.py` builds it, and `NoGame/Lua/LICENSE.txt` is its license.
+  - After a change in `../bench`, `NoGame/Check/check.py` compares the two.
 - Every file it writes is listed at the top of `Program.cs`.
 - An optional personal list of other programs can sit in your own Windows app folder. See `PersonalList.cs`.
 - It needs nothing installed: it uses the .NET Framework 4.8 that Windows 10 and 11 come with.

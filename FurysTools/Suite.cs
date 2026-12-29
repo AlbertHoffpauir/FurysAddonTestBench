@@ -62,11 +62,13 @@ namespace FurysTools
             new Tool
             {
                 Id = "bench", Name = "Addon Test Bench",
-                About = "Checks addon files for mistakes and lists what to fix. It only reads them.",
+                About = "Checks addon files for mistakes and lists what to fix. It never changes them.",
                 Actions = new[]
                 {
                     new ToolAction { Id = "bench", Button = "Open", Window = () => new FurysAddonChecker.MainWindow("", "") { Text = FurysAddonChecker.Program.Title },
-                        Tip = "Opens the Test Bench in its own window." }
+                        Tip = "Opens the Test Bench in its own window." },
+                    new ToolAction { Id = "no-game-test", Button = "Test without the game", Window = () => new NoGameWindow(),
+                        Tip = "Experimental. Runs an addon with the game closed: logs in, uses its settings, chat commands and windows, and tells what went wrong." }
                 }
             },
             new Tool

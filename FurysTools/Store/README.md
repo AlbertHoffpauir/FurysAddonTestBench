@@ -16,6 +16,7 @@ number for itself. The program shows 2026.12.29.01 in both.
 | A line in Installed apps with its own uninstaller | Windows removes it, with the Calendar Helper's data |
 | Tasks in the Task Scheduler for Auto Export and the Calendar Helper | A startup entry, off until one of them is turned on, and a copy without a window for each. The list of them is in the app's own folder |
 | Calendar data in `%LOCALAPPDATA%` | Calendar data in the app's own folder |
+| `lua.exe` for the no-game test inside the program, unpacked when it first runs | `lua.exe` beside the program |
 | The optional personal list (`PersonalList.cs`) | Not in it |
 
 Choices, logs and the files the tools make are in the same places in both. `Documents\Elder Scrolls Online\Fury's Tools`
