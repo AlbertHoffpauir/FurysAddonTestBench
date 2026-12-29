@@ -106,7 +106,7 @@ namespace FurysAddonChecker
             addonList = Place(look.MakeTickList(new Rectangle(20, 138, 270, 170)), topLeft | AnchorStyles.Bottom,
                 "Every addon in the folder, A to Z. Tick the ones to check. Your ticks are kept for next time.");
             Place(look.MakeLabel("Checks:", new Rectangle(20, 316, 140, 24), look.Blue, look.Bold), BottomLeft);
-            editRules = Place(look.MakeButton("Edit my rules", new Rectangle(166, 312, 124, 26), look.Normal), BottomLeft,
+            editRules = Place(look.MakeButton("Edit my rules", new Rectangle(166, 310, 124, 28), look.Normal), BottomLeft,
                 "Opens your own rules file in Notepad. The first time it is made from a template that changes nothing until you fill it in.");
             checksList = Place(look.MakeTickList(new Rectangle(20, 342, 270, 186)), BottomLeft,
                 "The groups of rules to check. All are ticked at first. Your ticks are kept for next time.");
