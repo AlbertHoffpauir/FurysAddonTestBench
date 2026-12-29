@@ -1,4 +1,4 @@
--- Fury's Addon Checker: the recorder of the Speed view, moved here from Fury's Performance Toolset with the same
+-- Fury's Addon Test Bench: the recorder of the Speed view, moved here from Fury's Performance Toolset with the same
 -- counting. Recording: the game's own script profiler (StartScriptProfiler / StopScriptProfiler). While it runs, a
 -- tiny update runs every frame, so every frame holds at least one record and the frames can be counted for the
 -- frame rate. Nothing here runs until Record is pressed.

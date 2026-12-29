@@ -7,7 +7,7 @@
   "HELP_RECORD": "/fbench record [Sekunden] - nimmt jetzt auf (ohne Zahl so lange wie Länge unter Leistung)",
   "HELP_STOP": "/fbench stop - beendet eine Aufnahme vorzeitig",
   "HELP_RELOAD": "/fbench reload - lädt neu, misst die Ladezeit jedes Addons und nimmt dann auf, sobald du wieder in der Welt bist",
-  "HELP_OFF": "/fbench off - schaltet alles aus, was der Checker misst",
+  "HELP_OFF": "/fbench off - schaltet alles aus, was der Test Bench misst",
   "NOTHING_ON": "Gerade wird nichts gemessen.",
   "ALL_OFF_DONE": "Ausgeschaltet: %s.",
   "MEASURING": "Gemessen wird gerade: %s.",
@@ -16,7 +16,7 @@
   "TURNED_OFF": "Die Messung hat sich wie eingestellt von selbst ausgeschaltet: %s. Was sie erfasst hat, steht weiter in /fbench.",
   "START_TIP": "Eine Seite dazu, wie Fury's Addon Test Bench arbeitet.",
   "VIEW_PREFIX": "Ansicht: ",
-  "VIEW_CODE": "Code-Prüfung",
+  "VIEW_CODE": "Code-Ergebnisse",
   "VIEW_ERRORS": "Fehler",
   "VIEW_MEASURE": "Was gemessen wird",
   "VIEW_SPEED": "Leistung",
@@ -25,7 +25,7 @@
   "VIEW_TIP": "Was das Fenster zeigt.",
   "VIEW_START": "Übersicht",
   "OV_INTRO": "Klicke auf eine Zeile, um diese Ansicht zu öffnen. Mit dem Auswahlmenü Ansicht oben wechselst du jederzeit.",
-  "OV_CODE": "Was in den Dateien eines Addons zu beheben ist, mit Datei, Zeile und Grund. Zuerst liest der Windows-Helfer die Dateien.",
+  "OV_CODE": "Zeigt eine Liste dessen, was in den Dateien eines Addons zu beheben ist, wenn Ergebnisse geladen sind. Dieses Addon liest und prüft selbst keinen Code.",
   "OV_ERRORS": "Die Fehler, die Addons beim Spielen geworfen haben, mit Addon und Zeile. Schalte es unter Was gemessen wird ein.",
   "OV_SESSION": "Jeder Hänger des Spiels und was vor einem Absturz zuletzt passiert ist. Schalte es unter Was gemessen wird ein.",
   "OV_LOAD": "Wie lange jedes Addon zum Laden braucht, gemessen beim nächsten Neuladen oder Login.",
@@ -42,9 +42,9 @@
   "RULE_TIP": "Zeigt die Befunde einer Regel.",
   "SEARCH_TIP": "Findet Zeilen nach Datei, Regel, Befund oder dem, was zu tun ist.",
   "READ_NEW": "Neue Ergebnisse lesen",
-  "READ_NEW_TIP": "Nachdem du im Windows-Helfer Check gedrückt hast: lädt die Oberfläche neu, damit das Spiel die neuen Ergebnisse liest. Fragt vorher.",
+  "READ_NEW_TIP": "Lädt die Oberfläche neu, damit das Spiel neue Ergebnisse liest. Fragt vorher.",
   "READ_TITLE": "Neue Ergebnisse lesen",
-  "READ_TEXT": "Das Spiel liest die Ergebnisse des Helfers nur, wenn die Oberfläche lädt. Oberfläche jetzt neu laden?",
+  "READ_TEXT": "Das Spiel liest Ergebnisse nur, wenn die Oberfläche lädt. Oberfläche jetzt neu laden?",
   "READ_YES": "Neu laden",
   "COPY_FIX_LIST": "Korrekturliste kopieren",
   "COPY_FIX_LIST_TIP": "Die gerade gezeigten Zeilen als Korrekturliste auf Englisch, mit Tabs zwischen den Spalten, für dich oder einen KI-Assistenten. Danach folgt, was im Spiel für dieselben Addons zu sehen war: Fehler, die langsamsten Funktionen der in Leistung gezeigten Aufnahme, ein langsames Laden.",
@@ -67,14 +67,11 @@
   "FILE_LINE": "%s, Zeile %d",
   "WHY": "Warum:",
   "FIX": "Lösung:",
-  "N_MORE": "(und %s weitere: siehe Helfer)",
+  "N_MORE": "(und %s weitere, nicht aufgeführt)",
   "INFO_LINE": "%s Dateien · %s Zeilen · geprüft %s",
-  "VERSIONS": "Helfer %s · Regeln %s",
-  "NEWER_HELPER": "Helfer %s ist erschienen.",
-  "GET_IT": "Fury's Tools holen",
-  "GET_IT_TIP": "Öffnet die Seite von Fury's Tools in deinem Browser. Das Spiel fragt vorher.",
-  "EMPTY_STEPS": "Noch keine Ergebnisse.\n1. Hol dir Fury's Tools für Windows (Knopf unten) und öffne darin Addon Test Bench.\n2. Wähle ein Addon und drücke Check.\n3. Drücke zurück im Spiel auf Neue Ergebnisse lesen.",
-  "NOTHING_FOUND": "Der Helfer hat in diesen Addons nichts zu beheben gefunden.",
+  "VERSIONS": "Version %s · Regeln %s",
+  "NO_RESULTS": "Keine Code-Ergebnisse.",
+  "NOTHING_FOUND": "Die Ergebnisse nennen in diesen Addons nichts zu beheben.",
   "NOTHING_SHOWN": "Keine Befunde passen zu den Filtern.",
   "COL_ADDON": "Addon",
   "COL_TIMES": "Mal",
@@ -112,7 +109,7 @@
   "COMPARE_TIP": "Stellt eine ältere Aufnahme neben diese, damit du siehst, was eine Änderung bewirkt hat.",
   "NONE": "keine",
   "SPEED_ADDON_TIP": "Zeigt die Funktionen eines Addons oder aller Addons.",
-  "SPEED_FIX_LIST_TIP": "Eine Korrekturliste auf Englisch für das in Addon gewählte Addon, sonst für das, dessen Funktionen unter der Liste stehen: was die Code-Prüfung gefunden hat, dann die Fehler, die langsamsten Funktionen dieser Aufnahme und ein langsames Laden.",
+  "SPEED_FIX_LIST_TIP": "Eine Korrekturliste auf Englisch für das in Addon gewählte Addon, sonst für das, dessen Funktionen unter der Liste stehen: was die Code-Ergebnisse nennen, dann die Fehler, die langsamsten Funktionen dieser Aufnahme und ein langsames Laden.",
   "FIX_LIST_PICK": "Wähle zuerst ein Addon: in Addon oder in der Liste.",
   "ROWS_SEARCH_TIP": "Behält die Zeilen, die enthalten, was du eingibst.",
   "LENGTH_PREFIX": "Länge: ",
@@ -150,8 +147,8 @@
   "COL_BEFORE_TIP": "Mit Spielaufrufen in der älteren Aufnahme, auf die Länge dieser Aufnahme umgerechnet.",
   "COL_CHANGE": "Änderung",
   "COL_FUNCTION": "Funktion (Datei:Zeile)",
-  "COL_CODE_CHECK": "Code-Prüfung",
-  "LINK_TIP": "Klicke, um es in Code-Prüfung zu öffnen.",
+  "COL_CODE_CHECK": "Code-Ergebnisse",
+  "LINK_TIP": "Klicke, um es in Code-Ergebnisse zu öffnen.",
   "COL_SECOND": "Sekunde",
   "COL_FPS_TIP": "Bilder in dieser Sekunde.",
   "COL_LONGEST": "Längstes Bild",
@@ -334,16 +331,16 @@
   "SETUP_FOR": "Einrichten für:",
   "SETUP_NOTHING": "Nichts",
   "SETUP_NOTHING_TIP": "Schaltet alles aus.",
-  "SETUP_RELEASE": "Release-Prüfung",
+  "SETUP_RELEASE": "Release-Messung",
   "SETUP_RELEASE_TIP": "Fehler und Ladezeiten. Nach deinem nächsten Neuladen oder Login fragt es nach einer Aufnahme von %d Sekunden und schaltet danach alles aus.",
   "SETUP_OPTIMIZE": "Optimieren",
   "SETUP_OPTIMIZE_TIP": "Fehler. Nimm in der Ansicht Leistung auf, wann immer du bereit bist.",
   "SETUP_BUGS": "Fehlersuche",
   "SETUP_BUGS_TIP": "Fehler, Hänger und Sitzungsprotokoll, bis sie sich von selbst ausschalten.",
-  "RELEASE_SET": "Die Release-Prüfung ist eingerichtet. Lade neu oder logge dich ein: Die Ladezeit wird gemessen, dann fragt es nach einer Aufnahme von %d Sekunden.",
-  "RELEASE_TITLE": "Release-Prüfung",
+  "RELEASE_SET": "Die Release-Messung ist eingerichtet. Lade neu oder logge dich ein: Die Ladezeit wird gemessen, dann fragt es nach einer Aufnahme von %d Sekunden.",
+  "RELEASE_TITLE": "Release-Messung",
   "RELEASE_TEXT": "Die Ladezeit ist gemessen. Jetzt %d Sekunden Spiel aufnehmen? Während der Aufnahme läuft das Spiel etwa mit halber Geschwindigkeit. Ist die Aufnahme ausgezählt, schaltet sich alles aus.",
-  "RELEASE_DONE": "Release-Prüfung fertig, alles ist wieder aus. Die Ergebnisse stehen in /fbench: Fehler, Ladezeiten und Leistung.",
+  "RELEASE_DONE": "Release-Messung fertig, alles ist wieder aus. Die Ergebnisse stehen in /fbench: Fehler, Ladezeiten und Leistung.",
   "ALL_OFF": "Alles ausschalten",
   "ALL_OFF_TIP": "Schaltet jetzt jede Messung aus. Was erfasst wurde, bleibt.",
   "OFF_AFTER": "Alles wieder ausschalten nach",
@@ -354,383 +351,31 @@
   "RUNNING_NOW": "Läuft gerade: %s.",
   "NOTHING_RUNS": "Gerade läuft nichts.",
   "LOGIN_NOTE": "Solange noch etwas an ist, sagt ein kleines Pop-up beim Einloggen Bescheid.",
-  "GUIDE_INTRO": "Fury's Addon Test Bench liest die Dateien eines Addons und listet auf, was zu beheben ist, mit Datei, Zeile und Grund. Im Spiel kann es auch die Fehler fangen, die Addons werfen. Es ist für Addon-Autoren, auch für die, die ihren Code mit einem KI-Assistenten schreiben.",
-  "GUIDE_GET_TITLE": "1. Der Windows-Helfer",
-  "GUIDE_GET_1": "Das Spiel kann selbst keine Dateien lesen, darum liest sie ein kleiner Windows-Helfer. Er gehört zu Fury's Tools: Hol es mit dem Knopf im Fenster, starte es und öffne Addon Test Bench.",
-  "GUIDE_GET_2": "Wähle im Helfer deinen AddOns-Ordner, hake die zu prüfenden Addons an und drücke Check. Er liest nur Dateien und schreibt eine Ergebnisdatei in den Ordner dieses Addons.",
-  "GUIDE_READ_TITLE": "2. Die Ergebnisse im Spiel",
+  "GUIDE_INTRO": "Fury's Addon Test Bench misst Addons, während du spielst: Es fängt die Fehler, die sie werfen, nimmt auf, welches Addon die Zeit verbraucht, misst die Ladezeit jedes Addons und notiert Hänger und Abstürze. Es liest und prüft keinen Code. Es ist für Addon-Autoren, auch für die, die ihren Code mit einem KI-Assistenten schreiben.",
+  "GUIDE_GET_TITLE": "2. Code-Ergebnisse",
+  "GUIDE_GET_1": "Dieses Addon liest und prüft keinen Code. Die Seite Code-Ergebnisse zeigt eine Ergebnisliste, wenn eine geladen ist, mit den Erklärungen in der Sprache, in der sie vorliegen. Ohne Ergebnisse bleibt sie leer.",
   "GUIDE_READ_1": "Drücke Neue Ergebnisse lesen: Die Oberfläche lädt neu, und die Liste zeigt jeden Befund, zuerst Muss behoben, dann Sollte behoben und Aufräumen.",
   "GUIDE_READ_2": "Klicke auf eine Zeile, um die Codezeile zu sehen, warum sie zählt und wie du sie behebst. Korrekturliste kopieren gibt die gezeigten Zeilen als Text für dich oder einen KI-Assistenten.",
-  "GUIDE_READ_3": "Filtere nach Addon, Stufe und Regel, oder suche. Ein Update dieses Addons leert die Ergebnisse bis zum nächsten Check.",
-  "GUIDE_MEASURE_TITLE": "3. Messen im Spiel",
+  "GUIDE_READ_3": "Filtere nach Addon, Stufe und Regel, oder suche. Die letzten Ergebnisse bleiben auch nach einem Update dieses Addons, bis neuere gelesen werden.",
+  "GUIDE_MEASURE_TITLE": "1. Messen im Spiel",
   "GUIDE_MEASURE_1": "Was gemessen wird schaltet ein, was nur das Spiel beim Spielen sieht. Fehler speichert jeden Fehler, den ein Addon wirft, mit dem Addon und der Zeile, bis du sie leerst.",
   "GUIDE_MEASURE_2": "Nichts läuft, bevor du es einschaltest. Was an ist, schaltet sich nach 7 Tagen von selbst wieder aus (oder nach 1 Tag, 30 Tagen, nie), und ein kleines Pop-up beim Einloggen sagt, was noch läuft.",
   "GUIDE_MEASURE_3": "Fehler kopieren gibt sie als Text für dich oder einen KI-Assistenten. /fbench off schaltet alles auf einmal aus.",
-  "GUIDE_MEASURE_4": "Leistung nimmt auf, welches Addon und welche Funktion die Zeit verbraucht hat, nur während du aufnimmst. Ladezeiten misst beim nächsten Neuladen oder Login die Ladezeit jedes Addons. Bei einer langsamen Funktion steht, was die Code-Prüfung in ihren Zeilen gefunden hat.",
-  "GUIDE_MEASURE_5": "Hänger notiert jedes Mal, wenn das Spiel eine Sekunde oder länger steht. Sitzungsprotokoll schreibt eine Zeile pro Minute, damit du nach einem Absturz siehst, was zuletzt passiert ist und ob es ein Absturz, eine Zeitüberschreitung oder ein Rauswurf war. Einrichten für setzt die Haken für eine Release-Prüfung, das Optimieren oder eine Fehlersuche.",
-  "GUIDE_LIMITS_TITLE": "4. Was er nicht sieht",
-  "GUIDE_LIMITS_1": "Er liest Code, er führt ihn nicht aus. Eine saubere Liste verspricht nicht, dass ein Addon funktioniert oder eine Prüfung besteht: Probiere es im Spiel aus.",
+  "GUIDE_MEASURE_4": "Leistung nimmt auf, welches Addon und welche Funktion die Zeit verbraucht hat, nur während du aufnimmst. Ladezeiten misst beim nächsten Neuladen oder Login die Ladezeit jedes Addons. Bei einer langsamen Funktion steht, was die Code-Ergebnisse zu ihren Zeilen nennen.",
+  "GUIDE_MEASURE_5": "Hänger notiert jedes Mal, wenn das Spiel eine Sekunde oder länger steht. Sitzungsprotokoll schreibt eine Zeile pro Minute, damit du nach einem Absturz siehst, was zuletzt passiert ist und ob es ein Absturz, eine Zeitüberschreitung oder ein Rauswurf war. Einrichten für setzt die Haken für eine Release-Messung, das Optimieren oder eine Fehlersuche.",
+  "GUIDE_LIMITS_TITLE": "3. Was er nicht sieht",
+  "GUIDE_LIMITS_1": "Die Messungen sehen nur, was lief, während sie an waren. Kein Befund verspricht nicht, dass ein Addon funktioniert: Benutze es so, wie es deine Nutzer tun.",
   "GUIDE_LIMITS_2": "Schalte Fury's Addon Test Bench in der Liste der Erweiterungen aus, wenn du fertig bist.",
-  "OWN_CHECKS": "Meine eigenen Prüfungen, nicht die von ESOUI.",
-  "MOVED_TITLE": "Der Addon-Checker ist umgezogen",
+  "NO_CODE_CHECK": "Dieses Addon liest und prüft keinen Code.",
+  "MOVED_TITLE": "Aus Fury's Quality of Life ausgezogen",
   "MOVED_TEXT": "Dieses Addon war bisher ein Teil von Fury's Quality of Life, und das alte ist noch an. Zwei davon können nicht gleichzeitig messen, deshalb wartet dieses.\n\nDas alte ausschalten? Seine Einstellungen und Aufnahmen werden vorher hierher kopiert, außer dieses hat schon eigene. Danach lädt die Oberfläche neu.",
   "MOVED_YES": "Ausschalten und neu laden",
-  "MOVED_NOTE": "Fury's Addon Test Bench wartet: Der Addon-Checker in Fury's Quality of Life ist noch an. Gib /fbench ein, um zu wechseln.",
-  "MOVED_DONE": "Einstellungen und Aufnahmen aus dem Addon-Checker von Fury's Quality of Life wurden hierher kopiert.",
-  "VERDICT_NOT_READY": "Noch nicht bereit zum Hochladen: erst %s beheben",
-  "VERDICT_CLEAR": "Nichts, was Prüfer üblicherweise bemängeln",
+  "MOVED_NOTE": "Fury's Addon Test Bench wartet: Seine ältere Kopie in Fury's Quality of Life ist noch an. Gib /fbench ein, um zu wechseln.",
+  "MOVED_DONE": "Einstellungen und Aufnahmen aus der älteren Kopie in Fury's Quality of Life wurden hierher kopiert.",
+  "VERDICT_NOT_READY": "Erst %s beheben",
+  "VERDICT_CLEAR": "Nichts, was zuerst behoben werden muss",
   "SET_OPEN": "Test Bench öffnen",
   "SET_OPEN_TIP": "Öffnet das Fenster des Test Bench (/fbench). Alles, was er kann, und jede Auswahl ist in diesem Fenster.",
   "SET_WHERE": "Auf dieser Seite gibt es keine Einstellungen. Der Test Bench hat jede Auswahl in seinem Fenster, auf dem Reiter, zu dem sie gehört."
- },
- "rules": {
-  "manifest-game-version": {
-   "name": "Manifest: Spielversion",
-   "found": "## APIVersion enthält nicht die aktuelle Spielversion {1}.",
-   "why": "Das Spiel führt das Addon als veraltet, und Spieler müssen ein Kästchen anhaken, um es zu laden.",
-   "fix": "Setze ## APIVersion auf {1}. Im Spiel gibt /script d(GetAPIVersion()) die aktuelle Nummer aus."
-  },
-  "manifest-addon-version": {
-   "name": "Manifest: Addon-Version",
-   "found": "Es gibt keine Zeile ## AddOnVersion mit einer ganzen Zahl.",
-   "why": "Das Spiel und andere Addons erkennen an dieser ganzen Zahl, welche Kopie neuer ist.",
-   "fix": "Füge ## AddOnVersion: 1 hinzu und erhöhe die Zahl mit jeder Veröffentlichung um eins."
-  },
-  "manifest-line-long": {
-   "name": "Manifest: Zeile zu lang",
-   "found": "Diese Manifest-Zeile ist {1} Bytes lang. Die Grenze ist 301.",
-   "why": "Das Spiel schneidet ab, was über die Grenze geht, und Upload-Prüfungen melden es.",
-   "fix": "Kürze die Zeile auf 301 Bytes oder weniger."
-  },
-  "manifest-optional-version": {
-   "name": "Manifest: Mindestversion in OptionalDependsOn",
-   "found": "## OptionalDependsOn nennt eine Mindestversion: {1}.",
-   "why": "Die Upload-Prüfung von ESOUI meldet eine Mindestversion bei einer optionalen Bibliothek.",
-   "fix": "Entferne den Teil mit >=, oder verschiebe die Bibliothek nach ## DependsOn, wenn dein Addon diese Version braucht."
-  },
-  "manifest-file-missing": {
-   "name": "Manifest: aufgeführte Datei fehlt",
-   "found": "Das Manifest führt {1} auf, aber die Datei ist nicht da.",
-   "why": "Das Spiel überspringt eine aufgeführte Datei, die nicht da ist, ohne jede Meldung. Ist der Name falsch geschrieben, läuft ihr Code nie.",
-   "fix": "Füge die Datei hinzu oder entferne die Zeile aus dem Manifest. Prüfe Schreibweise und Ordner. Eine absichtlich weggelassene Datei darf aufgeführt bleiben."
-  },
-  "manifest-file-unlisted": {
-   "name": "Manifest: Datei nicht aufgeführt",
-   "found": "{1} liegt im Ordner, aber das Manifest führt die Datei nicht auf.",
-   "why": "Das Spiel lädt sie nie. Entweder ist sie übrig geblieben, oder das Manifest hat sie vergessen.",
-   "fix": "Nimm sie ins Manifest auf, wenn das Addon sie braucht. Sonst lösche sie."
-  },
-  "library-min-version": {
-   "name": "Mindestversion der Bibliothek",
-   "found": "{1} ist ohne Mindestversion genannt.",
-   "why": "Ein Spieler mit einer alten Kopie der Bibliothek bekommt Fehler statt eines klaren Hinweises, sie zu aktualisieren.",
-   "fix": "Schreibe {1}>=N, wobei N die ## AddOnVersion der Kopie ist, mit der du getestet hast."
-  },
-  "library-min-old": {
-   "name": "Mindestversion der Bibliothek zu alt",
-   "found": "{1}>={2} ist niedriger als die Kopie, die neben diesem Addon installiert ist ({3}).",
-   "why": "Spieler mit einer älteren Kopie als der, mit der du getestet hast, bekommen eventuell Fehler statt eines Hinweises zum Aktualisieren.",
-   "fix": "Erhöhe sie auf {1}>={3}, wenn du mit dieser Kopie getestet hast."
-  },
-  "global-name": {
-   "name": "Globaler Name",
-   "found": "{1} wird als globaler Name gesetzt.",
-   "why": "Globale Namen teilen sich das Spiel und alle anderen Addons. Zwei Addons, die beide {1} anlegen, machen sich gegenseitig kaputt.",
-   "fix": "Mach ihn lokal (local {1}) oder leg ihn in die eigene Tabelle deines Addons: {2}.{1}."
-  },
-  "global-unprefixed": {
-   "name": "Globaler Name ohne den Namen deines Addons",
-   "found": "{1} ist ein globaler Name, in dem der Name deines Addons nicht vorkommt.",
-   "why": "Alle Addons teilen sich eine Liste globaler Namen. Wählt ein anderes Addon auch {1}, überschreibt es deinen Wert oder du seinen.",
-   "fix": "Leg ihn in die eigene Tabelle deines Addons ({2}.{1}) oder beginne den Namen mit dem Namen deines Addons. Müssen andere Addons ihn unter diesem Namen finden, markiere die Zeile: -- check-ok global-unprefixed"
-  },
-  "global-field-function": {
-   "name": "Feld, das wie ein globaler Name aussieht",
-   "found": "{1} = function( beginnt innerhalb einer Tabelle eine Funktion über mehrere Zeilen.",
-   "why": "Der Code ist richtig. Die Upload-Prüfung von ESOUI liest einen großgeschriebenen Namen mit folgendem = function( als neue globale Funktion und meldet ihn.",
-   "fix": "Schreibe sie nach der Tabelle als function YourTable.{1}(...) ... end."
-  },
-  "no-such-game-function": {
-   "name": "Spielfunktion nicht gefunden",
-   "found": "{1} ist keine Spielfunktion, und dieses Addon legt sie nicht an.",
-   "why": "Der Aufruf scheitert mit einem Fehler, sobald diese Zeile zum ersten Mal läuft.",
-   "fix": "Vergleiche die Schreibweise mit der Funktionsliste des Spiels. Kommt sie aus einer Bibliothek, trag diese Bibliothek in ## DependsOn ein."
-  },
-  "existence-test": {
-   "name": "Test auf einen Spielnamen",
-   "found": "Hier wird getestet, ob {1} existiert. Die aktuelle Spielversion hat es.",
-   "why": "In der aktuellen Spielversion ist der Test nicht nötig, und die Upload-Prüfung von ESOUI meldet ihn. Sinnvoll ist er nur, wenn du eine Spielversion oder Plattform unterstützt, der {1} fehlt.",
-   "fix": "Entferne den Test und nutze {1} direkt. Steht er absichtlich da, markiere die Zeile: -- check-ok existence-test."
-  },
-  "or-after-call": {
-   "name": "Unnötiges or nach einem Spielaufruf",
-   "found": "{1}() liefert immer einen Wert, also greift das or {2} danach nie.",
-   "why": "Es liest sich, als könnte der Aufruf scheitern, und Upload-Prüfungen melden es.",
-   "fix": "Entferne or {2}."
-  },
-  "event-file-level": {
-   "name": "Event beim Laden registriert",
-   "found": "RegisterForEvent läuft, wenn die Datei lädt, bevor das Addon geladen ist.",
-   "why": "Im Spiel funktioniert es: Events kommen erst an, nachdem die Dateien aller Addons gelaufen sind. Die Upload-Prüfung von ESOUI meldet es trotzdem, und Prüfer möchten Events an einer Stelle sehen.",
-   "fix": "Verschiebe die Zeile in die Funktion, die EVENT_ADD_ON_LOADED behandelt."
-  },
-  "slash-file-level": {
-   "name": "Chatbefehl beim Laden gesetzt",
-   "found": "Ein Chatbefehl wird gesetzt, wenn die Datei lädt.",
-   "why": "Im Spiel funktioniert es. Die Upload-Prüfung von ESOUI meldet es, und Prüfer möchten, dass Chatbefehle gesetzt werden, sobald das Addon geladen ist.",
-   "fix": "Verschiebe die Zeile SLASH_COMMANDS[...] = ... in die Funktion, die EVENT_ADD_ON_LOADED behandelt."
-  },
-  "event-no-filter": {
-   "name": "Event ohne Filter",
-   "found": "{1} hat keinen Filter.",
-   "why": "Die Funktion läuft für jedes Event dieser Art in deiner Nähe, in einem Prüfungskampf tausende Male.",
-   "fix": "Füge direkt dahinter ein: EVENT_MANAGER:AddFilterForEvent({2}, {1}, {3}). Wähle den Filter, der zu dem passt, was die Funktion braucht."
-  },
-  "combat-result-in-lua": {
-   "name": "Kampfergebnis in Lua getestet",
-   "found": "{1} testet {2} in Lua, aber das Event hat keinen Ergebnisfilter.",
-   "why": "Die Funktion läuft für jedes Kampf-Event, nur um die meisten zu überspringen.",
-   "fix": "Registriere einmal pro benötigtem Ergebnis, jeweils unter eigenem Namen, mit AddFilterForEvent(name, EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_...)."
-  },
-  "effect-unit-in-lua": {
-   "name": "Effekt-Einheit in Lua getestet",
-   "found": "{1} testet {2} in Lua, aber das Event hat keinen Einheitenfilter.",
-   "why": "Die Funktion läuft bei jeder Effektänderung in deiner Nähe, nur um die meisten zu überspringen.",
-   "fix": "Wo es passt, füge AddFilterForEvent(name, EVENT_EFFECT_CHANGED, REGISTER_FILTER_UNIT_TAG, \"player\") oder REGISTER_FILTER_UNIT_TAG_PREFIX, \"group\" hinzu. Effekte auf Monstern haben keinen Unit-Tag."
-  },
-  "every-frame": {
-   "name": "Arbeit in jedem Frame",
-   "found": "Ein OnUpdate-Handler arbeitet in jedem Frame.",
-   "why": "Bei 100 Frames pro Sekunde sind das 100 Durchläufe pro Sekunde.",
-   "fix": "Nutze EVENT_MANAGER:RegisterForUpdate(\"<ein eindeutiger Name>\", 250, YourFunction) und entferne den OnUpdate-Handler, oder kehre früh zurück, bis genug Zeit vergangen ist."
-  },
-  "handler-in-loop": {
-   "name": "Handler in einer Schleife gesetzt",
-   "found": "SetHandler wird in einer Schleife aufgerufen.",
-   "why": "Jeder Aufruf ist langsam. Vierzig Zeilen mit je vier Handlern sind ein Ruckler beim Einloggen.",
-   "fix": "Leg die Handler in eine XML-Vorlage (ein virtuelles Control) und erzeuge die Zeilen daraus."
-  },
-  "saved-data-servers": {
-   "name": "Gespeicherte Daten für alle Server gemeinsam",
-   "found": "{1} hält einen Satz gespeicherter Daten für alle Server.",
-   "why": "Ein Spieler auf NA und EU bekommt einen Satz Einstellungen für beide, und jeder überschreibt den anderen.",
-   "fix": "Gib GetWorldName() als Profil mit: ZO_SavedVars:NewAccountWide(\"MySaved\", 1, nil, defaults, GetWorldName()). Bei einer einfachen Tabelle halte eine pro Server: MySaved[GetWorldName()]."
-  },
-  "stray-file": {
-   "name": "Fremde Datei",
-   "found": "Im Ordner liegen Dateien, die nicht zum Addon gehören: {1}.",
-   "why": "Sie werden an jeden Spieler ausgeliefert und beim Upload gemeldet.",
-   "fix": "Lösche sie oder bewahre sie außerhalb des Addon-Ordners auf, es sei denn, das Addon liefert sie absichtlich mit."
-  },
-  "picture-uncompressed": {
-   "name": "Bild nicht komprimiert",
-   "found": "Dieses Bild ist ohne Komprimierung gespeichert.",
-   "why": "Es braucht mehr Speicher und lädt langsamer, und Upload-Prüfungen melden es.",
-   "fix": "Speichere es erneut als DDS mit DXT5-Komprimierung (DXT1, wenn es keine durchsichtigen Teile hat)."
-  },
-  "language-key-missing": {
-   "name": "Text fehlt in einer Sprache",
-   "found": "{2} hat für {1} IDs, die es auf Englisch gibt, keinen Text: {3}.",
-   "why": "Spieler mit dieser Spielsprache sehen dort Englisch.",
-   "fix": "Ergänze die fehlenden IDs in {2}, übersetzt."
-  },
-  "lua-syntax": {
-   "name": "Lua-Syntaxfehler",
-   "found": "Die Datei lädt nicht: {1}",
-   "why": "Eine Datei mit Syntaxfehler lädt gar nicht, also läuft nichts von ihrem Code.",
-   "fix": "Behebe die Zeile, die in der Meldung steht. Oft fehlt direkt darüber ein end, ) oder ,."
-  },
-  "file-bom": {
-   "name": "Datei beginnt mit einer Byte-Reihenfolge-Marke",
-   "found": "Die Datei beginnt mit einer Byte-Reihenfolge-Marke (BOM), drei versteckten Bytes, die manche Editoren an den Anfang setzen.",
-   "why": "Das Spiel führt die Datei trotzdem aus. Lua-Werkzeuge außerhalb des Spiels und manche Vergleichswerkzeuge bleiben an den versteckten Bytes hängen.",
-   "fix": "Speichere die Datei als UTF-8 ohne BOM."
-  },
-  "long-comment": {
-   "name": "Langer Kommentarblock",
-   "found": "Ein Kommentarblock ist {1} Zeilen lang. Die Grenze ist {2}.",
-   "why": "Lange Kommentare veralten, und eine KI muss sie bei jeder Anfrage bezahlt mitlesen.",
-   "fix": "Behalte bis zu {2} Zeilen, die das Warum sagen. Verschiebe den Rest in eine Notizdatei außerhalb des Addons."
-  },
-  "history-comment": {
-   "name": "Verlauf in einem Kommentar",
-   "found": "Ein Kommentar enthält ein Datum, eine Version oder eine Prüfmarke.",
-   "why": "Die Versionsverwaltung hält den Verlauf fest. Im Code veraltet er und kostet Lesezeit.",
-   "fix": "Lösche den Verlaufsteil. Behalte nur, was der Code tut und warum."
-  },
-  "divider-line": {
-   "name": "Trennlinie",
-   "found": "Eine Kommentarzeile ist nur eine Trennlinie.",
-   "why": "Sie fügt Zeilen hinzu, ohne etwas zu sagen.",
-   "fix": "Lösche sie. Ein einzeiliger Kommentar, der den Abschnitt benennt, reicht."
-  },
-  "dead-code": {
-   "name": "Auskommentierter Code",
-   "found": "Ein Kommentar enthält alten Code.",
-   "why": "Toter Code verwirrt Leser und KI-Assistenten, die ihn womöglich zurückholen.",
-   "fix": "Lösche ihn. Die Versionsverwaltung bewahrt den alten Code."
-  },
-  "nested-deep": {
-   "name": "Zu tief verschachtelt",
-   "found": "{1} ist {2} Ebenen tief verschachtelt. Die Grenze ist {3}.",
-   "why": "Tiefe Verschachtelung versteckt Fehler und macht das Lesen für eine KI teurer.",
-   "fix": "Kehre früh zurück, wenn ein Test scheitert, und verschiebe den inneren Block in eine eigene lokale Funktion. Das Verhalten bleibt gleich."
-  },
-  "loop-not-lookup": {
-   "name": "Schleife statt Nachschlagetabelle",
-   "found": "Eine Schleife in einer Schleife sucht nur einen Treffer.",
-   "why": "Sie vergleicht jedes Paar, was mit wachsenden Listen langsam wird.",
-   "fix": "Bau einmal eine Nachschlagetabelle mit dem verglichenen Wert als Schlüssel und lies daraus."
-  },
-  "wide-line": {
-   "name": "Zeile zu breit",
-   "found": "Diese Zeile ist {1} Zeichen breit. Die Grenze ist {2}.",
-   "why": "Breite Zeilen sind schwer zu lesen und schwer zu prüfen.",
-   "fix": "Brich sie an einem Komma oder bei and / or um."
-  },
-  "several-statements": {
-   "name": "Mehrere Anweisungen in einer Zeile",
-   "found": "Mehrere Anweisungen sind in eine Zeile gequetscht.",
-   "why": "Das verdeckt den Ablauf, und ein Fehler zeigt auf die falsche Stelle.",
-   "fix": "Setze jede Anweisung in eine eigene Zeile."
-  },
-  "same-local-name": {
-   "name": "Gleicher lokaler Name doppelt",
-   "found": "{1} wird auf Dateiebene zweimal lokal angelegt (zuerst in Zeile {2}).",
-   "why": "Der spätere verdeckt den früheren für den Rest der Datei.",
-   "fix": "Benenne einen davon um oder nutze den ersten weiter."
-  },
-  "debug-print": {
-   "name": "Debug-Ausgabe vergessen",
-   "found": "d() schreibt eine Testzeile ins Chatfenster.",
-   "why": "Eine vom Testen übrig gebliebene Zeile erscheint im Chat jedes Spielers.",
-   "fix": "Lösche sie, wenn sie zum Testen war. Eine Meldung, die der Spieler angefordert hat, darf bleiben; CHAT_ROUTER:AddSystemMessage ist der spieleigene Weg dafür."
-  },
-  "color-by-hand": {
-   "name": "Farbcode von Hand",
-   "found": "Ein Farbcode ({1}) ist von Hand geschrieben.",
-   "why": "Von Hand im ganzen Code verteilte Farben sind schwer zu ändern und leicht falsch.",
-   "fix": "Lege die Farbe einmal mit ZO_ColorDef an und nutze ihr :Colorize(text)."
-  },
-  "own-helper": {
-   "name": "Eigene Kopie einer Spielfunktion",
-   "found": "{1} ist eine selbstgebaute Kopie einer Hilfsfunktion, die das Spiel schon hat.",
-   "why": "Die Version des Spiels ist getestet, und Leser kennen sie schon.",
-   "fix": "Nutze die des Spiels: zo_strtrim, zo_clamp, zo_round, ZO_ShallowTableCopy oder ZO_DeepTableCopy."
-  },
-  "or-after-and-call": {
-   "name": "Spielaufruf zwischen and ... or",
-   "found": "{1}() liefert immer einen Wert, aber or {2} greift trotzdem, wenn der Teil davor falsch ist.",
-   "why": "Die Zeile stimmt, doch Upload-Prüfungen halten das or für einen unnötigen Ersatzwert für {1}().",
-   "fix": "Schreibe es als if ... then ... else ... end."
-  },
-  "local-made-later": {
-   "name": "Lokaler Name über seiner Zeile benutzt",
-   "found": "{1} wird hier benutzt, aber die Datei macht den Namen erst weiter unten lokal, in Zeile {2}.",
-   "why": "An dieser Stelle ist der Name eine leere globale Variable, der Code bekommt also ohne Warnung nil.",
-   "fix": "Verschiebe local {1} über diese Funktion, oder schreibe local {1} an den Anfang der Datei und lass das Wort local in Zeile {2} weg."
-  },
-  "setting-shared-field": {
-   "name": "Zwei Einstellungen, ein gespeichertes Feld",
-   "found": "Diese Einstellung schreibt {1}, und die Einstellung in Zeile {2} auch.",
-   "why": "Wer die eine ein- oder ausschaltet, ändert auch die andere.",
-   "fix": "Gib jeder Einstellung ihr eigenes gespeichertes Feld, und übernimm den alten Wert einmal, damit Spieler behalten, was sie hatten."
-  },
-  "pairs-over-saved": {
-   "name": "pairs() über gespeicherte Variablen",
-   "found": "pairs() läuft über {1}, ein ZO_SavedVars-Objekt.",
-   "why": "Das Objekt reicht nur Lesezugriffe an die gespeicherte Tabelle weiter. pairs() sieht die Werte des Spielers darin nicht.",
-   "fix": "Lies die Felder mit ihrem Namen, oder halte deine Liste in einer Tabelle darin und gehe diese durch."
-  },
-  "same-key-twice": {
-   "name": "Gleicher Name zweimal in einer Liste",
-   "found": "{1} ist schon in Zeile {2} gesetzt. Der spätere Eintrag gilt.",
-   "why": "Der erste geht ohne Warnung verloren.",
-   "fix": "Benenne einen davon um, oder lösche den, den du nicht brauchst."
-  },
-  "timer-id-as-value": {
-   "name": "Nummer des Timers als Wert genommen",
-   "found": "zo_callLater gibt {1} die Nummer des Timers, die Funktion nimmt sie als {2}.",
-   "why": "{2} ist dann eine Zahl, die niemand übergeben wollte, und sie zählt als wahr.",
-   "fix": "Schreibe zo_callLater(function() {1}() end, ...)."
-  },
-  "text-set-while-typing": {
-   "name": "SetText in OnTextChanged",
-   "found": "{1}:SetText läuft im OnTextChanged desselben Textfelds.",
-   "why": "Das Setzen des Textes startet OnTextChanged erneut, und der Cursor springt, während der Spieler tippt.",
-   "fix": "Begrenze die Eingabe mit SetMaxInputChars oder SetTextType, oder räume den Text auf, wenn das Feld den Fokus verliert."
-  },
-  "anchor-to-middle": {
-   "name": "Eckanker mit einem Seitenanker",
-   "found": "Das Element ist an {1} und dann an {2} verankert.",
-   "why": "{2} ist die Mitte dieser Seite, legt also auch Höhe und Platz des Elements fest.",
-   "fix": "Um ein Element in die Breite zu ziehen, nimm zwei Ecken, etwa TOPLEFT und TOPRIGHT, mit demselben y-Abstand."
-  },
-  "width-in-pixels": {
-   "name": "Textbreite in Pixeln",
-   "found": "GetStringWidth wird benutzt, und diese Datei fragt nie nach der UI-Skalierung.",
-   "why": "GetStringWidth antwortet in Bildschirmpixeln. Bei jeder UI-Skalierung außer 1 ist die Breite falsch.",
-   "fix": "Teile durch GetUIGlobalScale(), oder nimm GetTextWidth() an einem Label, das den Text hat."
-  },
-  "text-cut-by-bytes": {
-   "name": "Text mitten im Buchstaben abgeschnitten",
-   "found": "string.sub schneidet diesen Text nach Bytes ab.",
-   "why": "Umlaute, kyrillische und asiatische Buchstaben brauchen 2 bis 4 Bytes. Ein Schnitt mittendrin zeigt ein kaputtes Zeichen.",
-   "fix": "Lass das Label kürzen: SetMaxLineCount(1) und SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS). Sonst schneide zwischen den Buchstaben."
-  },
-  "single-bar": {
-   "name": "Einzelnes | in einem Text",
-   "found": "In einem angezeigten Text steht ein einzelnes |.",
-   "why": "Das Spiel liest | als Anfang eines Farb- oder Bildcodes und verschluckt es, oft mit dem, was danach kommt.",
-   "fix": "Schreibe ||, um ein | zu zeigen."
-  },
-  "english-name-test": {
-   "name": "Name aus dem Spiel auf Englisch verglichen",
-   "found": "{1}() wird mit dem englischen Text \"{2}\" verglichen.",
-   "why": "{1}() antwortet in der Sprache des Spielers, also passt das nie, wenn jemand nicht auf Englisch spielt.",
-   "fix": "Vergleiche IDs, nicht Namen."
-  },
-  "text-not-translated": {
-   "name": "Text außerhalb der Sprachdateien",
-   "found": "Der Text \"{1}\" steht im Code, obwohl das Addon Sprachdateien hat.",
-   "why": "Er bleibt für jeden Spieler in dieser Sprache.",
-   "fix": "Gib ihm in jeder Sprachdatei eine Text-ID und nimm GetString(ID). In XML schreibe die ID selbst: text=\"SI_...\"."
-  },
-  "language-blank-differs": {
-   "name": "Andere Platzhalter in einer Sprache",
-   "found": "{1} füllt in {2} andere Platzhalter (<<1>>, %s) als auf Englisch.",
-   "why": "Fehlt ein Platzhalter, fehlt dem Spieler ein Name oder eine Zahl. Ein zusätzliches oder vertauschtes %s oder %d kann den Code mit einem Fehler anhalten.",
-   "fix": "Nimm dieselben Platzhalter wie im englischen Text, und %s und %d in derselben Reihenfolge."
-  },
-  "long-file": {
-   "name": "Lange Datei",
-   "found": "Die Datei hat {1} Zeilen Code. Die Grenze ist {2}.",
-   "why": "Je mehr in einer Datei steht, desto schwerer findet man die richtige Stelle, du selbst und auch eine KI, die alles lesen muss.",
-   "fix": "Teile sie auf: eine Funktion des Addons pro Datei, und das Fensterlayout getrennt von der Logik."
-  },
-  "long-function": {
-   "name": "Lange Funktion",
-   "found": "{1} hat {2} Zeilen Code. Die Grenze ist {3}.",
-   "why": "Eine lange Funktion macht mehrere Dinge, und eine Änderung an einem kann ein anderes kaputt machen.",
-   "fix": "Verschiebe jede Aufgabe in eine eigene lokale Funktion, deren Name sagt, was sie tut."
-  },
-  "libstub": {
-   "name": "Bibliothek über LibStub",
-   "found": "Hier wird eine Bibliothek über LibStub geholt.",
-   "why": "LibStub ist eingestellt. Bibliotheken legen jetzt einen eigenen globalen Namen an, und Upload-Prüfungen verlangen das.",
-   "fix": "Nenne die Bibliothek in ## DependsOn und nutze ihren globalen Namen: LibExample statt LibStub(\"LibExample\")."
-  },
-  "saved-data-by-name": {
-   "name": "Gespeicherte Daten unter dem Charakternamen",
-   "found": "ZO_SavedVars:New hält die gespeicherten Daten dieses Charakters unter seinem Namen.",
-   "why": "Wer den Charakter umbenennt, verliert dessen Einstellungen.",
-   "fix": "Nutze ZO_SavedVars:NewCharacterIdSettings mit denselben Werten: Es hält die Daten unter der Id des Charakters."
-  },
-  "timer-every-frame": {
-   "name": "Timer in jedem Frame",
-   "found": "Dieser Timer steht auf {1} ms und läuft damit in jedem Frame.",
-   "why": "Bei 100 Frames pro Sekunde sind das 100 Durchläufe pro Sekunde, solange der Timer registriert bleibt.",
-   "fix": "Gib ihm die längste Zeit, die noch reicht, für die meisten Aufgaben 250 ms oder mehr, oder reagiere stattdessen auf ein Ereignis."
-  }
  }
 }

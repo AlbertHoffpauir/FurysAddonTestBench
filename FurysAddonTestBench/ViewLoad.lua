@@ -1,4 +1,4 @@
--- Fury's Addon Checker: the Load times view, the Load view of Fury's Performance Toolset moved here. One row per addon
+-- Fury's Addon Test Bench: the Load times view, the Load view of Fury's Performance Toolset moved here. One row per addon
 -- the load stopwatch timed (LoadTimes.lua), and one for the rest of the load until you were in the world.
 
 local C = FurysAddonTestBench

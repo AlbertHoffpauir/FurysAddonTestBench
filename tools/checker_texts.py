@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
-"""Texts of Fury's Addon Checker in game (folder FurysAddonTestBench), in all 7 languages.
+"""Texts of Fury's Addon Test Bench in game (folder FurysAddonTestBench), in all 7 languages.
 
   python3 tools/checker_texts.py build    writes FurysAddonTestBench/lang/*.lua
   python3 tools/checker_texts.py check    exit 1 when a text is missing or extra, a {1} or %s differs,
                                           or a lang file is not what build writes
 
-English: tools/checker-texts/en.json (the window) and AddonChecker/rules.json (name, found, why and fix of
-each rule). Other languages: tools/checker-texts/<lang>.json = {"window": {key: text},
-"rules": {rule id: {"name", "found", "why", "fix"}}}. A new or changed rule needs all six files.
+English: tools/checker-texts/en.json. Other languages: tools/checker-texts/<lang>.json = {"window": {key: text}}.
+The addon holds no texts of code rules: the Code results page shows the texts that come with the results.
 """
 import json
 import os
@@ -16,22 +15,20 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TEXTS = os.path.join(ROOT, 'tools', 'checker-texts')
-RULES = os.path.join(ROOT, 'AddonChecker', 'rules.json')
 LANG = os.path.join(ROOT, 'FurysAddonTestBench', 'lang')
 ADDON = 'FurysAddonTestBench'
 LANGS = ['de', 'fr', 'es', 'ru', 'jp', 'zh']
 NAMES = {'de': 'German', 'fr': 'French', 'es': 'Spanish', 'ru': 'Russian', 'jp': 'Japanese', 'zh': 'Chinese'}
-FIELDS = ['name', 'found', 'why', 'fix']
 
-HEAD_EN = """-- Fury's Addon Checker: every text players see, in English. The manifest loads this file first, then
+HEAD_EN = """-- Fury's Addon Test Bench: every text players see, in English. The manifest loads this file first, then
 -- lang/$(language).lua, which replaces texts for German, French, ... lang/en.lua stays empty on purpose.
--- Made by tools/checker_texts.py on GitHub from tools/checker-texts/en.json and AddonChecker/rules.json:
--- change those and run the tool, not this file.
+-- Made by tools/checker_texts.py on GitHub from tools/checker-texts/en.json: change that and run
+-- the tool, not this file.
 """
-HEAD_TR = """-- Fury's Addon Checker: %s texts. Each line replaces the English text in lang/strings.lua.
+HEAD_TR = """-- Fury's Addon Test Bench: %s texts. Each line replaces the English text in lang/strings.lua.
 -- Made by tools/checker_texts.py on GitHub from tools/checker-texts/%s.json. Better wording is welcome.
 """
-EN_STUB = """-- Fury's Addon Checker: English needs nothing here. The English texts are in lang/strings.lua, which
+EN_STUB = """-- Fury's Addon Test Bench: English needs nothing here. The English texts are in lang/strings.lua, which
 -- the manifest loads for every language. This file only exists because the game loads lang/$(language).lua.
 """
 
@@ -41,33 +38,13 @@ def load(path):
         return json.load(f)
 
 
-def rule_key(rule_id, field):
-    return 'R_' + rule_id.upper().replace('-', '_') + '_' + field.upper()
-
-
-def in_label(text):
-    """A rule's text as a label needs it: the game reads a single | as the start of a color or picture."""
-    return text.replace('|', '||')
-
-
 def english():
     texts = dict(load(os.path.join(TEXTS, 'en.json')))
-    order = list(texts)
-    for rule in load(RULES)['rules']:
-        for field in FIELDS:
-            key = rule_key(rule['id'], field)
-            texts[key] = in_label(rule[field])
-            order.append(key)
-    return texts, order
+    return texts, list(texts)
 
 
 def translated(lang):
-    data = load(os.path.join(TEXTS, lang + '.json'))
-    texts = dict(data.get('window', {}))
-    for rule_id, fields in data.get('rules', {}).items():
-        for field, text in fields.items():
-            texts[rule_key(rule_id, field)] = in_label(text)
-    return texts
+    return dict(load(os.path.join(TEXTS, lang + '.json')).get('window', {}))
 
 
 def slots(text):
@@ -89,7 +66,7 @@ def problems(en, tr, lang):
             out.append('%s: %s has %s, English has %s' % (lang, key, slots(text), slots(en[key])))
     for key in tr:
         if key not in en:
-            out.append('%s: %s is not an English text (a rule id that is gone?)' % (lang, key))
+            out.append('%s: %s is not an English text' % (lang, key))
     return out
 
 

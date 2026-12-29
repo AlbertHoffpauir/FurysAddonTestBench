@@ -1,4 +1,4 @@
--- Fury's Addon Checker: the Overview, the first thing a new user sees. One row per view with what it does; a click
+-- Fury's Addon Test Bench: the Overview, the first thing a new user sees. One row per view with what it does; a click
 -- opens that view.
 
 local C = FurysAddonTestBench

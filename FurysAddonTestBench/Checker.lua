@@ -1,7 +1,6 @@
--- Fury's Addon Test Bench: the in-game part of the addon checker. It shows what the
--- Windows helper found in addon files (Data/Results.lua, written by the helper) and what it measures in game while
--- a switch in What is measured is on. This addon's code was written with the assistance of AI, working from my
--- designs and direction. License: PolyForm Noncommercial 1.0.0.
+-- Fury's Addon Test Bench: what it measures in game while a switch in What is measured is on, and a page that
+-- shows code results when Data/Results.lua holds some. It reads and checks no code itself. This addon's code was
+-- written with the assistance of AI, working from my designs and direction. License: PolyForm Noncommercial 1.0.0.
 
 FurysAddonTestBench = {}
 local C = FurysAddonTestBench
@@ -13,11 +12,7 @@ ZO_CreateStringId("SI_BINDING_NAME_FURYSADDONTESTBENCH_RECORD", S.BINDING_RECORD
 
 C.name = "FurysAddonTestBench"
 C.title = "Fury's Addon Test Bench"
-C.version = "2026.12.29.09"
--- The newest helper, the one inside Fury's Tools (the helper's tests hold it to AddonChecker/version.json),
--- so results from an older helper get a line that a newer one is out.
-C.NEWEST_HELPER = "1.7.3"
-C.HELPER_URL = "https://toolset.furyous.me/windows-tools/"
+C.version = "2026.12.29.10"
 
 local DAY = 86400
 -- A load that comes this many seconds or less after ReloadUI was called is that reload, not a login.
@@ -26,7 +21,7 @@ local RELOAD_GAP = 300
 local defaults = {
     welcomed = false,
     view = "start",      -- startShown: Overview was shown once, also to those who had the window before it
-    -- Code check
+    -- Code results
     addon = "all",
     level = 0,       -- 0 every level, else 1 must fix, 2 should fix, 3 tidy
     rule = "all",
@@ -50,7 +45,7 @@ local defaults = {
     loads = {},
     loadSort = { col = "ms", desc = true },
     -- Freezes and crashes (Session.lua keeps freezes and sessions, made on first use): what the view shows, and the
-    -- sort per show. releaseCheck: "armed" by Set up for > Release check, "recording" while its recording runs.
+    -- sort per show. releaseCheck: "armed" by Set up for > Release measurement, "recording" while its recording runs.
     sessionShow = "sessions",
     sessionSort = {},
 }
@@ -58,23 +53,12 @@ local defaults = {
 local sv
 function C.SV() return sv end
 
--- "1.10.0" is newer than "1.9.2": the parts are compared as numbers.
-function C.Newer(a, b)
-    local x, y = {}, {}
-    for n in string.gmatch(a or "", "%d+") do x[#x + 1] = tonumber(n) end
-    for n in string.gmatch(b or "", "%d+") do y[#y + 1] = tonumber(n) end
-    for i = 1, math.max(#x, #y) do
-        if (x[i] or 0) ~= (y[i] or 0) then return (x[i] or 0) > (y[i] or 0) end
-    end
-    return false
-end
-
 local function Readable(r)
     if type(r) == "table" and type(r.addons) == "table" then return r end
     return nil
 end
 
--- The helper's results, or nil when there are none this addon can read. With the old Quality of Life folder still
+-- The code results, or nil when there are none this addon can read. With the old Quality of Life folder still
 -- on, the newer of the two files counts. An update empties the results file, so the last results are also kept in
 -- the saved data (kept, set when the addon has loaded).
 local kept
@@ -89,25 +73,21 @@ end
 -- Text from addon files is shown as written: a single | would start a color or a picture in a label.
 function C.Shown(text) return (string.gsub(text, "|", "||")) end
 
--- A rule's text: this addon's own wording (in the game's language) when it knows the rule, else the
--- English the helper sent with the results. field = name, found, why or fix.
+-- A rule's text, which comes with the results. field = name, found, why or fix.
 function C.RuleText(id, field)
-    local key = "R_" .. string.upper((string.gsub(id or "", "%-", "_"))) .. "_" .. string.upper(field)
-    local own = rawget(S, key)
-    if own then return own end
     local r = C.Results()
     local sent = r and type(r.texts) == "table" and r.texts[id]
     return type(sent) == "table" and sent[field] and C.Shown(sent[field]) or (field == "name" and id or "")
 end
 
--- The helper's English text of a rule, for the fix list (always English, for an AI assistant).
+-- A rule's text as it came with the results, for the fix list (always English, for an AI assistant).
 function C.EnglishText(id, field)
     local r = C.Results()
     local sent = r and type(r.texts) == "table" and r.texts[id]
     return type(sent) == "table" and sent[field] or ""
 end
 
--- {1}, {2} ... in a rule's text become what the helper found (a name, a number).
+-- {1}, {2} ... in a rule's text become what was found (a name, a number).
 function C.Fill(text, args)
     return (string.gsub(text or "", "{(%d)}", function(n) return args[tonumber(n)] or "" end))
 end

@@ -1,4 +1,4 @@
--- Fury's Addon Checker: Freezes and Session record, moved here from Fury's Crash Recorder with the same rules.
+-- Fury's Addon Test Bench: Freezes and Session record, moved here from Fury's Crash Recorder with the same rules.
 -- Freezes: each stop of a second or more, and each silence of two seconds or more in a busy fight. Session record:
 -- one line a minute and the last things that happened, with a save request a minute. The game decides when it
 -- really writes, so after a crash the record ends at its last write. Nothing here runs while both switches are off,

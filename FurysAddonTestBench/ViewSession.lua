@@ -1,4 +1,4 @@
--- Fury's Addon Checker: the Freezes and crashes view. Show Freezes: every freeze the freeze catcher noted. Show
+-- Fury's Addon Test Bench: the Freezes and crashes view. Show Freezes: every freeze the freeze catcher noted. Show
 -- Sessions: the sessions Session record kept and how each one ended; the pane under the list shows the chosen one's
 -- minute lines and the last things that happened, newest first. Session.lua keeps them.
 

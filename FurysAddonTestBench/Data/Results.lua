@@ -1,1 +1,1 @@
--- Written by the Windows helper of Fury's Addon Checker when you press Check. Empty until then.
+-- The Code results page shows what this file holds. Empty until there are results.

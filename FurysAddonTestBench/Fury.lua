@@ -1,4 +1,4 @@
--- Fury's Addon Checker: its set of LibFury's shared helpers (the Fury Night look, pop-ups, chat lines,
+-- Fury's Addon Test Bench: its set of LibFury's shared helpers (the Fury Night look, pop-ups, chat lines,
 -- numbers and dates), as FurysAddonTestBench.Theme.
 
 local C = FurysAddonTestBench

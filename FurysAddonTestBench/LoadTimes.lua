@@ -1,4 +1,4 @@
--- Fury's Addon Checker: the Load times measure, the load stopwatch of Fury's Performance Toolset. At the next reload
+-- Fury's Addon Test Bench: the Load times measure, the load stopwatch of Fury's Performance Toolset. At the next reload
 -- or login, every addon that loads after this one gets the time since the addon before it: its own files plus the
 -- start-up work just before it. No recorder runs during the load. When you are in the world, the load is kept and
 -- the switch turns itself off.

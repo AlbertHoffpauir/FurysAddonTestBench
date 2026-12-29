@@ -1,4 +1,4 @@
--- Fury's Addon Checker: the What is measured view. Set up for: four buttons that tick the boxes for a kind of work.
+-- Fury's Addon Test Bench: the What is measured view. Set up for: four buttons that tick the boxes for a kind of work.
 -- One row per measure with its switch, what it catches, when it runs and what it costs; when everything turns off
 -- again by itself; what runs now.
 
@@ -27,7 +27,7 @@ local MEASURES = {
       open = "speed", tip = "M_SPEED_TIP" },
 }
 -- Set up for: which switches each button turns on (the rest go off). The line marks the one that matches the boxes,
--- none when they were changed by hand. Release check also asks for one recording after the next load.
+-- none when they were changed by hand. Release measurement also asks for one recording after the next load.
 local SETUPS = {
     { id = "nothing", text = "SETUP_NOTHING", tip = "SETUP_NOTHING_TIP", on = {} },
     { id = "release", text = "SETUP_RELEASE", tip = "SETUP_RELEASE_TIP", on = { errors = true, load = true } },
@@ -95,7 +95,7 @@ local function Matches(setup)
     return true
 end
 
--- Ticks the boxes of one Set up for button. Release check is told when it is ready to go.
+-- Ticks the boxes of one Set up for button. Release measurement is told when it is ready to go.
 function C.SetUpFor(setup)
     for id in pairs(C.measures) do C.SetOn(id, setup.on[id] == true) end
     C.SV().releaseCheck = setup.id == "release" and "armed" or nil
@@ -114,7 +114,7 @@ end
 
 function C.SetupExit() C.Theme.HideTip() end
 
--- Release check: once the next load is timed, it asks for one recording; when that is counted, everything goes off.
+-- Release measurement: once the next load is timed, it asks for one recording; when that is counted, everything goes off.
 -- Nothing records without that yes.
 function C.AskReleaseRecording()
     C.Theme.Confirm(S.RELEASE_TITLE, string.format(S.RELEASE_TEXT, RELEASE_SECONDS), S.RECORD, function()

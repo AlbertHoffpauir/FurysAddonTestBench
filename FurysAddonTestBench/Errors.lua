@@ -1,4 +1,4 @@
--- Fury's Addon Checker: the error catcher (What is measured > Errors). While it is on, every Lua error is kept in
+-- Fury's Addon Test Bench: the error catcher (What is measured > Errors). While it is on, every Lua error is kept in
 -- the saved data with the addon and the line it came from: the newest 100 different errors, until they are cleared.
 -- It only listens to the game's error event, so the game's own error pop-up shows as before.
 

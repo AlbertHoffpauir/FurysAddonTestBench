@@ -1,5 +1,5 @@
--- Fury's Addon Checker: the Code check view. It lists what the Windows helper found in addon files
--- (Data/Results.lua), with a detail pane and Copy fix list.
+-- Fury's Addon Test Bench: the Code results view. It lists the code results that Data/Results.lua holds,
+-- with a detail pane and Copy fix list.
 
 local C = FurysAddonTestBench
 local S = C.S
@@ -199,8 +199,6 @@ end
 -- Building
 local Label = C.Label
 
-local function OpenHelperPage() RequestOpenUnsafeURL(C.HELPER_URL) end
-
 function C.ReadNewResults()
     C.Theme.Confirm(S.READ_TITLE, S.READ_TEXT, S.READ_YES, function() ReloadUI("ingame") end)
 end
@@ -234,7 +232,7 @@ local function BuildBars(view)
     counts:SetAnchor(RIGHT, bar2, RIGHT, 0, 0)
     counts:SetMouseEnabled(true)
     T.Tip(counts, function() return counts:WasTruncated() and counts:GetText() or nil end)
-    -- The verdict for an upload, on a line of its own between the counts and the list.
+    -- The verdict, on a line of its own between the counts and the list.
     verdict = Label(NAME .. "Verdict", view.page, T.FONT_BODY, T.TEXT)
     verdict:SetHeight(22)
     verdict:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
@@ -294,11 +292,6 @@ local function BuildFoot(view)
     local T = C.Theme
     foot.versions = Label(NAME .. "Versions", view.page, T.FONT_SMALL, T.MUTED)
     foot.versions:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, PAD, -10)
-    foot.get = T.Button(NAME .. "Get", view.page, S.GET_IT, OpenHelperPage, S.GET_IT_TIP)
-    T.FitButton(foot.get)
-    foot.get:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -PAD, -6)
-    foot.newer = Label(NAME .. "Newer", view.page, T.FONT_SMALL, T.BLUE)
-    foot.newer:SetAnchor(RIGHT, foot.get, LEFT, -10, 0)
 end
 
 local function Layout()
@@ -313,7 +306,7 @@ local function Build(view)
     BuildList(view)
     BuildDetail(view)
     BuildFoot(view)
-    emptyNone = T.EmptyState(NAME .. "EmptyNone", view.page, S.GET_IT, OpenHelperPage, S.GET_IT_TIP)
+    emptyNone = T.EmptyState(NAME .. "EmptyNone", view.page, S.READ_NEW, C.ReadNewResults, S.READ_NEW_TIP)
     emptyNone.label:SetWidth(560)
     emptyClean = T.EmptyState(NAME .. "EmptyClean", view.page)
 end
@@ -353,7 +346,7 @@ local function FillCounts(results, rows)
     for _, row in ipairs(rows) do
         if sv.addon == "all" or row.addon == sv.addon then n[row.level] = n[row.level] + 1 end
     end
-    -- The verdict for an upload. It never says "passes": no tool can know that.
+    -- The verdict. It never says "passes": no list can know that.
     local verdictText
     if n[1] > 0 then verdictText = LevelColor(1):Colorize(string.format(S.VERDICT_NOT_READY, T.Num(n[1])))
     else verdictText = T.GOOD:Colorize(S.VERDICT_CLEAR) end
@@ -383,16 +376,9 @@ local function FillCounts(results, rows)
 end
 
 local function FillFoot(results)
-    local newer = results and C.Newer(C.NEWEST_HELPER, results.helper)
-    if results then
-        foot.versions:SetText(string.format(S.VERSIONS, tostring(results.helper or "?"), tostring(results.rules or "?"))
-            .. " · " .. S.OWN_CHECKS)
-    else
-        foot.versions:SetText(S.OWN_CHECKS)
-    end
-    foot.newer:SetText(newer and string.format(S.NEWER_HELPER, C.NEWEST_HELPER) or "")
-    foot.newer:SetHidden(not newer)
-    foot.get:SetHidden(not newer)
+    if not results then return foot.versions:SetText("") end
+    foot.versions:SetText(string.format(S.VERSIONS, tostring(results.helper or "?"), tostring(results.rules or "?"))
+        .. " · " .. S.NO_CODE_CHECK)
 end
 
 local function Filtered(rows)
@@ -432,7 +418,7 @@ local function Refresh(view)
         ShowParts(false, true)
         ShowDetail(nil)
         T.ShowEmpty(emptyClean, nil)
-        T.ShowEmpty(emptyNone, S.EMPTY_STEPS)
+        T.ShowEmpty(emptyNone, S.NO_RESULTS .. "\n" .. S.NO_CODE_CHECK)
         C.LayoutBar(view, {}, {})
         return
     end
@@ -475,7 +461,7 @@ local function Refresh(view)
     ShowDetail(chosen)
 end
 
--- Opens the Code check on one finding (a link in the Speed view): its addon at every level and rule, without a
+-- Opens the Code results on one finding (a link in the Speed view): its addon at every level and rule, without a
 -- search, with that finding chosen. link = { addon =, rule =, file =, line = }.
 function C.ShowFinding(link)
     local sv = C.SV()

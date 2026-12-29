@@ -1,4 +1,4 @@
--- Fury's Addon Checker: the Errors view. What the error catcher (Errors.lua) kept: one row per different error, with
+-- Fury's Addon Test Bench: the Errors view. What the error catcher (Errors.lua) kept: one row per different error, with
 -- the addon, file and line it came from and how often it came. The detail pane shows the error and its stack.
 
 local C = FurysAddonTestBench

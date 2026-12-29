@@ -1,4 +1,4 @@
--- Fury's Addon Checker: the window (/fbench). The View drop-down picks what it shows. Each view is a file of its
+-- Fury's Addon Test Bench: the window (/fbench). The View drop-down picks what it shows. Each view is a file of its
 -- own (ViewStart.lua, ViewCode.lua, ViewErrors.lua, ViewMeasure.lua, ViewSpeed.lua, ViewLoad.lua, ViewSession.lua): it adds itself
 -- with C.AddView and is made the first time it is shown, in its own part of the top row (view.bar) and its own page
 -- under it (view.page).
@@ -139,10 +139,9 @@ function C.ShowGuide()
     guide = guide or WINDOW_MANAGER:CreateControlFromVirtual("FurysAddonTestBench_StartHere", GuiRoot,
         "FurysAddonTestBench_StartHereTemplate")
     C.Theme.StartPage(guide, S.GUIDE_INTRO, {
-        { title = S.GUIDE_GET_TITLE, lines = { S.GUIDE_GET_1, S.GUIDE_GET_2 } },
-        { title = S.GUIDE_READ_TITLE, lines = { S.GUIDE_READ_1, S.GUIDE_READ_2, S.GUIDE_READ_3 } },
         { title = S.GUIDE_MEASURE_TITLE,
           lines = { S.GUIDE_MEASURE_1, S.GUIDE_MEASURE_2, S.GUIDE_MEASURE_3, S.GUIDE_MEASURE_4, S.GUIDE_MEASURE_5 } },
-        { title = S.GUIDE_LIMITS_TITLE, lines = { S.GUIDE_LIMITS_1, S.GUIDE_LIMITS_2, S.OWN_CHECKS } },
+        { title = S.GUIDE_GET_TITLE, lines = { S.GUIDE_GET_1, S.GUIDE_READ_1, S.GUIDE_READ_2, S.GUIDE_READ_3 } },
+        { title = S.GUIDE_LIMITS_TITLE, lines = { S.GUIDE_LIMITS_1, S.GUIDE_LIMITS_2 } },
     })
 end

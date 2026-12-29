@@ -1,6 +1,6 @@
--- Fury's Addon Checker: the Speed view, moved here from the window of Fury's Performance Toolset. Show picks Addons
+-- Fury's Addon Test Bench: the Speed view, moved here from the window of Fury's Performance Toolset. Show picks Addons
 -- (time per addon), Functions (the slowest functions) or Seconds (how smooth each second was, with a chart). The
--- chosen addon's slowest functions are in the pane under the list, each with the Code check finding on its lines.
+-- chosen addon's slowest functions are in the pane under the list, each with the code result on its lines.
 
 local C = FurysAddonTestBench
 local S = C.S
@@ -23,7 +23,7 @@ local SHOWS = { "addons", "functions", "seconds" }
 local SHOW_NAMES = { addons = "SHOW_ADDONS", functions = "SHOW_FUNCTIONS", seconds = "SHOW_SECONDS" }
 local DEFAULT_SORT = { addons = { col = "incl", desc = true }, functions = { col = "own", desc = true },
                        seconds = { col = "s", desc = false } }
--- The pane's columns: the function, where it is, its own time, its calls and the Code check finding on its lines.
+-- The pane's columns: the function, where it is, its own time, its calls and the code result on its lines.
 local FN_COLS = {
     { id = "name", flex = true },
     { id = "where", w = 220 },
@@ -107,9 +107,9 @@ end
 
 local function Title(run, key) return (run.titles and run.titles[key]) or key end
 
--- The Code check finding on a function's lines: the same addon and file, a line from where the function starts to
+-- The code result on a function's lines: the same addon and file, a line from where the function starts to
 -- where the next recorded function of that file starts, the most serious first. nil when there is none.
-local index, indexFor          -- the helper's findings: addon -> file -> { rule, level, file, line }
+local index, indexFor          -- the code results: addon -> file -> { rule, level, file, line }
 local starts, startsFor        -- the run's functions: "addon|file" -> their start lines, low to high
 
 local function Index(results)
@@ -330,7 +330,7 @@ function C.SpeedRowExit(control)
     C.Theme.HideTip()
 end
 
--- Addons: a click shows that addon's slowest functions in the pane. Functions: a click on a row with a Code check
+-- Addons: a click shows that addon's slowest functions in the pane. Functions: a click on a row with a code result
 -- finding opens that finding.
 function C.SpeedRowClick(control, button, upInside)
     if not upInside or button ~= MOUSE_BUTTON_INDEX_LEFT or not control.furyRow then return end
@@ -668,7 +668,7 @@ local function FillSummary(run)
     summary:SetText(table.concat(parts, "  ·  "))
 end
 
--- The pane: up to five of the chosen addon's slowest functions, with the Code check finding on their lines.
+-- The pane: up to five of the chosen addon's slowest functions, with the code result on their lines.
 local function FillPane(run)
     local T = C.Theme
     local key = chosenKey

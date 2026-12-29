@@ -1,4 +1,4 @@
--- Fury's Addon Checker: the texts to copy. Copy fix list = the same text as the helper's fix list (always English,
+-- Fury's Addon Test Bench: the texts to copy. Copy fix list = one line per code result (always English,
 -- tabs between the columns) for the rows the list shows now, then what was seen in game for those addons. Copy
 -- errors = the errors shown, with their stacks, with names left out. A long text comes in parts: the game's text box
 -- holds only so much.
@@ -52,7 +52,7 @@ end
 
 local function Key(name) return zo_strlower(tostring(name or "")) end
 
--- The findings the helper wrote for one addon.
+-- The code results of one addon.
 local function FindingsOf(results, addon)
     for _, a in ipairs(results and results.addons or {}) do
         if Key(a.name) == Key(addon) then return type(a.findings) == "table" and a.findings or {} end
@@ -60,7 +60,7 @@ local function FindingsOf(results, addon)
     return {}
 end
 
--- The most serious Code check finding of an addon's file on one line, for an error row.
+-- The most serious code result of an addon's file on one line, for an error row.
 local function FindingOnLine(results, addon, file, line)
     local best
     for _, f in ipairs(line > 0 and FindingsOf(results, addon) or {}) do
@@ -203,7 +203,7 @@ local function SeenLines(wanted, results, several)
     return out
 end
 
--- rows: the Code check rows to list. addons: the addon folders the list is for; the seen-in-game part covers these
+-- rows: the Code results rows to list. addons: the addon folders the list is for; the seen-in-game part covers these
 -- and the addons of the rows. "" when there is no addon to list.
 function C.FixListText(rows, addons)
     local results = C.Results()
@@ -234,13 +234,15 @@ function C.FixListText(rows, addons)
     local out = { "FIX LIST: " .. table.concat(names, ", ") }
     if #notChecked < #order then
         local when = tonumber(results.checked) and When(tonumber(results.checked)) or "?"
-        local line = string.format("Checked %s by Fury's Addon Test Bench %s, rules %s.", when,
+        local line = string.format("Code results of %s, version %s, rules %s.", when,
             tostring(results.helper or "?"), tostring(results.rules or "?"))
             .. string.format(" %d must fix, %d should fix, %d tidy.", n[1], n[2], n[3])
-        if #notChecked > 0 then line = line .. " Not checked: " .. table.concat(notChecked, ", ") .. "." end
+        if #notChecked > 0 then
+            line = line .. " No code results for: " .. table.concat(notChecked, ", ") .. "."
+        end
         out[#out + 1] = line
     else
-        out[#out + 1] = "The code was not checked by the helper yet: only what was seen in game is below."
+        out[#out + 1] = "No code results for these addons: only what was seen in game is below."
     end
     out[#out + 1] = ""
     for _, line in ipairs(INTRO) do out[#out + 1] = line end

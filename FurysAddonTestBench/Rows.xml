@@ -167,7 +167,7 @@
             <OnMouseExit>FurysAddonTestBench.SpeedBarExit(self)</OnMouseExit>
         </Texture>
 
-        <!-- One function in the pane under the Speed list: a click opens its Code check finding. -->
+        <!-- One function in the pane under the Speed list: a click opens its code result. -->
         <Control name="FurysAddonTestBench_SpeedFn" virtual="true" mouseEnabled="true">
             <Dimensions x="900" y="26" />
             <OnMouseEnter>FurysAddonTestBench.SpeedFnEnter(self)</OnMouseEnter>
@@ -325,7 +325,7 @@
             </Controls>
         </TopLevelControl>
 
-        <!-- Start here: one page on how the checker works, filled from Lua (T.StartPage in LibFury). -->
+        <!-- Start here: one page on how the Test Bench works, filled from Lua (T.StartPage in LibFury). -->
         <TopLevelControl name="FurysAddonTestBench_StartHereTemplate" virtual="true" hidden="true"
                          mouseEnabled="true" movable="true" clampedToScreen="true" tier="HIGH" level="10">
             <Dimensions x="700" y="600" />
