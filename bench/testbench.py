@@ -236,6 +236,7 @@ def with_dependencies(folders, search, optional):
 def run_step(game, folders, lang, script, saved, work, minutes=5):
     out = os.path.join(work, "report-%s-%s.lua" % (lang, os.path.basename(script or "login")))
     more = {"script": os.path.join(HERE, script)} if script else {}
+    more["cautious"] = True     # see madeUp in engine/base.lua
     if saved:
         more["saved"] = saved
     plan = game.plan(folders, lang, out, **more)

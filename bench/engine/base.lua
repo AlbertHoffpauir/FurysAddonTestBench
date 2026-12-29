@@ -88,6 +88,9 @@ local function madeUp(text)
             if seen >= 3 then break end
         end
     end
+    -- testbench.py (plan.cautious) tests addons the bench was not written for: there, a missing value anywhere in a run
+    -- that got a made-up answer earlier is not judged either. A missing function is: no game answer makes one.
+    if E.plan and E.plan.cautious and E.blindLast and not R.find(text, "attempt to call", 1, true) then return E.blindLast end
 end
 
 local function onError(message)
@@ -97,8 +100,8 @@ local function onError(message)
     if name then
         local key = R.gsub(R.gsub(text, "^.-:%d+: ", ""), "%d+", "#")
         local addon, file, line = place(text .. "\n" .. trace)
-        E.finding("madeup", "made-up answer: " .. name .. " " .. key, "The bench has no answer for " .. name .. " (called on line " .. at
-            .. ") and gave nothing back, and the code then stopped on that missing value: " .. text,
+        E.finding("madeup", "made-up answer: " .. name .. " " .. key, "The bench has no answer for " .. name .. (at and (" (called on line " .. at .. ")") or " (called earlier in the same run)")
+            .. " and made one up, and the code then stopped on a missing value: " .. text,
             { trace = shorten(trace), addon = addon, file = file, line = line })
         return message
     end
@@ -142,7 +145,7 @@ function E.call(f, ...)
     if R.type(f) ~= "function" then return end
     local n, args = R.select("#", ...), { ... }
     depth = depth + 1
-    if depth == 1 then guard(true) end
+    if depth == 1 then guard(true) E.blindLast = nil end
     local ok, a, b, c, d = R.xpcall(function() return f(R.unpack(args, 1, n)) end, onError)
     depth = depth - 1
     if depth == 0 then guard(false) end

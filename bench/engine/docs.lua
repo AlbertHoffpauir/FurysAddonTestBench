@@ -99,6 +99,26 @@ R.setmetatable(G, { __index = function(_, name)
             end
         end
     end
+    -- A function the game's own code calls and its documentation does not list (game.py: D.gameCalls). The real game
+    -- has it. What it answers is unknown: nothing, counted with the other made-up answers.
+    if D.gameCalls and D.gameCalls[name] then
+        local f = function()
+            local b = E.blind[name]
+            if not b then b = { n = 0, by = {} } E.blind[name] = b end
+            b.n = b.n + 1
+            local info = R.getinfo(2, "Sl")
+            local addon = info and E.addonOf(info.source)
+            if addon then
+                b.by[addon] = (b.by[addon] or 0) + 1
+                local lines = E.blindAt[info.source]
+                if not lines then lines = {} E.blindAt[info.source] = lines end
+                lines[info.currentline] = name
+                E.blindLast = name
+            end
+        end
+        R.rawset(G, name, f)
+        return f
+    end
     -- A name in capitals that nothing defines: a constant of the game that its documentation leaves out, or an addon's
     -- own check for another addon. Kept as a list, by who asked.
     if E.unknownNames and name:match("^[A-Z][A-Z0-9_]+$") then
@@ -143,6 +163,7 @@ local function stub(name, spec)
             local lines = E.blindAt[info.source]
             if not lines then lines = {} E.blindAt[info.source] = lines end
             lines[info.currentline] = name
+            E.blindLast = name
         end
         return R.unpack(answers, 1, n)
     end

@@ -329,6 +329,17 @@ def write_documentation(path):
         for _, p in game_files("en"):
             if p.endswith((".lua", ".xml")):
                 words.update(re.findall(r"\b[A-Z][A-Z0-9_]{3,}\b", open(p, encoding="utf-8", errors="replace").read()))
+        # game functions the game's own code calls and neither its documentation nor its Lua has (the documentation
+        # is a patch behind now and then): the real game has each of them
+        called, made = set(), set()
+        for _, p in game_files("en"):
+            if p.endswith(".lua"):
+                text = open(p, encoding="utf-8", errors="replace").read()
+                called.update(re.findall(r"(?<![.:\w])((?:Get|Is|Has|Can|Does|Are|Should|Set|Request|Convert)[A-Z][A-Za-z0-9]+)\s*\(", text))
+                made.update(re.findall(r"\b([A-Za-z_][A-Za-z0-9_]*)\s*=", text))
+                made.update(re.findall(r"function\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(", text))
+        f.write("D.gameCalls={}\n")
+        part([(n,) for n in called - made - set(api)], lambda k: "D.gameCalls[%s]=true\n" % lua(k))
         f.write("D.gameWords={}\n")
         part([(n,) for n in words], lambda k: "D.gameWords[%s]=true\n" % lua(k))
         # names the game's own code uses as a table key ([NAME] = ...): nil there would be an error at once, so in the

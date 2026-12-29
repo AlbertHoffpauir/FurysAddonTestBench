@@ -99,6 +99,23 @@ function EM:AddFilterForEvent(name, code, ...)
     return false
 end
 
+-- A control can listen too: control:RegisterForEvent(code, fn), one function per event and control. The game's own
+-- windows do nearly all their listening this way (the world map waits for EVENT_ADD_ON_LOADED on its control).
+do
+    local Control = C.methods.Control
+    local function key(control) return "control " .. R.tostring(control) end
+    function Control:RegisterForEvent(code, fn)
+        if R.type(code) ~= "number" or R.type(fn) ~= "function" then return false end
+        unregister(key(self), code)
+        local list = listeners[code]
+        if not list then list = {} listeners[code] = list end
+        list[#list + 1] = { name = key(self), fn = fn, addon = E.currentAddon() }
+        return true
+    end
+    function Control:UnregisterForEvent(code) return unregister(key(self), code) end
+    function Control:AddFilterForEvent(code, ...) return EM:AddFilterForEvent(key(self), code, ...) end
+end
+
 -- Which argument a filter looks at, per event. The world tells more (unit tags, ability ids) through E.events.filter.
 E.events.filter = {}
 local function passes(l, name, args)
