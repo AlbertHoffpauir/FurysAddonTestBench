@@ -23,7 +23,7 @@ It has three parts. Each works without the others.
 
 ## The in-game addon
 
-Copy the folder [`FurysAddonTestBench/`](FurysAddonTestBench/) into your AddOns folder. It needs [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html), which needs LibAsync, and LibAddonMenu-2.0: in Minion, search for LibFury, LibAsync and LibAddonMenu. Type `/fbench` to open it.
+Get it on [ESOUI](https://www.esoui.com/downloads/info5329-FurysAddonTestBench.html) (an alpha version), or in Minion: search for Fury's Addon Test Bench. The same files are here in [`FurysAddonTestBench/`](FurysAddonTestBench/). It needs [LibFury](https://www.esoui.com/downloads/info5161-LibFury.html), which needs LibAsync, and LibAddonMenu-2.0: in Minion, search for LibFury, LibAsync and LibAddonMenu. Type `/fbench` to open it.
 
 Nothing in it runs until you turn it on, and what is on turns off again by itself after 7 days. With every switch off it does no work while you play, and it makes no windows until you open one.
 
