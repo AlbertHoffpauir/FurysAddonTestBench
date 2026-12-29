@@ -53,6 +53,7 @@ function F.raw(top, where)
         end
     end
 end
+local letters
 function F.scan(top, where)
     F.raw(top, where)
     if not (E.realGame and E.realGame.fonts) then return 0 end
@@ -73,10 +74,18 @@ function F.scan(top, where)
                     elseif c:GetHeight() > 0 and c:GetTextHeight() > c:GetHeight() + SLACK and c:GetNumLines() > 1 then
                         what = ("runs out of its box: %q takes %d lines (%d high), the box is %d high"):format(short(text),
                             c:GetNumLines(), math.ceil(c:GetTextHeight()), math.floor(c:GetHeight()))
-                    elseif not clipped(c, top) and wr > wl and (c:GetRight() > wr + SLACK or c:GetLeft() < wl - SLACK
-                        or c:GetBottom() > wb + SLACK or c:GetTop() < wt - SLACK) and have > 0 and not insideParent(c) then
-                        what = ("sticks out of its window: %q is at %d,%d to %d,%d; the window is %d,%d to %d,%d"):format(short(text),
-                            c:GetLeft(), c:GetTop(), c:GetRight(), c:GetBottom(), wl, wt, wr, wb)
+                    elseif not clipped(c, top) and wr > wl and have > 0 and not insideParent(c) then
+                        -- where the letters are, not the label's box: a box wider than its text may hang out unseen
+                        local l, t, r, b = letters(c)
+                        -- A text wholly outside (a title or a tab row above the frame) was put there on purpose.
+                        -- (Right beside it, that is: a text far off, at the screen's corner, was never placed at all.)
+                        local NEAR = 64
+                        local outside = l and (r <= wl or l >= wr or b <= wt or t >= wb)
+                            and r >= wl - NEAR and l <= wr + NEAR and b >= wt - NEAR and t <= wb + NEAR
+                        if l and not outside and (r > wr + SLACK or l < wl - SLACK or b > wb + SLACK or t < wt - SLACK) then
+                            what = ("sticks out of its window: %q is at %d,%d to %d,%d; the window is %d,%d to %d,%d"):format(short(text),
+                                l, t, r, b, wl, wt, wr, wb)
+                        end
                     end
                     if what then
                         n = n + 1
@@ -151,7 +160,7 @@ end
 -- ---------------------------------------------------------------- text over text, text over a button
 -- Where the letters are, not the label's box: a label is often wider or higher than its text, and a wrapped text
 -- can run below its box.
-local function letters(c)
+letters = function(c)
     local tw, th = c:GetTextWidth(), c:GetTextHeight()
     if tw <= 0 or th <= 0 then return end
     local l, t, r, b = c:GetLeft(), c:GetTop(), c:GetRight(), c:GetBottom()
@@ -185,6 +194,7 @@ local function scroller(c, top)
 end
 local OVER = 4           -- interface units two parts must share each way before it counts
 local overSeen = {}
+local MANY = 12        -- more overlaps than this in one window: the layout was not followed
 
 function F.over(top, where)
     if not (E.realGame and E.realGame.fonts) then return 0 end
@@ -216,6 +226,7 @@ function F.over(top, where)
     parts = kept
     table.sort(parts, function(a, b) return a.t < b.t end)
     local n = 0
+    local found = {}
     for i, a in ipairs(parts) do
         for j = i + 1, #parts do
             local b = parts[j]
@@ -231,11 +242,18 @@ function F.over(top, where)
                     overSeen[key] = true
                     n = n + 1
                     local what = y.button and ("lies over the button %s"):format(yn) or ("lies over the text %q (%s)"):format(short(y.text), yn)
-                    E.finding("over", key, ("%s: %s %q %s; they share %d by %d."):format(where or top:GetName(), xn,
-                        short(x.text), what, math.min(a.r, b.r) - math.max(a.l, b.l), math.min(a.b, b.b) - math.max(a.t, b.t)))
+                    found[#found + 1] = { key, ("%s: %s %q %s; they share %d by %d."):format(where or top:GetName(), xn,
+                        short(x.text), what, math.min(a.r, b.r) - math.max(a.l, b.l), math.min(a.b, b.b) - math.max(a.t, b.t)) }
                 end
             end
         end
     end
+    -- Texts by the dozen on top of each other in one window: no such window ships. The bench did not follow how the
+    -- window lays out its rows (a list filled row by row from code, most often). Its own gap, told as one.
+    if #found > MANY then
+        E.finding("engine", "layout not followed " .. (where or top:GetName()), ("%s: %d texts lie over each other here, which says the bench did not follow this window's layout. Not judged."):format(where or top:GetName(), #found))
+        return 0
+    end
+    for _, f in ipairs(found) do E.finding("over", f[1], f[2]) end
     return n
 end

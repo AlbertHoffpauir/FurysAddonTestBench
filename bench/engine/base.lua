@@ -97,11 +97,19 @@ local function onError(message)
     local trace = R.traceback("", 2)
     local text = R.tostring(message)
     local name, at = madeUp(text)
+    local spot = R.match(text, "^(.-:%d+): ")
+    -- The same line failed before on a made-up answer: what it left half built fails there again when used.
+    if not name and spot and E.madeUpAt and E.madeUpAt[spot] then name = E.madeUpAt[spot] end
+    -- The game's own code checks its own state with assert; that state is the bench's work, not the addon's.
+    if not name and E.plan and E.plan.cautious and R.find(text, "^EsoUI/.-: assertion failed") then name = "the game's own state" end
     if name then
+        E.madeUpAt = E.madeUpAt or {}
+        if spot then E.madeUpAt[spot] = name end
         local key = R.gsub(R.gsub(text, "^.-:%d+: ", ""), "%d+", "#")
         local addon, file, line = place(text .. "\n" .. trace)
-        E.finding("madeup", "made-up answer: " .. name .. " " .. key, "The bench has no answer for " .. name .. (at and (" (called on line " .. at .. ")") or " (called earlier in the same run)")
-            .. " and made one up, and the code then stopped on a missing value: " .. text,
+        E.finding("madeup", "made-up answer: " .. name .. " " .. key, (name == "the game's own state" and "The game's own code stopped on a check of its own state, which the bench keeps only in part: "
+            or ("The bench has no answer for " .. name .. (at and (" (called on line " .. at .. ")") or " (called earlier)")
+            .. " and made one up, and the code then stopped on a missing value: ")) .. text,
             { trace = shorten(trace), addon = addon, file = file, line = line })
         return message
     end

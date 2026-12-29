@@ -273,7 +273,7 @@ def did(f):
 def limit(f, result):
     """A journey counted errors, and none of them is an addon's: the bench's own gaps got in the way of that step."""
     counted = f["kind"] == "fail" and (" errors while " in f["text"] or " errors when typed" in f["text"])
-    return counted and not any(x["kind"] == "error" for x in result["findings"])
+    return counted and not any(x["kind"] == "error" and not others(x) for x in result["findings"])
 
 
 TESTED, LOADED = [], []     # folder names: the addons asked for, and everything loaded
