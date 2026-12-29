@@ -1,5 +1,8 @@
 # Fury's Addon Test Bench changelog
 
+## 2026.12.29.03
+- Windows program 1.7.1: a licence file spelled LICENCE (and COPYING, NOTICE, AUTHORS, CREDITS, OFL) is a document that may ship, as LICENSE already was. It was reported as a stray file, a must fix. A font's licence has to stay beside the font.
+
 ## 2026.12.29.02
 - Alpha: the title says so. A finding that looks wrong to you is a bug in this addon; please report it with the rule name.
 - Code check: the count line was cut off when findings were left out of the list. The note on those now sits on the line below, next to the verdict.

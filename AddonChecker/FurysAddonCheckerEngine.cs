@@ -1682,6 +1682,8 @@ namespace FurysAddonChecker
         // ---- stray files and pictures
         static readonly string[] AddonKinds = { ".lua", ".xml", ".dds", ".ttf", ".otf", ".slug" };
         static readonly string[] DocKinds = { ".md", ".txt", ".markdown" };
+        // A licence has to ship with what it covers (a font's LICENCE beside the font), under either spelling.
+        static readonly string[] DocNames = { "license", "licence", "unlicense", "copying", "copyright", "notice", "authors", "credits", "contributors", "ofl", "readme", "changelog" };
 
         void StrayFiles()
         {
@@ -1698,7 +1700,8 @@ namespace FurysAddonChecker
                     if (low.EndsWith(".dds")) Picture(rel);
                     continue;
                 }
-                bool doc = name.StartsWith("license") || name.StartsWith("readme") || name.StartsWith("changelog");
+                bool doc = false;
+                foreach (string k in DocNames) if (name.StartsWith(k)) doc = true;
                 foreach (string k in DocKinds) if (low.EndsWith(k)) doc = true;
                 if (doc) docs.Add(rel); else stray.Add(rel);
             }
