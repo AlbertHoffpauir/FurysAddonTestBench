@@ -17,6 +17,9 @@ namespace FurysTools
     {
         Button update, desktop;
         bool personalHidden;   // until the window is opened again
+        string startedAs;      // the program file as it was when this window opened
+        bool restartAsked;     // once is enough: after a No the new version waits for the next start
+        System.Windows.Forms.Timer watch;
 
         partial void AddOwnButtons()
         {
@@ -36,7 +39,14 @@ namespace FurysTools
                 if (!choices.StartMenuDone) AddToStartMenu();
             }
             ShowDesktopButton();
-            if (!Testing) UpdateByItself();
+            startedAs = Updater.Stamp();
+            if (Testing) return;
+            // A tool that runs by itself can bring a new version in while this window is open.
+            watch = new System.Windows.Forms.Timer { Interval = 15000 };
+            watch.Tick += (s, e) => Guard(OfferRestart);
+            watch.Start();
+            Disposed += (s, e) => watch.Dispose();
+            UpdateByItself();
         }
 
         partial void AddFirstRows(ref int top) { if (OffersSetUp) SetUpRow(ref top); }
@@ -224,6 +234,12 @@ namespace FurysTools
         // Going online happens away from the window, so a slow connection never freezes it.
         async void CheckForUpdates()
         {
+            if (Replaced)
+            {
+                restartAsked = false;
+                Guard(OfferRestart);
+                return;
+            }
             update.Enabled = false;
             try
             {
@@ -243,7 +259,7 @@ namespace FurysTools
                 Updater.Swap();
                 if (AutoExport.Stop()) AutoExport.Resume();   // on the new version
                 Report("Updated from " + Program.Version + " to " + Program.Dated(newest.Version) + ".");
-                using (Process.Start(new ProcessStartInfo(Application.ExecutablePath) { UseShellExecute = false })) { }
+                Updater.Restart();
                 Close();
             }
             catch (UpdateProblem e) { if (!IsDisposed) Guard(() => OfferPage(e.Message)); }
@@ -275,20 +291,56 @@ namespace FurysTools
             if (on && !Testing) UpdateByItself();
         }
 
-        // Away from the window, and without a question or a message: a problem is a line in the log, and this copy
-        // works on as it is. The new version opens at the next start.
+        // Away from the window, and without a question before it: a problem is a line in the log, and this copy works
+        // on as it is. Once the new version is in place the window asks whether to restart.
         async void UpdateByItself()
         {
             if (!InPlace || !choices.UpdateByItself) return;
+            if (Replaced)
+            {
+                restartAsked = false;
+                OfferRestart();
+                return;
+            }
             try
             {
                 string version = await Task.Run(() => Updater.ByItself(false));
                 if (IsDisposed || version == null) return;
                 if (AutoExport.Stop()) AutoExport.Resume();   // on the new version
-                Report("Updated by itself from " + Program.Version + " to " + version + ". The new version opens the next time you start Fury's Tools.");
+                Report("Updated by itself from " + Program.Version + " to " + version + ".");
+                OfferRestart();
             }
             catch (UpdateProblem e) { if (!IsDisposed) Report("No update by itself: " + e.Message); }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { if (!IsDisposed) Report("No update by itself: " + ShowPath(e.Message)); }
+        }
+
+        // True once a newer program file has taken the place of the one this window runs from.
+        bool Replaced
+        {
+            get
+            {
+                string now = Updater.Stamp();
+                return now != null && startedAs != null && now != startedAs;
+            }
+        }
+
+        // Asked once the window is free: the timer comes back while another question or a file picker is open, and a
+        // tool that makes a file keeps the window busy until it is done. Windows that tools opened are programs of
+        // their own and stay as they are.
+        void OfferRestart()
+        {
+            if (restartAsked || IsDisposed || !CanFocus || !Replaced) return;
+            restartAsked = true;
+            string version = Updater.InPlaceVersion();
+            string ask = (version == null ? "A newer version of Fury's Tools is ready." : "Fury's Tools was updated to " + version + ".") +
+                "\n\nRestart it now?\n\nWith No this window stays as it is, and the new version opens the next time you start Fury's Tools.";
+            if (MessageBox.Show(this, ask, Program.Title, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            {
+                Report("The new version opens the next time you start Fury's Tools.");
+                return;
+            }
+            Updater.Restart();
+            Close();
         }
 
         // When it can't update itself, the player downloads the same single file by hand.

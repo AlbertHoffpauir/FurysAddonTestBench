@@ -28,6 +28,7 @@ namespace FurysTools
         readonly ToolTip tip;
         Panel list;
         TextBox logBox;
+        string shown;   // what the rows said when the list was last built
 
         bool Testing { get { return selfTest != ""; } }
 
@@ -37,6 +38,7 @@ namespace FurysTools
             tip = look.MakeTip();
             BuildWindow();
             Shown += (s, e) => Guard(Open);
+            Activated += (s, e) => Refill();
         }
 
         // ---- the fixed parts, laid out at 900 x 700 ----
@@ -114,6 +116,23 @@ namespace FurysTools
             list.ResumeLayout(true);
             list.AutoScrollPosition = new Point(0, scrolled);
             list.Invalidate();   // nothing of the old rows stays on screen, least of all of a hidden section
+            shown = RowState();
+        }
+
+        // What the rows say depends on things a tool's own window can change, such as Run by itself. Coming back to
+        // this window, or closing the tool's window, builds the list again when any of that is different now.
+        string RowState()
+        {
+            return string.Join("|", Suite.Tools.Select(t => (IsOn(t) ? "on" : "off") + (t.AddonMissing ? " missing" : "") + t.Note()));
+        }
+
+        void Refill()
+        {
+            if (shown == null || Testing || IsDisposed) return;
+            string now;
+            try { now = RowState(); }
+            catch (Exception) { return; }   // the next click on a row says what is wrong
+            if (now != shown) Later(FillList);
         }
 
         bool IsOn(Tool t) { return t.IsOnNow != null ? t.IsOnNow() : choices.On.Contains(t.Id); }
@@ -200,7 +219,15 @@ namespace FurysTools
         {
             if (a.Window != null)
             {
-                using (Process.Start(new ProcessStartInfo(Application.ExecutablePath, "-Tool " + a.Id) { UseShellExecute = false })) { }
+                // The tool's window is a program of its own. When it closes, the rows here are looked at again.
+                Process window = Process.Start(new ProcessStartInfo(Application.ExecutablePath, "-Tool " + a.Id) { UseShellExecute = false });
+                window.EnableRaisingEvents = true;
+                window.Exited += (s, e) =>
+                {
+                    window.Dispose();
+                    try { BeginInvoke(new Action(Refill)); }
+                    catch (InvalidOperationException) { }   // this window closed first
+                };
                 Report(t.Name + " opened.");
                 return;
             }

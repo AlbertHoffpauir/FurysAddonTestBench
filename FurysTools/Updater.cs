@@ -7,6 +7,7 @@
 // A download is used only if its size and SHA-256 are the ones in that file.
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Net;
@@ -163,6 +164,35 @@ namespace FurysTools
                 TryDelete(NewFile);
                 throw new UpdateProblem("Windows didn't let the new version take this one's place.", e);
             }
+        }
+
+        // What the program file looks like now. The window keeps the answer from when it opened, so it notices when a
+        // newer version takes this one's place, whoever put it there. Null while the file is being swapped.
+        public static string Stamp()
+        {
+            try
+            {
+                var file = new FileInfo(Exe);
+                return file.Exists ? file.Length + " " + file.LastWriteTimeUtc.Ticks : null;
+            }
+            catch (IOException) { return null; }
+            catch (UnauthorizedAccessException) { return null; }
+        }
+
+        // The version of the program file that is in place now, or null when Windows doesn't say.
+        public static string InPlaceVersion()
+        {
+            try
+            {
+                Version v;
+                return Version.TryParse(FileVersionInfo.GetVersionInfo(Exe).FileVersion, out v) && v.Revision >= 0 ? Program.Dated(v) : null;
+            }
+            catch (IOException) { return null; }
+        }
+
+        public static void Restart()
+        {
+            using (Process.Start(new ProcessStartInfo(Exe) { UseShellExecute = false })) { }
         }
 
         // The version before the last update stays until it is no longer running.
