@@ -5,6 +5,7 @@ namespace FurysAddonChecker
     static class Program
     {
         public const string Title = "Fury's Addon Test Bench";
+        // The checker's own number. The in-game addon compares it to tell when newer checks are out, and fix lists show it.
         public const string Version = "1.7.3";
     }
 }

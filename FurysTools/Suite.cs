@@ -65,7 +65,7 @@ namespace FurysTools
                 About = "Checks addon files for mistakes and lists what to fix. It only reads them.",
                 Actions = new[]
                 {
-                    new ToolAction { Id = "bench", Button = "Open", Window = () => new FurysAddonChecker.MainWindow("", ""),
+                    new ToolAction { Id = "bench", Button = "Open", Window = () => new FurysAddonChecker.MainWindow("", "") { Text = FurysAddonChecker.Program.Title },
                         Tip = "Opens the Test Bench in its own window." }
                 }
             },

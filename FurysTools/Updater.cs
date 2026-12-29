@@ -1,7 +1,7 @@
 // Updates: reads the newest version from toolset.furyous.me, downloads it, checks it and puts it in this program's place.
 // Nothing here runs until the player clicks Check for updates, and nothing is replaced until they say yes.
 //
-// The site has FurysTools.exe and, beside it, FurysTools.json: {"version": "0.2.0", "size": 123, "sha256": "..."}.
+// The site has FurysTools.exe and, beside it, FurysTools.json: {"version": "2026.12.29.01", "size": 123, "sha256": "..."}.
 // A download is used only if its size and SHA-256 are the ones in that file.
 using System;
 using System.Collections.Generic;
@@ -40,7 +40,7 @@ namespace FurysTools
                     Size = Convert.ToInt64(d["size"], CultureInfo.InvariantCulture),
                     Sha256 = (string)d["sha256"]
                 };
-                if (r.Sha256.Length == 64 && r.Size > 0) return r;
+                if (r.Sha256.Length == 64 && r.Size > 0 && r.Version.Revision >= 0) return r;
             }
             catch (Exception) { }   // every kind of broken file ends in the same message
             throw new UpdateProblem("The version file on toolset.furyous.me can't be read right now.");

@@ -2,7 +2,10 @@
 
 The same program from the same source, packed as an `.msix`. In the Store since 1.0.0, December 28, 2026.
 
-    python3 Store/make_package.py 1.0.2 out
+    python3 Store/make_package.py out
+
+The version comes from `FurysTools.csproj`. 2026.12.29.01 is 2026.12.2901.0 for the Store, because it keeps the fourth
+number for itself. The program shows 2026.12.29.01 in both.
 
 `FurysTools.csproj` leaves out the files the Store version doesn't need and adds the ones in this folder:
 

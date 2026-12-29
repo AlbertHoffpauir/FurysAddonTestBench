@@ -20,6 +20,7 @@
 //   -SelfTest <folder>  for troubleshooting: runs the exports into <folder>, opens nothing, and saves a log and
 //                       pictures of the window there
 using System;
+using System.Globalization;
 using System.IO;
 using System.Windows.Forms;
 
@@ -28,7 +29,13 @@ namespace FurysTools
     static class Program
     {
         public const string Title = "Fury's Tools";
-        public static readonly string Version = typeof(Program).Assembly.GetName().Version.ToString(3);
+        public static readonly string Version = Dated(typeof(Program).Assembly.GetName().Version);
+
+        // Versions look like the addons': 2026.12.29.01. Windows drops the zeros in front, so they are put back here.
+        public static string Dated(Version v)
+        {
+            return string.Format(CultureInfo.InvariantCulture, "{0}.{1:00}.{2:00}.{3:00}", v.Major, v.Minor, v.Build, v.Revision);
+        }
 
         [STAThread]
         static int Main(string[] args)

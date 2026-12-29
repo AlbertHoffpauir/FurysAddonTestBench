@@ -237,14 +237,14 @@ namespace FurysTools
                     Report("You have the newest version, " + Program.Version + ".");
                     return;
                 }
-                string ask = "Version " + newest.Version + " is out. You have " + Program.Version + ".\n\nUpdate now? Fury's Tools closes and opens again.";
+                string ask = "Version " + Program.Dated(newest.Version) + " is out. You have " + Program.Version + ".\n\nUpdate now? Fury's Tools closes and opens again.";
                 if (MessageBox.Show(this, ask, Program.Title, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return;
-                Say("Downloading version " + newest.Version + "...");
+                Say("Downloading version " + Program.Dated(newest.Version) + "...");
                 await Task.Run(() => Updater.Download(newest));
                 if (IsDisposed) return;
                 Updater.Swap();
                 if (AutoExport.Stop()) AutoExport.Resume();   // on the new version
-                Report("Updated from " + Program.Version + " to " + newest.Version + ".");
+                Report("Updated from " + Program.Version + " to " + Program.Dated(newest.Version) + ".");
                 using (Process.Start(new ProcessStartInfo(Application.ExecutablePath) { UseShellExecute = false })) { }
                 Close();
             }

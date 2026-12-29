@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the Microsoft Store version of Fury's Tools and packs it as an .msix, on any system.
 
-    python3 make_package.py 1.0.0 <output folder>
+    python3 make_package.py <output folder>
 
 Needs the .NET SDK 8 or newer and ImageMagick. The package is not signed: the Store signs it after certification.
 An .msix is a zip file with a manifest and a list of SHA-256 hashes, one for every 64 KB of each file.
@@ -31,8 +31,8 @@ TYPES = (
 )
 
 
-def build(version, folder):
-    subprocess.run(["dotnet", "build", PROJECT, "-c", "Release", "-p:Store=true", "-p:Version=" + version, "-o", folder, "-v", "q", "--nologo"],
+def build(folder):
+    subprocess.run(["dotnet", "build", PROJECT, "-c", "Release", "-p:Store=true", "-o", folder, "-v", "q", "--nologo"],
                    check=True)
     with open(os.path.join(folder, "FurysTools.exe"), "rb") as f:
         return f.read()
@@ -43,10 +43,17 @@ def logo(size):
     return subprocess.run(command, check=True, stdout=subprocess.PIPE).stdout
 
 
+def store_version():
+    """The program's 2026.12.29.01 as 2026.12.2901.0: the Store keeps the fourth number for itself and wants a 0 there."""
+    with open(os.path.join(PROJECT, "FurysTools.csproj"), encoding="utf-8") as f:
+        year, month, day, build_of_day = re.search(r"<Version>(\d{4})\.(\d\d)\.(\d\d)\.(\d\d)</Version>", f.read()).groups()
+    return "%s.%d.%d.0" % (year, int(month), int(day + build_of_day))
+
+
 def manifest(version):
     with open(os.path.join(HERE, "AppxManifest.xml"), encoding="utf-8") as f:
         text = f.read()
-    return text.replace('Version="0.0.0.0"', 'Version="%s.0"' % version).encode("utf-8")
+    return text.replace('Version="0.0.0.0"', 'Version="%s"' % version).encode("utf-8")
 
 
 def block_map(files):
@@ -73,18 +80,18 @@ def pack(files, target):
 
 
 def main():
-    if len(sys.argv) != 3 or not re.fullmatch(r"[1-9]\d*\.\d+\.\d+", sys.argv[1]):
+    if len(sys.argv) != 2:
         sys.exit(__doc__)
-    version, out = sys.argv[1:]
+    out = sys.argv[1]
     with tempfile.TemporaryDirectory() as folder:
-        program = build(version, folder)
+        program = build(folder)
     files = {"FurysTools.exe": program, "FurysToolsStart.exe": program}
     files.update(("Assets/%s.png" % name, logo(size)) for name, size in LOGOS.items())
-    files["AppxManifest.xml"] = manifest(version)
+    files["AppxManifest.xml"] = manifest(store_version())
     os.makedirs(out, exist_ok=True)
     target = os.path.join(out, "FurysTools-Store.msix")
     pack(files, target)
-    print(target, os.path.getsize(target), "bytes")
+    print(target, store_version(), os.path.getsize(target), "bytes")
 
 
 if __name__ == "__main__":
