@@ -240,6 +240,8 @@ local function BuildBars(view)
     verdict:SetAnchor(TOPRIGHT, bar2, BOTTOMRIGHT, 0, 2)
     verdict:SetMouseEnabled(true)
     T.Tip(verdict, function() return verdict:WasTruncated() and verdict:GetText() or nil end)
+    verdict:SetMouseEnabled(true)
+    T.Tip(verdict, function() return verdict:WasTruncated() and verdict:GetText() or nil end)
 end
 
 local function BuildList(view)
@@ -352,8 +354,9 @@ local function FillCounts(results, rows)
         if sv.addon == "all" or row.addon == sv.addon then n[row.level] = n[row.level] + 1 end
     end
     -- The verdict for an upload. It never says "passes": no tool can know that.
-    if n[1] > 0 then verdict:SetText(LevelColor(1):Colorize(string.format(S.VERDICT_NOT_READY, T.Num(n[1]))))
-    else verdict:SetText(T.GOOD:Colorize(S.VERDICT_CLEAR)) end
+    local verdictText
+    if n[1] > 0 then verdictText = LevelColor(1):Colorize(string.format(S.VERDICT_NOT_READY, T.Num(n[1])))
+    else verdictText = T.GOOD:Colorize(S.VERDICT_CLEAR) end
     local parts = {}
     for level = 1, 3 do
         parts[level] = LevelColor(level):Colorize(string.format(S[COUNT_KEYS[level]], T.Num(n[level])))
@@ -369,8 +372,12 @@ local function FillCounts(results, rows)
     end
     if onPurpose > 0 then parts[4] = T.MUTED:Colorize(string.format(S.N_ON_PURPOSE, T.Num(onPurpose))) end
     local text = table.concat(parts, "  ·  ")
-    if more > 0 then text = text .. "  " .. T.MUTED:Colorize(string.format(S.N_MORE, T.Num(more))) end
+    -- The note on findings left out goes on the verdict's line, which has the whole width; the counts must fit theirs.
+    if more > 0 then
+        verdictText = verdictText .. "   " .. T.MUTED:Colorize(string.format(S.N_MORE, T.Num(more)))
+    end
     counts:SetText(text)
+    verdict:SetText(verdictText)
     local when = tonumber(results.checked) and T.DateTime(tonumber(results.checked)) or "?"
     info:SetText(string.format(S.INFO_LINE, T.Num(files), T.Num(lines), when))
 end

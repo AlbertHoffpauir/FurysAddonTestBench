@@ -1,5 +1,9 @@
 # Fury's Addon Test Bench changelog
 
+## 2026.12.29.02
+- Alpha: the title says so. A finding that looks wrong to you is a bug in this addon; please report it with the rule name.
+- Code check: the count line was cut off when findings were left out of the list. The note on those now sits on the line below, next to the verdict.
+
 ## 2026.12.29.01
 - Windows program 1.7.0, rules 1.4.0. The code check was run against several hundred addon versions and every kind of wrong report found was fixed.
 - The 13 style rules (line width, comment habits, long functions and files, and the like) are now switched off unless your own rules file switches them on. They are matters of taste, not faults.
