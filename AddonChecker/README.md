@@ -10,7 +10,7 @@ It is the Windows part of [Fury's Addon Test Bench](../README.md), and works on 
 
 **AI disclosure:** This helper's code was written with the assistance of AI, working from my designs and direction. I test every release before it goes up, and I maintain it. Please report problems here on GitHub.
 
-Version 1.7.3, a public test version. Rules 1.5.0, for game version 101051.
+Version 1.7.4, a public test version. Rules 1.6.0, for game version 101051.
 
 ## Get it
 
@@ -98,6 +98,7 @@ Tabs separate the columns. Paste the list into an AI assistant as it is: the lin
 | Game function names | `or-after-call` | Tidy | Needless or after a game call |
 | Global names | `global-field-function` | Tidy | Field that reads as a global |
 | Global names | `global-name` | Must fix | Global name |
+| Global names | `global-short-prefix` | Should fix | Short prefix in place of your addon's name |
 | Global names | `global-unprefixed` | Should fix | Global name without your addon's name |
 | Languages | `english-name-test` | Should fix | Game name compared in English |
 | Languages | `language-blank-differs` | Should fix | Different blanks in a language |

@@ -115,7 +115,8 @@
       ["manifest-file-missing", "ManifestBad.txt", 9],
       ["manifest-file-unlisted", "ManifestBad.txt", 0]
     ] },
-    {"addon": "MyAddonHelper", "note": "global names that are the addon's own name in another spelling", "hits": [
+    {"addon": "MyAddonHelper", "note": "global names that are the addon's own name in another spelling; its capitals MAH count as a short prefix, once", "hits": [
+      ["global-short-prefix", "MyAddonHelper.lua", 3, "should"],
       ["global-name", "MyAddonHelper.lua", 12, "must"]
     ] },
     {"addon": "OldHabits", "note": "LibStub, saved data by character name, a timer on every frame; and their near misses", "hits": [
@@ -163,7 +164,8 @@
       ["color-by-hand", "UserRules.lua", 10, "tidy"],
       ["nested-deep", "UserRules.lua", 11, "tidy"]
     ] },
-    {"addon": "QuietChecks", "note": "what veteran addons do on purpose stays quiet; seven real findings stay", "levels": {"must": 1, "should": 4, "tidy": 2}, "hits": [
+    {"addon": "QuietChecks", "note": "what veteran addons do on purpose stays quiet; eight real findings stay, one of them the short prefix QC_", "levels": {"must": 1, "should": 5, "tidy": 2}, "hits": [
+      ["global-short-prefix", "QuietChecks.lua", 4, "should"],
       ["global-unprefixed", "QuietChecks.lua", 9, "should"],
       ["global-name", "QuietChecks.lua", 10, "must"],
       ["saved-data-servers", "QuietChecks.lua", 21, "should"],

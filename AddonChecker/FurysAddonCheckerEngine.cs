@@ -2272,6 +2272,10 @@ namespace FurysAddonChecker
             }
             var unknown = new List<string>();
             var leaked = new List<KeyValuePair<LuaFile, Ref>>();
+            // A few letters in place of the addon's name (FC_ for FurysCommand): prefix -> how many names, and the first one.
+            var shortCount = new Dictionary<string, int>(StringComparer.Ordinal);
+            var shortFirst = new Dictionary<string, KeyValuePair<LuaFile, Ref>>(StringComparer.Ordinal);
+            var shortSeen = new Words();
             var written = new Words();   // one finding for a global name in the whole addon: MyTable = MyTable or {} in every file is one choice, not ten
             foreach (LuaFile f in addon.Lua)
             {
@@ -2282,7 +2286,14 @@ namespace FurysAddonChecker
                 {
                     if (r.Write)
                     {
-                        if (written.Has(r.Name) || GlobalAllowed(r.Name, svNames)) continue;
+                        if (written.Has(r.Name)) continue;
+                        if (GlobalAllowed(r.Name, svNames))
+                        {
+                            string shortHead = shortSeen.Has(r.Name) ? null : ShortOwnPrefix(r.Name, svNames);
+                            if (shortHead != null && !LeavesAtOnce(f)) NoteShort(shortCount, shortFirst, shortHead, f, r);
+                            shortSeen.Add(r.Name);
+                            continue;
+                        }
                         written.Add(r.Name);
                         leaked.Add(new KeyValuePair<LuaFile, Ref>(f, r));
                         continue;
@@ -2315,7 +2326,12 @@ namespace FurysAddonChecker
             foreach (var kv in leaked)
             {
                 string head = FamilyHead(kv.Value.Name);
-                if (head != null && family[head] >= 3) continue;
+                if (head != null && family[head] >= 3)
+                {
+                    // A family is the addon's chosen namespace, but a head of up to four letters is easy to share.
+                    if (head.Length <= 4 && !LeavesAtOnce(kv.Key)) NoteShort(shortCount, shortFirst, head, kv.Key, kv.Value);
+                    continue;
+                }
                 // A library's functions are what other addons call: a long name declared as a function at the left
                 // edge of a file of an addon marked ## IsLibrary: true is its public door, made global on purpose.
                 // A test file that leaves at once outside its test runner never sets its names in the game.
@@ -2328,6 +2344,11 @@ namespace FurysAddonChecker
                 bool everyday = char.IsLower(leakedName[0]) || leakedName[0] == '_' || Game.Names.Has(leakedName) || LuaNames.Has(leakedName)
                     || EverydayName.IsMatch(leakedName) || leakedName.StartsWith("ZO_", StringComparison.Ordinal);
                 Add(everyday ? "global-name" : "global-unprefixed", kv.Key.Rel, kv.Value.Line, kv.Key.Lines[kv.Value.Line - 1], leakedName, addon.Stem.Length > 0 ? addon.Stem : "MyAddon");
+            }
+            foreach (var kv in shortFirst)
+            {
+                Add("global-short-prefix", kv.Value.Key.Rel, kv.Value.Value.Line, kv.Value.Key.Lines[kv.Value.Value.Line - 1], kv.Key,
+                    shortCount[kv.Key].ToString(), addon.Stem.Length > 0 ? addon.Stem : "MyAddon");
             }
             if (unknown.Count == 0 || !Rules.On("no-such-game-function")) return;
             unknown.Sort(StringComparer.Ordinal);
@@ -2443,6 +2464,35 @@ namespace FurysAddonChecker
                 var t = prev; prev = cur; cur = t;
             }
             return prev[b.Length];
+        }
+
+        static void NoteShort(Dictionary<string, int> count, Dictionary<string, KeyValuePair<LuaFile, Ref>> first, string head, LuaFile f, Ref r)
+        {
+            int n;
+            count.TryGetValue(head, out n);
+            count[head] = n + 1;
+            if (n == 0) first[head] = new KeyValuePair<LuaFile, Ref>(f, r);
+        }
+
+        // The capitals an addon uses in place of its name (MA_ or MAH for MyAddonHelper), for a name GlobalAllowed
+        // accepts only because of them. null when the name holds the addon's name, or is accepted for another reason.
+        string ShortOwnPrefix(string name, Words svNames)
+        {
+            if (svNames.Has(name) || Game.Names.Has(name) || Rules.AllowedGlobal(name)) return null;
+            if (name.StartsWith("SI_") || name.StartsWith("BINDING_NAME_")) return null;
+            string stem = addon.Stem;
+            if (stem.Length < 3) return null;
+            string f = name.Replace("_", "").ToLowerInvariant(), s = stem.Replace("_", "").ToLowerInvariant();
+            if (f.StartsWith(s, StringComparison.Ordinal)) return null;
+            string core = s.StartsWith("lib") ? s.Substring(3) : s;
+            if (core.Length >= 6 && f.Contains(core)) return null;
+            string capitals = Regex.Replace(stem, "[^A-Z0-9]", "");
+            if (capitals.Length < 2 || !name.StartsWith(capitals, StringComparison.Ordinal)) return null;
+            int cut = name.IndexOf('_');
+            if (cut == capitals.Length) return capitals;
+            if (capitals.Length < 3) return null;
+            if (name.Length == capitals.Length || char.IsUpper(name[capitals.Length])) return capitals;
+            return null;
         }
 
         bool GlobalAllowed(string name, Words svNames)

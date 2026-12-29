@@ -1,5 +1,5 @@
 {
-  "version": "1.5.0",
+  "version": "1.6.0",
   "levels": { "must": "Must fix", "should": "Should fix", "tidy": "Tidy" },
   "groups": ["Clean code", "Common mistakes", "Events and speed", "Game function names", "Global names", "Languages", "Lua syntax",
              "Manifest", "Saved data", "Stray files"],
@@ -63,6 +63,12 @@
       "found": "{1} is a global name without your addon's name in it.",
       "why": "Every addon shares one list of global names. Another addon that picks {1} too overwrites yours, or yours overwrites its.",
       "fix": "Put it in your addon's own table ({2}.{1}), or start the name with your addon's name. If other addons must find it under this name, mark the line: -- check-ok global-unprefixed" },
+
+    { "id": "global-short-prefix", "level": "should", "group": "Global names", "since": "1.6.0", "on": true,
+      "name": "Short prefix in place of your addon's name",
+      "found": "Global names that start with {1}: {2}. That is a short prefix, not your addon's name.",
+      "why": "Every addon shares one list of global names. A few letters are easy for another addon to pick too, and then one overwrites the other. Your addon's full name is far less likely to be taken.",
+      "fix": "Start these names with your addon's full name ({3}_Name in place of {1}_Name), or keep them in your addon's own table. If you keep the prefix on purpose, mark the line: -- check-ok global-short-prefix: reason" },
 
     { "id": "global-field-function", "level": "tidy", "group": "Global names", "since": "1.0.0", "on": true,
       "name": "Field that reads as a global",
@@ -152,7 +158,7 @@
       "name": "Text missing in a language",
       "found": "{2} has no text for {1} ids that English has: {3}.",
       "why": "Players with that game language see English there.",
-      "fix": "Add the missing ids to {2}, translated." },
+      "fix": "Add the missing ids to {2}, translated. First look whether the game already has this text: a GetString constant of the game comes in every game language, so there is nothing to translate. The game's texts: https://raw.githubusercontent.com/esoui/esoui/refs/heads/live/esoui/ingamelocalization/localizegeneratedstrings.lua" },
 
     { "id": "lua-syntax", "level": "must", "group": "Lua syntax", "since": "1.0.0", "on": true,
       "name": "Lua syntax error",
@@ -314,7 +320,7 @@
       "name": "Text outside the language files",
       "found": "The text \"{1}\" is written in the code, although the addon has language files.",
       "why": "It stays in this language for every player.",
-      "fix": "Give it a text id in every language file and use GetString(ID). In XML, write the id itself: text=\"SI_...\"." },
+      "fix": "Give it a text id in every language file and use GetString(ID). In XML, write the id itself: text=\"SI_...\". First look whether the game already has this text: a GetString constant of the game comes in every game language, so there is nothing to translate. The game's texts: https://raw.githubusercontent.com/esoui/esoui/refs/heads/live/esoui/ingamelocalization/localizegeneratedstrings.lua" },
 
     { "id": "language-blank-differs", "level": "should", "group": "Languages", "since": "1.1.0", "on": true,
       "name": "Different blanks in a language",
