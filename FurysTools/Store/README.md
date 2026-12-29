@@ -2,7 +2,7 @@
 
 The same program from the same source, packed as an `.msix`. In the Store since 1.0.0, December 28, 2026.
 
-    python3 Store/make_package.py 1.0.1 out
+    python3 Store/make_package.py 1.0.2 out
 
 `FurysTools.csproj` leaves out the files the Store version doesn't need and adds the ones in this folder:
 
