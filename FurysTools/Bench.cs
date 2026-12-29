@@ -6,6 +6,6 @@ namespace FurysAddonChecker
     {
         public const string Title = "Fury's Addon Test Bench";
         // The checker's own number, shown in fix lists.
-        public const string Version = "1.7.3";
+        public const string Version = "1.7.4";
     }
 }
