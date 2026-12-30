@@ -1,0 +1,107 @@
+[SIZE="1"][COLOR="#A9A9A9"][B]AI disclosure:[/B] This addon's code was written with the assistance of AI, working from my designs and direction. I test every release in game on my own characters before it goes up, and I maintain it.[/COLOR][/SIZE]
+
+[CENTER][SIZE="1"][COLOR="#B4B0D8"]FURY'S ADDONS[/COLOR]   [URL="https://www.esoui.com/downloads/info5106.html"]Account Sync[/URL]   |   [COLOR="#A08CFF"][B]Addon Test Bench[/B][/COLOR]   |   [URL="https://www.esoui.com/downloads/info5236-FurysArmory.html"]Armory Toolset[/URL]   |   [URL="https://www.esoui.com/downloads/info5078.html"]Character Toolset[/URL]   |   [URL="https://www.esoui.com/downloads/info5131.html"]Command Center[/URL]   |   [URL="https://www.esoui.com/downloads/info5271-FurysDPSToolset.html"]DPS Toolset[/URL]   |   [URL="https://www.esoui.com/downloads/info5063.html"]Guild Toolset[/URL]   |   [URL="https://www.esoui.com/downloads/info5265.html"]Healer Toolset[/URL]   |   [URL="https://www.esoui.com/downloads/info5099.html"]Inventory Toolset[/URL]   |   [URL="https://www.esoui.com/downloads/info5115.html"]Quality of Life[/URL]   |   [URL="https://www.esoui.com/downloads/info5134-FurysTankTools.html"]Tank Toolset[/URL][/SIZE][/CENTER]
+
+[CENTER][SIZE="2"][COLOR="#A08CFF"][B]Website:[/B][/COLOR] [URL="https://toolset.furyous.me/addons/testbench.html"]toolset.furyous.me[/URL] &#183; guides and what's new[/SIZE][/CENTER]
+
+[CENTER][IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysAddonTestBench/main/docs/images/banner2.png[/IMG][/CENTER]
+
+[CENTER][SIZE="3"][COLOR="#FFB347"][B]ALPHA.[/B] This is an early version for addon authors who want to try it and tell me where it is wrong. Anything that looks wrong to you is a bug in this addon: please report it in the comments.[/COLOR][/SIZE][/CENTER]
+
+[CENTER][B]Needs:[/B] [URL="https://www.esoui.com/downloads/info5161-LibFury.html"]LibFury[/URL] (2026.12.25.05 or newer) &#183; [URL="https://www.esoui.com/downloads/info2125-LibAsync.html"]LibAsync[/URL] (3.1.6 or newer) &#183; [URL="https://www.esoui.com/downloads/info7-LibAddonMenu.html"]LibAddonMenu-2.0[/URL] (43 or newer). In Minion, search for each one.
+[SIZE="1"][COLOR="#B4B0D8"]Languages (follows your game client): English, Deutsch, Fran&#231;ais, Espa&#241;ol, &#1056;&#1091;&#1089;&#1089;&#1082;&#1080;&#1081;, &#26085;&#26412;&#35486;, &#31616;&#20307;&#20013;&#25991;. The fix list is always English.[/COLOR][/SIZE][/CENTER]
+
+[CENTER][COLOR="#A08CFF"][B]Full guide:[/B][/COLOR] [URL="https://github.com/AlbertHoffpauir/FurysAddonTestBench/blob/main/README.md#your-first-five-minutes"]First five minutes[/URL] &#183; [URL="https://github.com/AlbertHoffpauir/FurysAddonTestBench/blob/main/README.md#what-is-measured"]What is measured[/URL] &#183; [URL="https://github.com/AlbertHoffpauir/FurysAddonTestBench/blob/main/README.md#errors"]Errors[/URL] &#183; [URL="https://github.com/AlbertHoffpauir/FurysAddonTestBench/blob/main/README.md#performance"]Performance[/URL] &#183; [URL="https://github.com/AlbertHoffpauir/FurysAddonTestBench/blob/main/README.md#load-times"]Load times[/URL] &#183; [URL="https://github.com/AlbertHoffpauir/FurysAddonTestBench/blob/main/README.md#freezes-and-crashes"]Freezes and crashes[/URL] &#183; [URL="https://github.com/AlbertHoffpauir/FurysAddonTestBench/blob/main/README.md#commands-and-keys"]Commands and keys[/URL] &#183; [URL="https://github.com/AlbertHoffpauir/FurysAddonTestBench/blob/main/README.md#questions"]Questions[/URL][/CENTER]
+
+Your addon works on your screen. Does it throw errors on someone else's? Which of its functions uses the time? How long does it take to load? The Test Bench measures addons while you play and shows you. It is for people who write Elder Scrolls Online addons, also for those who write their code with an AI assistant. It does not read or check code. If you only play, you don't need it.
+
+[SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Why addon authors use it[/B][/COLOR][/FONT][/SIZE]
+[IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysAddonTestBench/main/docs/images/divider.png[/IMG]
+[IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysAddonTestBench/main/docs/images/icon-bell.png[/IMG] [COLOR="#A08CFF"][B]Every error, with its line.[/B][/COLOR] Each error an addon throws, with the addon and the line it came from, kept until you clear them.
+
+[IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysAddonTestBench/main/docs/images/icon-chart.png[/IMG] [COLOR="#A08CFF"][B]Which function used the time.[/B][/COLOR] Press Record and play as you normally do. It shows which addon and which function used the time.
+
+[IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysAddonTestBench/main/docs/images/icon-clock.png[/IMG] [COLOR="#A08CFF"][B]Load times.[/B][/COLOR] How long each addon takes to load, timed at the next reload or login.
+
+[IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysAddonTestBench/main/docs/images/icon-shield.png[/IMG] [COLOR="#A08CFF"][B]Freezes and crashes.[/B][/COLOR] It notes each time the game hangs for a second or more, and keeps a short record of a session, so after a crash you can see what happened last.
+
+[IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysAddonTestBench/main/docs/images/icon-checklist.png[/IMG] [COLOR="#A08CFF"][B]Copy fix list.[/B][/COLOR] What was seen in game as plain text, for you or an AI assistant. It leaves account and character names out.
+
+[IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysAddonTestBench/main/docs/images/icon-gear.png[/IMG] [COLOR="#A08CFF"][B]Off until you turn it on.[/B][/COLOR] Nothing in it runs until you turn it on, and what is on turns off again by itself after 7 days.
+
+[SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]See it in game[/B][/COLOR][/FONT][/SIZE]
+[CENTER][URL="https://raw.githubusercontent.com/AlbertHoffpauir/FurysAddonTestBench/main/docs/images/see-1.jpg"][IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysAddonTestBench/main/docs/images/see-1-small.jpg[/IMG][/URL] [URL="https://raw.githubusercontent.com/AlbertHoffpauir/FurysAddonTestBench/main/docs/images/see-2.jpg"][IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysAddonTestBench/main/docs/images/see-2-small.jpg[/IMG][/URL]
+[SIZE="1"][I]Click a picture to see it full size. More pictures are at the top of this page.[/I][/SIZE][/CENTER]
+
+[SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Start in one minute[/B][/COLOR][/FONT][/SIZE]
+[IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysAddonTestBench/main/docs/images/divider.png[/IMG]
+[LIST=1][*]Install the addon and the three libraries, then log in.
+[*]Type [FONT="Courier New"][B]/fbench[/B][/FONT] and press Enter. The window opens on an [B]Overview[/B] that lists every view. A click opens it.
+[*]Open [B]What is measured[/B] and turn on what you need, or pick one of the buttons under [B]Set up for[/B].
+[*]Play the way your users will. Then read [B]Errors[/B], [B]Performance[/B] or [B]Load times[/B], and press [B]Copy fix list[/B].[/LIST]
+
+[SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Everything else[/B][/COLOR][/FONT][/SIZE]
+[IMG]https://raw.githubusercontent.com/AlbertHoffpauir/FurysAddonTestBench/main/docs/images/divider.png[/IMG]
+[B]Every feature[/B]
+[SPOILER][B]What is measured.[/B] The switches for what only the game can see while you play. What is on turns off again by itself after 7 days (or 1 day, 30 days, never), and a small pop-up at login says what still runs. [B]Set up for[/B] turns on the right switches for a [B]Release measurement[/B], [B]Optimizing[/B] or a [B]Bug hunt[/B].
+
+[B]Errors.[/B] Every error an addon throws, with the addon and the line it came from, kept until you clear them. [B]Copy errors[/B] gives them as text, without account or character names.
+
+[B]Performance.[/B] Press [B]Record[/B] and play as you normally do. It shows which addon and which function used the time. [B]Record a reload[/B] reloads the UI first, times each addon's load, and records once you are back in the world. [B]Compare with[/B] puts two recordings side by side.
+
+[B]Load times.[/B] How long each addon takes to load, timed at the next reload or login. Then this measure turns itself off.
+
+[B]Freezes and crashes.[/B] [B]Freezes[/B] notes each time the game hangs for a second or more, and connection stalls in a fight. [B]Session record[/B] keeps one line a minute and the last things that happened, so after a crash you can see what happened last and whether it was a crash, a timeout or a kick.
+
+[B]Copy fix list.[/B] What was seen as plain text, for you or an AI assistant. It is always English.
+
+The full text of every section is in the README (links at the top).[/SPOILER]
+[B]What it costs[/B]
+[SPOILER]Nothing in it runs until you turn it on, and what is on turns off again by itself after 7 days. With every switch off it does no work while you play, and it makes no windows until you open one. The game runs at about half speed while Performance records. Turn the addon off in the game's addon list when you are done.[/SPOILER]
+[B]What it cannot see[/B]
+[SPOILER]The measures only see what ran while they were on. Nothing found is no promise that an addon works: use it the way your users will.[/SPOILER]
+[B]Commands and keys[/B]
+[SPOILER][LIST]
+[*][FONT="Courier New"][B]/fbench[/B][/FONT] open or close the window
+[*][FONT="Courier New"][B]/fbench start[/B][/FONT] the Start here guide
+[*][FONT="Courier New"][B]/fbench record[/B][/FONT] record now (add a number of seconds if you like)
+[*][FONT="Courier New"][B]/fbench stop[/B][/FONT] stop a recording early
+[*][FONT="Courier New"][B]/fbench reload[/B][/FONT] reload the UI, time each addon's load, then record
+[*][FONT="Courier New"][B]/fbench off[/B][/FONT] turn everything off at once
+[/LIST]
+[B]Keys:[/B] press Esc, click [B]Controls[/B], then click [B]Fury's Addons[/B]. There is a key for the window and one to record or stop recording. They start with no key.[/SPOILER]
+[B]Questions[/B]
+[SPOILER][B]I only play. Do I need it?[/B] No. It is for people who write or fix addons.
+
+[B]Does it slow my game down?[/B] Not while every switch is off. Only a Performance recording is heavy: the game runs at about half speed while it records.
+
+[B]Does it read or check my code?[/B] No. The addon only measures what runs in game.
+
+[B]Where are its settings?[/B] In its window, on the view each one belongs to.[/SPOILER]
+[B]Coming from Fury's Quality of Life[/B]
+[SPOILER]This addon used to come inside Fury's Quality of Life as Fury's QoL Addon Toolset. Your settings, recordings, errors, freezes and sessions are copied over the first time you log in with it. [FONT="Courier New"][B]/fchecker[/B][/FONT] keeps working.[/SPOILER]
+[B]Saved data and gamepad[/B]
+[SPOILER]Settings and what was recorded are saved once for the whole PC, in [FONT="Courier New"][B]SavedVariables/FurysAddonTestBench.lua[/B][/FONT]. The addon is made for keyboard and mouse. It is not built or tested for gamepad mode.[/SPOILER]
+
+[SIZE="1"][COLOR="#A9A9A9"][B]Credits:[/B] The idea of looking at addon performance inside the game, in the Performance view, owes a lot to [B]ESO Profiler[/B] by sirinsidiator and votan; none of its code is used. Settings page uses [B]LibAddonMenu-2.0[/B] by Seerah and sirinsidiator. License: PolyForm Noncommercial 1.0.0. Free to use and share; selling it needs a separate license from the author.[/COLOR][/SIZE]
+
+[SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]More from Fury[/B][/COLOR][/FONT][/SIZE]
+[LIST]
+[*][URL="https://www.esoui.com/downloads/info5106.html"]Fury's Account Sync[/URL]: make your other accounts on this PC match your main one: settings, keybinds, addon settings and builds.
+[*][URL="https://www.esoui.com/downloads/info5236-FurysArmory.html"]Fury's Armory Toolset[/URL]: more builds than the armory has slots: unlimited variations of skills, bars, attributes, gear and champion points, loaded with a step-by-step checklist.
+[*][URL="https://www.esoui.com/downloads/info5078.html"]Fury's Character Toolset[/URL]: every character on one board: skill lines, crafting, research, daily writs, wallet and gear.
+[*][URL="https://www.esoui.com/downloads/info5131.html"]Fury's Command Center[/URL]: a small strip of live counts from all your Fury addons (applications, bank alerts, writs, bag space and more), and one window with a card for each.
+[*][URL="https://www.esoui.com/downloads/info5271-FurysDPSToolset.html"]Fury's DPS Toolset[/URL]: your light attacks, your pauses, what dropped, and what to fix, with the two sheets explained and a DPS Qualification Card.
+[*][URL="https://www.esoui.com/downloads/info5063.html"]Fury's Guild Toolset[/URL]: an officer's toolkit: bank alerts, member and inactivity reports, trader week totals, raffles, event sign-ups and recruiting.
+[*][URL="https://www.esoui.com/downloads/info5265.html"]Fury's Healer Toolset[/URL]: what a healer watches in a few small boxes, a death review, and a Healer Qualification Card.
+[*][URL="https://www.esoui.com/downloads/info5099.html"]Fury's Inventory Toolset[/URL]: every item you own in one list, across all your characters, the bank and your houses, with export to Excel.
+[*][URL="https://www.esoui.com/downloads/info5115.html"]Fury's Quality of Life[/URL]: small comforts for everyday play: Select all when you deconstruct, a fishing bite alert with the right bait, a queue alert and a lock for everything you wear.
+[*][URL="https://www.esoui.com/downloads/info5134-FurysTankTools.html"]Fury's Tank Toolset[/URL]: for tanks: a warning when your target isn't taunted, a taunt list with timers, a meter, a page with your mitigation against the caps, and a full breakdown of every fight you can save.
+[/LIST]
+All free, and all in Minion.
+
+[SIZE="4"][FONT="Georgia"][COLOR="#5CC2FF"][B]Bugs, ideas and source[/B][/COLOR][/FONT][/SIZE]
+Bug reports and ideas are welcome in the comments.
+Source code: [URL="https://github.com/AlbertHoffpauir/FurysAddonTestBench"]GitHub[/URL]
+
+[CENTER][SIZE="1"][COLOR="#B4B0D8"]FURY'S ADDONS[/COLOR]   [URL="https://www.esoui.com/downloads/info5106.html"]Account Sync[/URL]   |   [COLOR="#A08CFF"][B]Addon Test Bench[/B][/COLOR]   |   [URL="https://www.esoui.com/downloads/info5236-FurysArmory.html"]Armory Toolset[/URL]   |   [URL="https://www.esoui.com/downloads/info5078.html"]Character Toolset[/URL]   |   [URL="https://www.esoui.com/downloads/info5131.html"]Command Center[/URL]   |   [URL="https://www.esoui.com/downloads/info5271-FurysDPSToolset.html"]DPS Toolset[/URL]   |   [URL="https://www.esoui.com/downloads/info5063.html"]Guild Toolset[/URL]   |   [URL="https://www.esoui.com/downloads/info5265.html"]Healer Toolset[/URL]   |   [URL="https://www.esoui.com/downloads/info5099.html"]Inventory Toolset[/URL]   |   [URL="https://www.esoui.com/downloads/info5115.html"]Quality of Life[/URL]   |   [URL="https://www.esoui.com/downloads/info5134-FurysTankTools.html"]Tank Toolset[/URL][/SIZE][/CENTER]
