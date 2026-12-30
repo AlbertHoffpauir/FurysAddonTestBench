@@ -2,7 +2,7 @@
 
 # Fury's Addon Test Bench
 
-**Website:** guides and what's new. [toolset.furyous.me](https://toolset.furyous.me/addons/testbench.html)
+**Website:** guides and what's new. [toolset.furyous.me](https://toolset.furyous.me/)
 
 **AI disclosure:** This addon's code was written with the assistance of AI, working from my designs and direction. I test every release in game on my own characters before it goes up, and I maintain it.
 
