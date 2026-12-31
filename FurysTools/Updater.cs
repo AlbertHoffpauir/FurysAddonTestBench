@@ -1,7 +1,7 @@
 // Updates: reads the newest version from toolset.furyous.me, downloads it, checks it and puts it in this program's place.
 // Nothing here runs until the player clicks Check for updates, and nothing is replaced until they say yes.
-// Unless they turned on Update by itself (off for everyone at first): then the copy in the shared folder looks when its
-// window opens, and once a day when a tool runs by itself, and takes a newer version without a question.
+// Unless they turned on Update by itself (off for everyone at first): then the copy that is set up on this PC looks when
+// its window opens, and once a day while it waits by the clock, and takes a newer version without a question.
 //
 // The site has FurysTools.exe and, beside it, FurysTools.json: {"version": "2026.12.29.01", "size": 123, "sha256": "..."}.
 // A download is used only if its size and SHA-256 are the ones in that file.
@@ -78,18 +78,15 @@ namespace FurysTools
         public const string CheckedName = "update-checked.txt";   // when a tool that runs by itself last looked
         const int HoursBetween = 20;
 
-        // True for the copy in the shared folder, the only one that updates by itself.
-        public static bool InPlace
-        {
-            get { return string.Equals(Path.GetFullPath(Exe), Path.GetFullPath(Places.SharedProgram), StringComparison.OrdinalIgnoreCase); }
-        }
+        // True for the copy that Set it up put in its place, the only one that updates by itself.
+        public static bool InPlace { get { return Places.Same(Exe, Places.InstalledProgram); } }
 
         // Looks for a newer version and puts it in this program's place. Returns its version, or null when there is
         // nothing to do. This copy runs on as it is; the next start is the new version. One at a time.
         public static string ByItself(bool onceADay)
         {
             if (!InPlace || !Choices.Read().UpdateByItself) return null;
-            string stamp = Path.Combine(Places.Shared, CheckedName);
+            string stamp = Path.Combine(Places.Own, CheckedName);
             if (onceADay && File.Exists(stamp) && (DateTime.UtcNow - File.GetLastWriteTimeUtc(stamp)).TotalHours < HoursBetween) return null;
             bool first;
             using (new Mutex(false, "FurysToolsUpdate", out first))
@@ -104,18 +101,20 @@ namespace FurysTools
             }
         }
 
-        // For a tool that runs by itself: no window to tell, so the log gets the line. Never stops the tool's own work.
-        public static void ByItselfQuietly(bool restartAutoExport)
+        // For the copy without a window: nobody to tell, so the log gets the line. Never stops a tool's own work.
+        // True when a new version is in place, so that copy starts again as the new one.
+        public static bool ByItselfQuietly()
         {
             try
             {
                 string version = ByItself(true);
-                if (version == null) return;
-                if (restartAutoExport && AutoExport.Stop()) AutoExport.Resume();   // on the new version
+                if (version == null) return false;
                 ToolLog.Add("Updated by itself from " + Program.Version + " to " + version + ".");
+                return true;
             }
             catch (UpdateProblem e) { ToolLog.Add("No update by itself: " + e.Message); }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { ToolLog.Add("No update by itself: " + e.Message); }
+            return false;
         }
 
         public static Release Newest()
@@ -167,7 +166,7 @@ namespace FurysTools
         }
 
         // What the program file looks like now. The window keeps the answer from when it opened, so it notices when a
-        // newer version takes this one's place, whoever put it there. Null while the file is being swapped.
+        // newer version takes this one's place, whoever put it there (the copy without a window does that too). Null while the file is being swapped.
         public static string Stamp()
         {
             try

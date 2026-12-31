@@ -21,7 +21,7 @@ namespace FurysTools
 
         public static string Save(RunResult r)
         {
-            string file = Path.Combine(Places.Shared, FileName);
+            string file = Path.Combine(Places.ExportsFolder, FileName);
             Helper.WriteFile(file, Page(r));
             return file;
         }

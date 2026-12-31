@@ -1,4 +1,4 @@
-// The Start menu entry and the desktop shortcut. Both start the copy in the shared folder, so they still work after an update.
+// The Start menu entry and the desktop shortcut. Both start the copy that is set up on this PC, so they still work after an update.
 using System;
 using System.IO;
 using System.Runtime.InteropServices;
@@ -27,10 +27,10 @@ namespace FurysTools
             try
             {
                 var shell = (IShellLink)link;
-                shell.SetPath(Places.SharedProgram);
-                shell.SetWorkingDirectory(Places.Shared);
+                shell.SetPath(Places.InstalledProgram);
+                shell.SetWorkingDirectory(Places.ProgramFolder);
                 shell.SetDescription("Every Windows tool for Fury's addons in one place");
-                shell.SetIconLocation(Places.SharedProgram, ProgramIcon);
+                shell.SetIconLocation(Places.InstalledProgram, ProgramIcon);
                 ((IPersistFile)link).Save(file, true);
             }
             finally { Marshal.ReleaseComObject(link); }

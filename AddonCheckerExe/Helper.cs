@@ -146,20 +146,20 @@ namespace FurysAddonChecker
             }
         }
 
-        // A user's own rules file: Documents\Elder Scrolls Online\Fury's Tools, where Notepad finds it however the
-        // program was installed. Until 1.8.0 it was in the data folder, and a file left there is still read.
-        public static string OwnRulesPath
+        // A user's own rules file: Documents\Elder Scrolls Online\Fury's Tools\Settings, where Notepad finds it however
+        // the program was installed. Until 1.8.0 it was in the data folder, then one folder up (until Fury's Tools 2026.12.31), and a file
+        // left in either place is still read.
+        public static string OwnRulesPath { get { return RulesIn("Settings"); } }
+
+        static string RulesIn(string folder)
         {
-            get
-            {
-                string own = Environment.GetEnvironmentVariable("ADDON_CHECKER_DATA");
-                if (!string.IsNullOrEmpty(own)) return Path.Combine(own, "my-rules.json");
-                string documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-                return Path.Combine(Path.Combine(documents, "Elder Scrolls Online"), Path.Combine("Fury's Tools", "my-rules.json"));
-            }
+            string own = Environment.GetEnvironmentVariable("ADDON_CHECKER_DATA");
+            if (!string.IsNullOrEmpty(own)) return Path.Combine(own, folder, "my-rules.json");
+            string documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            return Path.Combine(documents, "Elder Scrolls Online", "Fury's Tools", folder, "my-rules.json");
         }
 
-        static string OldRulesPath { get { return Path.Combine(DataFolder, "my-rules.json"); } }
+        static string[] OldRulesPaths { get { return new[] { RulesIn(""), Path.Combine(DataFolder, "my-rules.json") }; } }
 
         public static void WriteFile(string path, string text)
         {
@@ -177,13 +177,12 @@ namespace FurysAddonChecker
         // The game name lists are big, so they are read once.
         static readonly Lazy<GameData> Game = new Lazy<GameData>(() => GameData.Load(OpenOwn));
 
-        // A user's own rules file: the ADDON_CHECKER_RULES variable, else my-rules.json in its place, else the old place.
+        // A user's own rules file: the ADDON_CHECKER_RULES variable, else my-rules.json in its place, else an old place.
         static string FindUserRules()
         {
             string named = Environment.GetEnvironmentVariable("ADDON_CHECKER_RULES");
             if (!string.IsNullOrEmpty(named) && File.Exists(named)) return Path.GetFullPath(named);
-            if (File.Exists(OwnRulesPath)) return OwnRulesPath;
-            return File.Exists(OldRulesPath) ? OldRulesPath : null;
+            return new[] { OwnRulesPath }.Concat(OldRulesPaths).FirstOrDefault(File.Exists);
         }
 
         // The rules file to edit: the one in use, else a new one made from the template (which changes nothing yet).

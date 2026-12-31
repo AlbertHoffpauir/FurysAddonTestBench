@@ -14,7 +14,7 @@
     <ApplicationIcon>icon.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- YYYY.MM.DD.XX like the addons: the Chicago date and the build of that day. The only place it is written. -->
-    <Version>2026.12.29.10</Version>
+    <Version>2026.12.31.01</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <AssemblyTitle>Fury's Tools</AssemblyTitle>
     <Product>Fury's Tools</Product>
@@ -52,8 +52,13 @@
     <IntermediateOutputPath>obj/store/</IntermediateOutputPath>
   </PropertyGroup>
   <ItemGroup Condition="'$(Store)' == 'true'">
-    <Compile Remove="OwnTask.cs;PersonalList.cs;Shortcuts.cs;ToolsWindowSite.cs;Uninstall.cs;Updater.cs" />
+    <Compile Remove="SignIn.cs;PersonalList.cs;Shortcuts.cs;ToolsWindowSite.cs;Uninstall.cs;Updater.cs" />
     <Compile Include="Store/*.cs" />
     <PackageReference Include="Microsoft.Windows.SDK.Contracts" Version="10.0.19041.2" PrivateAssets="all" />
+  </ItemGroup>
+  <!-- Tests on Linux only (mono can't open a mutex or an event by name): -p:TestNamed=Test/NamedOnLinux.cs -->
+  <ItemGroup Condition="'$(TestNamed)' != ''">
+    <Compile Remove="Named.cs" />
+    <Compile Include="$(TestNamed)" />
   </ItemGroup>
 </Project>

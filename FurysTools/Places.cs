@@ -12,11 +12,15 @@ namespace FurysTools
     // Where the tools write. The self test sends all of it to its own folder.
     sealed class Places
     {
-        public string EsoFolder, Desktop;
+        public string Exports;
 
-        public static Places Default()
+        public static Places Default() { return new Places { Exports = ExportsFolder }; }
+
+        // The full path of a file a tool makes.
+        public string Export(string name)
         {
-            return new Places { EsoFolder = Eso, Desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory) };
+            Directory.CreateDirectory(Exports);
+            return Path.Combine(Exports, name);
         }
 
         // Documents\Elder Scrolls Online, also when Documents sits in OneDrive.
@@ -33,9 +37,46 @@ namespace FurysTools
             }
         }
 
-        // The shared folder: the same place for everyone.
-        public static string Shared { get { return Path.Combine(Eso, Program.Title); } }
-        public static string SharedProgram { get { return Path.Combine(Shared, Program.FileName); } }
+        // The shared folder: everything the tools keep for you, in the same place for everyone. It stays when the
+        // program is removed and can be copied to another PC. Every program built from this source uses this name.
+        public const string FolderName = "Fury's Tools";
+        public static string Shared { get { return Path.Combine(Eso, FolderName); } }
+        public static string Settings { get { return Path.Combine(Shared, "Settings"); } }
+        public static string ExportsFolder { get { return Path.Combine(Shared, "Exports"); } }
+        public static string Backups { get { return Path.Combine(Shared, "Backups"); } }
+        public static string ChatAndEvents { get { return Path.Combine(Shared, "Chat and events"); } }
+
+        public static void MakeFolders()
+        {
+            foreach (string folder in new[] { Settings, ExportsFolder, Backups, ChatAndEvents }) Directory.CreateDirectory(folder);
+        }
+
+        // The program itself: where Windows keeps a user's own programs, %LOCALAPPDATA%\Programs. No administrator is
+        // needed there. The tests put their own folder in the FURYS_TOOLS_PROGRAM variable.
+        public static string ProgramFolder
+        {
+            get
+            {
+                string own = Environment.GetEnvironmentVariable("FURYS_TOOLS_PROGRAM");
+                if (!string.IsNullOrEmpty(own)) return own;
+                return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", Program.Title);
+            }
+        }
+
+        public static string InstalledProgram { get { return Path.Combine(ProgramFolder, Program.FileName); } }
+
+        // Until 2026.12.31 the program sat in Documents, in a folder under its own name, with its files beside it.
+        public static string OldFolder { get { return Path.Combine(Eso, Program.Title); } }
+        public static string OldProgram { get { return Path.Combine(OldFolder, Program.FileName); } }
+
+        public static bool Same(string file, string other)
+        {
+            return string.Equals(Path.GetFullPath(file), Path.GetFullPath(other), StringComparison.OrdinalIgnoreCase);
+        }
+
+        // The program's own working files, which go when it is removed: what runs by itself, and when it last looked
+        // for an update. (The Calendar Helper and the no-game test have folders of their own beside it.)
+        public static string Own { get { return Path.Combine(Calendar.DataRoot, Program.Title); } }
 
         static readonly string[] Servers = { "live", "liveeu" };
 
@@ -71,7 +112,7 @@ namespace FurysTools
 
         public const string FileName = "choices.json";
 
-        static string FilePath { get { return Path.Combine(Places.Shared, FileName); } }
+        static string FilePath { get { return Path.Combine(Places.Settings, FileName); } }
 
         // Missing or broken = nothing turned on.
         public static Choices Read()
@@ -107,7 +148,7 @@ namespace FurysTools
         }
     }
 
-    // log.txt in the shared folder: what ran and what went wrong. It keeps its newest 500 lines once it passes 200 KB.
+    // log.txt in the shared folder, beside its four folders: what ran and what went wrong. It keeps its newest 500 lines once it passes 200 KB.
     static class ToolLog
     {
         public const string Own = "log.txt";

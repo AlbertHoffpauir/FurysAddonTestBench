@@ -42,7 +42,7 @@ namespace FurysTools
             ShowDesktopButton();
             startedAs = Updater.Stamp();
             if (Testing) return;
-            // A tool that runs by itself can bring a new version in while this window is open.
+            // The copy by the clock can bring a new version in while this window is open.
             watch = new System.Windows.Forms.Timer { Interval = 15000 };
             watch.Tick += (s, e) => Guard(OfferRestart);
             watch.Start();
@@ -52,24 +52,19 @@ namespace FurysTools
 
         partial void AddFirstRows(ref int top) { if (OffersSetUp) SetUpRow(ref top); }
 
-        partial void AddLastRows(ref int top)
-        {
-            if (InPlace) UpdateRow(ref top);
-            if (PersonalList.Exists && !personalHidden) PersonalRows(ref top);
-        }
+        partial void AddSettingRows(ref int top) { UpdateRow(ref top); }
+
+        partial void AddLastRows(ref int top) { if (PersonalList.Exists && !personalHidden) PersonalRows(ref top); }
 
         // ---- set it up, and the shortcuts ----
 
         // True when the program runs from somewhere else, such as Downloads, and was not told to stay there.
         bool OffersSetUp { get { return !choices.SetUpAsked && !InPlace; } }
 
-        // True for the copy in the shared folder.
-        static bool InPlace { get { return Updater.InPlace; } }
-
         void SetUpRow(ref int top)
         {
-            Panel row = Row("Put Fury's Tools in its own folder",
-                "Copies it to Documents\\Elder Scrolls Online\\Fury's Tools and adds it to your Start menu.", false, ref top);
+            Panel row = Row("Set up Fury's Tools on this PC",
+                "Copies it to where Windows keeps your programs and adds it to your Start menu. No administrator needed.", false, ref top);
             Buttons(row,
                 MakeButton("Set it up", look.Main, "Copies the program, adds it to your Start menu and opens the copy. You can delete the downloaded file after that.", SetUp),
                 MakeButton("Not now", look.Normal, "Hides this. The program runs from where it is.", () =>
@@ -82,23 +77,23 @@ namespace FurysTools
 
         void SetUp()
         {
-            string target = Places.SharedProgram;
-            Directory.CreateDirectory(Places.Shared);
-            bool waiting = AutoExport.Stop();
+            string target = Places.InstalledProgram;
+            Directory.CreateDirectory(Places.ProgramFolder);
+            bool waiting = ByItself.Stop();
             bool copied;
             Cursor = Cursors.WaitCursor;
             try { copied = CopyTo(target); }
             finally
             {
                 Cursor = Cursors.Default;
-                if (waiting) AutoExport.Resume();
+                if (waiting) ByItself.Ensure();
             }
             if (!copied)
             {
-                Info("The Fury's Tools in that folder is open. Close it, then click Set it up again.");
+                Info("The Fury's Tools that is set up on this PC is open. Close it, then click Set it up again.");
                 return;
             }
-            Report("Fury's Tools " + Program.Version + " is in its folder.");
+            Report("Fury's Tools " + Program.Version + " is set up on this PC.");
             AddToStartMenu();
             if (File.Exists(Shortcuts.Desktop))
             {
@@ -153,9 +148,9 @@ namespace FurysTools
         {
             bool there = File.Exists(Shortcuts.Desktop);
             string tipText = there ? "Takes Fury's Tools off your desktop. The program stays."
-                : InPlace ? "Puts Fury's Tools on your desktop." : "Click Set it up first. The shortcut starts the copy in the shared folder.";
+                : InPlace ? "Puts Fury's Tools on your desktop." : "Click Set it up first. The shortcut starts the copy that is set up on this PC.";
             desktop.Text = there ? "Remove desktop shortcut" : "Add desktop shortcut";
-            desktop.Enabled = there || InPlace || File.Exists(Places.SharedProgram);
+            desktop.Enabled = there || InPlace || File.Exists(Places.InstalledProgram);
             tip.SetToolTip(desktop, Look.Wrap(tipText, 80));
         }
 
@@ -258,7 +253,7 @@ namespace FurysTools
                 await Task.Run(() => Updater.Download(newest));
                 if (IsDisposed) return;
                 Updater.Swap();
-                if (AutoExport.Stop()) AutoExport.Resume();   // on the new version
+                ByItself.Restart();   // the copy by the clock goes on as the new version
                 Report("Updated from " + Program.Version + " to " + Program.Dated(newest.Version) + ".");
                 Updater.Restart();
                 Close();
@@ -273,9 +268,8 @@ namespace FurysTools
         void UpdateRow(ref int top)
         {
             bool on = choices.UpdateByItself;
-            Heading("Updates", ref top);
             Panel row = Row("Update by itself", on
-                ? "On. Looks for a new version when you open Fury's Tools, and once a day while a tool runs by itself."
+                ? "On. Looks for a new version when you open Fury's Tools, and once a day while it waits by the clock."
                 : "Gets new versions from toolset.furyous.me without a click. While it is off, you click Check for updates.", !on, ref top);
             Buttons(row, on
                 ? MakeButton("Turn off", look.Normal, "New versions wait until you click Check for updates.", () => SwitchUpdates(false))
@@ -307,7 +301,7 @@ namespace FurysTools
             {
                 string version = await Task.Run(() => Updater.ByItself(false));
                 if (IsDisposed || version == null) return;
-                if (AutoExport.Stop()) AutoExport.Resume();   // on the new version
+                ByItself.Restart();   // the copy by the clock goes on as the new version
                 Report("Updated by itself from " + Program.Version + " to " + version + ".");
                 updatedTo = version;
                 OfferRestart();
@@ -333,7 +327,7 @@ namespace FurysTools
         {
             if (restartAsked || IsDisposed || !CanFocus || !Replaced) return;
             restartAsked = true;
-            string version = updatedTo ?? Updater.InPlaceVersion();   // a tool running by itself may have brought it in
+            string version = updatedTo ?? Updater.InPlaceVersion();   // the copy by the clock may have brought it in
             string ask = (version == null ? "A newer version of Fury's Tools is ready." : "Fury's Tools was updated to " + version + ".") +
                 "\n\nRestart it now?\n\nWith No this window stays as it is, and the new version opens the next time you start Fury's Tools.";
             if (MessageBox.Show(this, ask, Program.Title, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)

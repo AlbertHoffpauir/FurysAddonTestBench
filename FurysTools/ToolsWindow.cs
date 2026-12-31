@@ -68,7 +68,7 @@ namespace FurysTools
             list = Place(this, new Panel { Bounds = new Rectangle(Side, 68, 860, 460), AutoScroll = true, BackColor = look.Panel },
                 TopWide | AnchorStyles.Bottom);
             Button folder = Place(this, look.MakeButton("Open the folder", new Rectangle(Side, 540, 150, ButtonHeight), look.Normal), BottomLeft,
-                "Opens Documents\\Elder Scrolls Online\\Fury's Tools, the same folder for everyone.");
+                "Opens Documents\\Elder Scrolls Online\\Fury's Tools: your settings, exports, backups and logs, in the same place for everyone.");
             folder.Click += (s, e) => Guard(OpenFolder);
             Button copy = Place(this, look.MakeButton("Copy details for help", new Rectangle(178, 540, 190, ButtonHeight), look.Normal), BottomLeft,
                 "Copies the version, your folders, your tools and the newest log lines, without your Windows user name. Paste it where you ask for help.");
@@ -87,6 +87,7 @@ namespace FurysTools
         {
             Opened();
             FillList();
+            if (!Testing) foreach (string line in Migrate.Told) Say(line);
             Say(choices.On.Count == 0 ? "Turn on the tools you want. You can turn them off again any time." : "Click a tool to run it.");
             if (Testing) RunSelfTest();
         }
@@ -94,7 +95,21 @@ namespace FurysTools
         partial void AddOwnButtons();
         partial void Opened();
         partial void AddFirstRows(ref int top);
+        partial void AddSettingRows(ref int top);
         partial void AddLastRows(ref int top);
+
+        // True for the copy that is set up on this PC. The Microsoft Store version always is.
+        static bool InPlace
+        {
+            get
+            {
+#if STORE
+                return true;
+#else
+                return Updater.InPlace;
+#endif
+            }
+        }
 
         // ---- the list ----
 
@@ -112,6 +127,12 @@ namespace FurysTools
             foreach (Tool t in on) ToolRow(t, ref top);
             if (off.Length > 0) Heading(on.Length > 0 ? "More tools" : "Tools", ref top);
             foreach (Tool t in off) ToolRow(t, ref top);
+            if (InPlace)
+            {
+                Heading("Settings", ref top);
+                SignInRow(ref top);
+                AddSettingRows(ref top);
+            }
             AddLastRows(ref top);
             list.ResumeLayout(true);
             list.AutoScrollPosition = new Point(0, scrolled);
@@ -123,7 +144,28 @@ namespace FurysTools
         // this window, or closing the tool's window, builds the list again when any of that is different now.
         string RowState()
         {
-            return string.Join("|", Suite.Tools.Select(t => (IsOn(t) ? "on" : "off") + (t.AddonMissing ? " missing" : "") + t.Note()));
+            return string.Join("|", Suite.Tools.Select(t => (IsOn(t) ? "on" : "off") + (t.AddonMissing ? " missing" : "") + t.Note())) + (InPlace && SignIn.IsOn);
+        }
+
+        // ---- start when I sign in to Windows ----
+
+        void SignInRow(ref int top)
+        {
+            bool on = SignIn.IsOn;
+            Panel row = Row("Start when I sign in to Windows", on
+                ? "On. Fury's Tools waits by the clock from sign-in on, without a window, so Auto Export and the Calendar Helper always work."
+                : "Off. Auto Export and the Calendar Helper work once you opened Fury's Tools, until you sign out or click Exit on its icon by the clock.", !on, ref top);
+            Buttons(row, on
+                ? MakeButton("Turn off", look.Normal, "Fury's Tools no longer starts with Windows.", () => SwitchSignIn(false))
+                : MakeButton("Turn on", look.Normal, "Starts Fury's Tools without a window when you sign in to Windows. It shows an icon by the clock and only does the work of the tools you let run by themselves.",
+                    () => SwitchSignIn(true)));
+        }
+
+        void SwitchSignIn(bool on)
+        {
+            SignIn.Switch(on);
+            Later(FillList);
+            Report("Start when I sign in to Windows is " + (on ? "on." : "off."));
         }
 
         void Refill()
@@ -330,7 +372,7 @@ namespace FurysTools
                 Picture("selftest-window-first.png");
                 foreach (Tool t in Suite.Tools.Where(t => t.Switch == null)) choices.On.Add(t.Id);
                 FillList();
-                var places = new Places { EsoFolder = selfTest, Desktop = selfTest };
+                var places = new Places { Exports = selfTest };
                 foreach (ToolAction a in Suite.Tools.SelectMany(t => t.Actions).Where(a => a.Run != null))
                 {
                     Report(a.Id + ": " + a.Run(places).Text);

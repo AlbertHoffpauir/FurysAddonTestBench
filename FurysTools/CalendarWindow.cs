@@ -49,7 +49,7 @@ namespace FurysTools
             signOutButton = Push("Forget the sign-in", 336, 170, look.Normal,
                 "Deletes the sesh sign-in and the sign-in window's Discord login from this PC. Sign-ups are no longer read.", SignOut);
             byItselfButton = Push("", 514, 226, look.Normal,
-                "Reads sesh every 15 minutes and when you sign in to Windows, without a window.", SwitchByItself);
+                "Reads sesh every 15 minutes without a window, while Fury's Tools waits by the clock.", SwitchByItself);
             logBox = new TextBox
             {
                 Bounds = new Rectangle(Side, 212, Wide, 208), Multiline = true, ScrollBars = ScrollBars.Vertical, ReadOnly = true,
@@ -96,7 +96,7 @@ namespace FurysTools
             signInButton.Text = s == null ? "Sign in to sesh" : "Sign in again";
             signOutButton.Enabled = s != null;
             bool on = Calendar.IsOn;
-            byItself.Text = on ? "On. Reads sesh every 15 minutes." : Calendar.OlderIsOn ? Calendar.Older + " does this now." : "Off. Click Read now when you want it.";
+            byItself.Text = on ? "On. Reads sesh every 15 minutes" + (ByItself.Always ? "." : ByItself.OnceOpened + ".") : Calendar.OlderIsOn ? Calendar.Older + " does this now." : "Off. Click Read now when you want it.";
             byItselfButton.Text = on ? "Stop running by itself" : "Run by itself";
         }
 

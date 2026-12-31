@@ -20,8 +20,8 @@ namespace FurysTools
         {
             Name = name;
             SavedVariables = Path.Combine(Places.Eso, folder, "SavedVariables");
-            Backups = Path.Combine(Places.Eso, "Fury's Account Sync Backups" + tag);
-            ChoicesFile = Path.Combine(Places.Eso, "Fury's Account Sync choices" + tag + ".json");
+            Backups = Path.Combine(Places.Backups, "Account Sync" + tag);
+            ChoicesFile = Path.Combine(Places.Settings, "Account Sync choices" + tag + ".json");
         }
 
         // The ones that are there, the one played last first.

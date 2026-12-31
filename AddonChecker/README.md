@@ -144,7 +144,7 @@ The 13 rules marked "(style, off)" are matters of taste: line width, comment hab
 
 ## Your own rules file
 
-Press **Edit my rules** above the Checks list. The first time, it makes my-rules.json in Documents\Elder Scrolls Online\Fury's Tools from a template ([my-rules-template.json](my-rules-template.json)) that changes nothing until you fill it in, and opens it in Notepad. A file from before version 1.8.0 in %LOCALAPPDATA%\Fury's Addon Checker is still read. The line under Checks says when a file is found. Press Check again after a change. A mistake in the file is shown in a message, and the checks run without it until it is fixed.
+Press **Edit my rules** above the Checks list. The first time, it makes my-rules.json in Documents\Elder Scrolls Online\Fury's Tools\Settings from a template ([my-rules-template.json](my-rules-template.json)) that changes nothing until you fill it in, and opens it in Notepad. A file in an older place (one folder up, or %LOCALAPPDATA%\Fury's Addon Checker from before version 1.8.0) is still read. The line under Checks says when a file is found. Press Check again after a change. A mistake in the file is shown in a message, and the checks run without it until it is fixed.
 
 Everything in it is optional:
 

@@ -26,6 +26,9 @@ namespace FurysTools
             return program.EndsWith("\\FurysTools.exe", StringComparison.OrdinalIgnoreCase);
         }
 
+        // Takes the task away and lets what it started run on.
+        public static void Remove(string name) { Folder().DeleteTask(name, 0); }
+
         public static void Delete(string name)
         {
             if (Starts(name) == null) return;

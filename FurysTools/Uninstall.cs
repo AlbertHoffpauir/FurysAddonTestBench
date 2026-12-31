@@ -15,20 +15,20 @@ namespace FurysTools
         public const string Argument = "-Uninstall";
         const string Go = "go", Key = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\FurysTools";
 
-        // Only these are deleted from the shared folder. Anything else in it stays, and then the folder does too.
-        static readonly string[] OwnFiles = { Choices.FileName, ToolLog.Own, SyncWindow.LogFile, AutoExport.DoneName, Calendar.LogFile, NoGameReport.FileName, Updater.CheckedName };
+        // The program's own working files. The shared folder in Documents stays as it is: settings, exports, backups, logs.
+        static readonly string[] OwnFiles = { ByItself.ListName, AutoExport.DoneName, Updater.CheckedName, Migrate.DoneName };
 
-        // Written at every start of the copy in the shared folder, so the version is right after an update.
+        // Written at every start of the copy that is set up, so the version is right after an update.
         public static void Register()
         {
-            string program = Places.SharedProgram;
+            string program = Places.InstalledProgram;
             using (RegistryKey key = Registry.CurrentUser.CreateSubKey(Key))
             {
                 key.SetValue("DisplayName", Program.Title);
                 key.SetValue("DisplayVersion", Program.Version);
                 key.SetValue("Publisher", "Furyous");
                 key.SetValue("DisplayIcon", program);
-                key.SetValue("InstallLocation", Places.Shared);
+                key.SetValue("InstallLocation", Places.ProgramFolder);
                 key.SetValue("UninstallString", "\"" + program + "\" " + Argument);
                 key.SetValue("EstimatedSize", (int)(new FileInfo(program).Length / 1024));
                 key.SetValue("NoModify", 1);
@@ -40,8 +40,8 @@ namespace FurysTools
         public static int Run(string step)
         {
             if (step == Go) return Remove();
-            string ask = "Remove Fury's Tools from this PC?\n\nThis turns off Auto Export and the Calendar Helper, forgets the sesh sign-in, and deletes the program, its shortcuts, choices and logs, and what the no-game test keeps.\n\n" +
-                "Your Excel files, the character board and your Account Sync backups stay. So do your addons.";
+            string ask = "Remove Fury's Tools from this PC?\n\nThis removes the program, its shortcuts and its start at sign-in. Auto Export and the Calendar Helper stop, and the sesh sign-in and what the no-game test downloaded are deleted.\n\n" +
+                "Everything in Documents\\Elder Scrolls Online\\" + Places.FolderName + " stays: your settings, exports, backups and logs. So do your addons.";
             if (MessageBox.Show(ask, Program.Title, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return 0;
             string copy = Path.Combine(Path.GetTempPath(), "FurysTools-uninstall.exe");
             File.Copy(Application.ExecutablePath, copy, true);
@@ -51,36 +51,48 @@ namespace FurysTools
 
         static int Remove()
         {
-            bool waiting = AutoExport.Stop();
+            bool waiting = ByItself.Stop();
             if (!DeleteProgram())
             {
-                if (waiting) AutoExport.Resume();
+                if (waiting) ByItself.Ensure();
                 Say("Fury's Tools or one of its tools is still open. Close it, then uninstall again. Nothing was removed.", MessageBoxIcon.Warning);
                 return 1;
             }
-            if (AutoExport.IsOn) AutoExport.Switch(false);
-            Calendar.RunByItself(false);
+            SignIn.Switch(false);
+            // A task of a version from before 2026.12.31 that was never opened since. A script version's task stays.
+            foreach (string task in new[] { AutoExport.TaskName, Calendar.TaskName }.Where(Scheduler.StartsFurysTools)) Scheduler.Delete(task);
             Calendar.DeleteData();
             NoGame.DeleteData();
-            foreach (string file in OwnFiles) File.Delete(Path.Combine(Places.Shared, file));
+            if (Directory.Exists(Places.Own)) foreach (string file in OwnFiles) File.Delete(Path.Combine(Places.Own, file));
             File.Delete(Shortcuts.StartMenu);
             File.Delete(Shortcuts.Desktop);
-            if (Directory.Exists(Places.Shared) && !Directory.EnumerateFileSystemEntries(Places.Shared).Any()) Directory.Delete(Places.Shared);
+            foreach (string folder in new[] { Places.Own, Places.ProgramFolder }) DeleteIfEmpty(folder);
             Registry.CurrentUser.DeleteSubKeyTree(Key, false);
-            Say("Fury's Tools is off this PC.", MessageBoxIcon.Information);
+            Say("Fury's Tools is off this PC. Your files are still in Documents\\Elder Scrolls Online\\" + Places.FolderName + ".", MessageBoxIcon.Information);
             return 0;
         }
 
-        // Windows refuses while it runs. The one that asked needs a moment to close.
+        static void DeleteIfEmpty(string folder)
+        {
+            try { if (Directory.Exists(folder) && !Directory.EnumerateFileSystemEntries(folder).Any()) Directory.Delete(folder); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+
+        // Windows refuses while it runs. The one that asked needs a moment to close. The copy in Documents is one that
+        // a version from before 2026.12.31 left.
         static bool DeleteProgram()
         {
             for (int i = 0; i < 20; i++)
             {
                 try
                 {
-                    File.Delete(Places.SharedProgram);
-                    File.Delete(Places.SharedProgram + Updater.OldEnding);
-                    File.Delete(Places.SharedProgram + Updater.NewEnding);
+                    foreach (string program in new[] { Places.InstalledProgram, Places.OldProgram })
+                    {
+                        File.Delete(program);
+                        File.Delete(program + Updater.OldEnding);
+                        File.Delete(program + Updater.NewEnding);
+                    }
                     return true;
                 }
                 catch (IOException) { }

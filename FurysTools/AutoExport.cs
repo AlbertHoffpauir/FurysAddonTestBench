@@ -1,6 +1,6 @@
-// Auto Export: saves "ESO Characters.csv" a few seconds after you click Export to Excel in game. While it is on, a
-// second copy of this program waits in the background without a window. It starts from a task you can see in Windows'
-// Task Scheduler, under the same name as the script version's, so turning it on here replaces that one.
+// Auto Export: saves "ESO Characters.csv" a few seconds after you click Export to Excel in game. While it is on, the
+// copy of this program without a window waits for that (ByItself.cs). The script version had a task in Windows' Task
+// Scheduler under the name below, and so did this program until 2026.12.31. Turning it on here takes that one away.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -18,33 +18,27 @@ namespace FurysTools
         const string StopName = "FurysToolsAutoExportStop";
         const int LookEvery = 3000, LetGameFinish = 2000;
 
-        // ---- the task ----
+        public const string TaskName = "Fury's Character Toolset Auto Export";
 
-        static readonly OwnTask Task = new OwnTask
-        {
-            Name = "Fury's Character Toolset Auto Export", About = "Saves ESO Characters.csv after Export to Excel in game.", ToolId = WatchId
-        };
+        public static bool IsOn { get { return ByItself.IsOn(WatchId); } }
 
-        public static bool IsOn { get { return Task.IsOurs; } }
-
-        public static string Note { get { return !Task.IsOlder ? ""
-                    : Scheduler.StartsFurysTools(Task.Name) ? "\nYour other Fury's Tools has Auto Export on now. Turn on puts this one in its place."
+        // A task under that name is the script version's, or a Fury's Tools from before 2026.12.31 that wasn't opened since.
+        public static string Note { get { return Scheduler.Starts(TaskName) == null ? (IsOn && !ByItself.Always ? "\nWorks" + ByItself.OnceOpened + ". For always, see Settings below." : "")
+                    : Scheduler.StartsFurysTools(TaskName) ? "\nYour other Fury's Tools has Auto Export on now. Turn on puts this one in its place."
                     : "\nYour older Auto Export is on now. Turn on puts this one in its place."; } }
 
         public static void Switch(bool on)
         {
-            if (on) OwnTask.NeedsSharedProgram("Auto Export");
+            if (on) ByItself.NeedsProgram("Auto Export");
             Remove();
-            if (!on) return;
-            Task.Save();
-            Task.Start();
+            if (on) ByItself.Add(WatchId);
         }
 
-        // Takes the task away, this program's or the script version's, and stops what it started.
+        // Turns it off here, takes an older task away, and stops what that started.
         static void Remove()
         {
-            Stop();
-            Task.Delete();
+            ByItself.Remove(WatchId);
+            Scheduler.Delete(TaskName);
             StopScripts();
             // The first script versions started from this file.
             File.Delete(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "Fury's Character Tracker Auto Export.vbs"));
@@ -62,36 +56,17 @@ namespace FurysTools
             }
         }
 
-        // ---- stopping and starting the copy that waits ----
+        // ---- stopping the waiting ----
 
-        // Windows can't replace a program that runs, so the waiting copy ends first. True when there was one.
+        // True when it was waiting.
         public static bool Stop()
         {
-            EventWaitHandle stop;
-            if (!EventWaitHandle.TryOpenExisting(StopName, out stop)) return false;
-            using (stop) stop.Set();
+            if (!Named.Set(StopName)) return false;
             for (int i = 0; i < 50 && Watching(); i++) Thread.Sleep(100);
             return true;
         }
 
-        public static bool Watching()
-        {
-            Mutex other;
-            if (!Mutex.TryOpenExisting(OnlyOne, out other)) return false;
-            other.Dispose();
-            return true;
-        }
-
-        // After Stop: the task starts it again, with the program that is there now.
-        public static void Resume()
-        {
-            try
-            {
-                Task.WaitUntilEnded();   // Windows starts no second one before that
-                Task.Start();
-            }
-            catch (Exception e) { ToolLog.Add("Auto Export starts again when you next sign in to Windows: " + e.Message); }
-        }
+        public static bool Watching() { return Named.Held(OnlyOne); }
 
         // ---- waiting for exports ----
 
@@ -99,34 +74,20 @@ namespace FurysTools
         {
             for (int i = 0; i < 100 && Watching(); i++) Thread.Sleep(100);   // the one before this may still be ending
             bool first;
-            using (new Mutex(false, OnlyOne, out first))
-            using (var stop = new EventWaitHandle(false, EventResetMode.AutoReset, StopName))
+            using (Named.Hold(OnlyOne, out first))
+            using (var stop = new Signal(StopName))
             {
                 if (!first)
                 {
                     ToolLog.Add("Auto Export is already running, so this one closed.");
                     return 0;
                 }
-#if STORE
-                OwnTask.ComeBackAfterUpdate(WatchId);
-#endif
                 ToolLog.Add("Auto Export is waiting for exports.");
                 var seen = new Dictionary<string, DateTime>();
-#if !STORE
-                DateTime lookForUpdate = DateTime.UtcNow;
-#endif
-                while (!stop.WaitOne(LookEvery))
+                while (!stop.Wait(LookEvery))
                 {
-#if !STORE
-                    // This copy waits on as it is; the new version starts at the next sign-in.
-                    if (DateTime.UtcNow >= lookForUpdate)
-                    {
-                        lookForUpdate = DateTime.UtcNow.AddHours(1);
-                        Updater.ByItselfQuietly(false);
-                    }
-#endif
                     if (!Changed(seen)) continue;
-                    if (stop.WaitOne(LetGameFinish)) break;
+                    if (stop.Wait(LetGameFinish)) break;
                     try { ExportNew(); }
                     catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { ToolLog.Add("Auto Export: " + e.Message); }
                 }
@@ -147,7 +108,7 @@ namespace FurysTools
             return changed;
         }
 
-        static string DoneFile { get { return Path.Combine(Places.Shared, DoneName); } }
+        static string DoneFile { get { return Path.Combine(Places.Own, DoneName); } }
 
         // The Export button in game saves the time of the click. Only a click newer than the last export counts.
         static void ExportNew()
@@ -157,7 +118,7 @@ namespace FurysTools
             if (asked <= done) return;
             Outcome result = CharacterTools.SaveAlways(Places.Default());
             ToolLog.Add("Auto Export: " + result.Text);
-            if (result.Ok) File.WriteAllText(DoneFile, asked.ToString());   // a failed one is tried again at the next change
+            if (result.Ok) FurysAddonChecker.Helper.WriteFile(DoneFile, asked.ToString());   // a failed one is tried again at the next change
         }
 
         static IEnumerable<long> Times(string text)

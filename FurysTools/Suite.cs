@@ -81,13 +81,13 @@ namespace FurysTools
                     new ToolAction { Id = "character-board", Button = "Open board", Run = CharacterTools.Board,
                         Tip = "Builds the character board from your last login and opens it in your browser." },
                     new ToolAction { Id = "character-excel", Button = "Export to Excel", Run = CharacterTools.Excel,
-                        Tip = "Saves ESO Characters with today's date in Documents\\Elder Scrolls Online and opens it." }
+                        Tip = "Saves ESO Characters with today's date in your Exports folder and opens it." }
                 }
             },
             new Tool
             {
                 Id = "auto-export", Name = "Character Toolset Auto Export",
-                About = "Saves ESO Characters.csv by itself after you click Export to Excel in game.",
+                About = "Saves ESO Characters.csv in your Exports folder by itself after you click Export to Excel in game.",
                 Addon = "FurysCharacterTracker", AddonName = "Fury's Character Toolset", AddonPage = Page(5078),
                 IsOnNow = () => AutoExport.IsOn, Switch = AutoExport.Switch, Note = () => AutoExport.Note
             },
@@ -111,7 +111,7 @@ namespace FurysTools
                 Actions = new[]
                 {
                     new ToolAction { Id = "inventory-excel", Button = "Export to Excel", Run = InventoryTools.Excel,
-                        Tip = "Saves ESO Inventory with today's date on your Desktop and opens it." }
+                        Tip = "Saves ESO Inventory with today's date in your Exports folder and opens it." }
                 }
             }
         };

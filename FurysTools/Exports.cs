@@ -89,12 +89,12 @@ namespace FurysTools
                     + "Prepare the Excel file. Then click Export to Excel here again.");
             }
             List<string> rows = SavedRows.Find(text, "FIL").Select(SavedRows.Csv).ToList();
-            string target = Path.Combine(places.Desktop, "ESO Inventory " + SavedRows.Stamp + ".csv");
+            string target = places.Export("ESO Inventory " + SavedRows.Stamp + ".csv");
             SavedRows.WriteCsv(target, rows);
             string when = newest > 0
                 ? DateTimeOffset.FromUnixTimeSeconds(newest).LocalDateTime.ToString(" 'The list was prepared in game on' yyyy-MM-dd 'at' HH:mm'.'")
                 : "";
-            return Outcome.Done("Saved " + SavedRows.Count(rows.Count - 1, "item", "items") + " on your Desktop: "
+            return Outcome.Done("Saved " + SavedRows.Count(rows.Count - 1, "item", "items") + " in your Exports folder: "
                 + Path.GetFileName(target) + "." + when, target);
         }
 
@@ -114,6 +114,8 @@ namespace FurysTools
 
         // ---- Excel ----
 
+        public const string Always = "ESO Characters.csv", BoardName = "Fury's Character Tracker.html";
+
         public static List<string> SavedFiles { get { return SavedRows.Existing(Addon); } }
 
         public static Outcome Excel(Places places) { return Save(Dated(places)); }
@@ -121,11 +123,11 @@ namespace FurysTools
         // Always the same file. While Excel has it open it can't be replaced, and a dated one is saved beside it.
         public static Outcome SaveAlways(Places places)
         {
-            try { return Save(Path.Combine(places.EsoFolder, "ESO Characters.csv")); }
+            try { return Save(places.Export(Always)); }
             catch (IOException) { return Save(Dated(places)); }
         }
 
-        static string Dated(Places places) { return Path.Combine(places.EsoFolder, "ESO Characters " + SavedRows.Stamp + ".csv"); }
+        static string Dated(Places places) { return places.Export("ESO Characters " + SavedRows.Stamp + ".csv"); }
 
         static Outcome Save(string target)
         {
@@ -182,7 +184,7 @@ namespace FurysTools
             }
             html = html.Replace("\"__FCT_FILES__\"", "[" + string.Join(",", files.Select(Entry)) + "]");
             if (UsesGameLook(files[0])) html = html.Replace("<body>", "<body class=\"eso\">");
-            string target = Path.Combine(places.EsoFolder, "Fury's Character Tracker.html");
+            string target = places.Export(BoardName);
             File.WriteAllText(target, html, Helper.Utf8);
             return Outcome.Done("Built the character board: " + Path.GetFileName(target) + ".", target);
         }

@@ -25,22 +25,18 @@ namespace FurysTools
         public const int EveryMinutes = 15;
         const int PastDays = 7, AheadDays = 62, MaxEvents = 400;   // events kept, for each guild
 
-        static readonly OwnTask Task = new OwnTask
-        {
-            Name = "Fury's Guild Toolset Calendar", About = "Reads your guilds' sesh calendars for Fury's Guild Toolset every " + EveryMinutes + " minutes.",
-            ToolId = ReadId, Limit = "PT5M",
-            Every = "<TimeTrigger><Repetition><Interval>PT" + EveryMinutes + "M</Interval></Repetition><StartBoundary>2026-01-01T00:00:00</StartBoundary></TimeTrigger>"
-        };
+        // The script version's task in Windows' Task Scheduler, and this program's until 2026.12.31.
+        public const string TaskName = "Fury's Guild Toolset Calendar";
 
         // ---- running by itself ----
 
-        public static bool IsOn { get { return Task.IsOurs; } }
-        public static bool OlderIsOn { get { return Task.IsOlder; } }
+        public static bool IsOn { get { return ByItself.IsOn(ReadId); } }
+        public static bool OlderIsOn { get { return Scheduler.Starts(TaskName) != null; } }
 
         // What runs it now when this copy doesn't: the script version, or this program's other version (someone can
         // have the one from the website and the one from the Microsoft Store). Only the script version and the
         // website version keep their data in the same folder.
-        public static bool OlderIsFurysTools { get { return Scheduler.StartsFurysTools(Task.Name); } }
+        public static bool OlderIsFurysTools { get { return Scheduler.StartsFurysTools(TaskName); } }
         public static string Older { get { return OlderIsFurysTools ? "Your other Fury's Tools" : "Your older Calendar helper"; } }
 #if STORE
         public static bool OlderSharesSignIn { get { return false; } }
@@ -52,7 +48,7 @@ namespace FurysTools
         {
             get
             {
-                return IsOn ? "\nReads sesh every 15 minutes."
+                return IsOn ? "\nReads sesh every 15 minutes" + (ByItself.Always ? "." : ByItself.OnceOpened + ". For always, see Settings below.")
                     : OlderIsOn ? "\n" + Older + " runs by itself now. It stays until you switch." : "";
             }
         }
@@ -61,11 +57,11 @@ namespace FurysTools
         {
             if (on)
             {
-                OwnTask.NeedsSharedProgram("The Calendar Helper");
-                Task.Save();
-                Task.Start();   // the first read, right away
+                ByItself.NeedsProgram("The Calendar Helper");
+                Scheduler.Delete(TaskName);   // an older helper's task; the player said yes to that
+                ByItself.Add(ReadId);         // the first read comes right away
             }
-            else if (IsOn) Task.Delete();   // never the older helper's
+            else ByItself.Remove(ReadId);     // never the older helper's task
         }
 
         // ---- folders ----
@@ -125,7 +121,7 @@ namespace FurysTools
 
         // ---- reading ----
 
-        // What the Windows task starts. It never shows a window over the game: a problem only goes into the log.
+        // What the copy without a window does every 15 minutes. It never shows a window over the game: a problem only goes into the log.
         public static int ReadByItself()
         {
             Action<string> log = text => ToolLog.AddTo(LogFile, text);
@@ -140,9 +136,6 @@ namespace FurysTools
                 log(e.Message);
                 return 1;
             }
-#if !STORE
-            finally { Updater.ByItselfQuietly(true); }   // only when Update by itself is on, and once a day
-#endif
         }
 
         // Reads every guild's calendar and writes the file for the game. Returns the state of the sesh sign-in: none, ok or expired.
