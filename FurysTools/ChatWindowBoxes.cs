@@ -10,7 +10,7 @@ namespace FurysTools
 {
     sealed partial class ChatWindow
     {
-        const int BoxLeft = 14, BoxHeight = 26, SmallWidth = 50, SmallHeight = 24;
+        const int BoxLeft = 14, BoxHeight = 26, SmallWidth = 58, SmallHeight = 26;
 
         void FillBoxes()
         {
@@ -65,7 +65,11 @@ namespace FurysTools
         // All or None, for one group or (group null) for everything.
         void Small(string text, int x, int y, int width, string group, bool on)
         {
-            Button b = look.MakeButton(text, new Rectangle(x, y, width, SmallHeight), look.Normal);
+            // The page writes the word itself: a button this small cuts its own text off and sets it too low.
+            Button b = look.MakeButton("", new Rectangle(x, y, width, SmallHeight), look.Normal);
+            b.AccessibleName = text;
+            b.Paint += (s, e) => TextRenderer.DrawText(e.Graphics, text, b.Font, b.ClientRectangle, b.ForeColor,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
             b.Click += (s, e) => Guard(() =>
             {
                 filling = true;
