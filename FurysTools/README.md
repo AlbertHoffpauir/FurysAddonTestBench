@@ -54,8 +54,8 @@ Auto Export, Chat and events, the Guild Toolset Calendar Helper, and the Invento
     Chat of such an account never reaches the file, and neither does a line that names it. Chat from a stretch of play
     that nothing noted (a crash before the game could save) has no account on it, so it can't be told apart.
   - The page opens on the newest month. The month picker also has **All months**, which puts every month in one list.
-  - Tells are hidden on the page until you click one, unless you turn that off. **Show tells** and **Hide tells** on the page
-    do it for all of them at once. Copy and Save as text leave hidden ones out.
+  - Tells are hidden on the page until you click one, unless you turn that off. The **Show tells** button on the page
+    shows all of them at once, and hides them again. Copy and Save as text leave hidden ones out.
   - A copy of the file goes to `Backups\Chat and events` each week, the newest four stay.
   - The file holds your private chat. It never leaves your PC, and Copy details for help never includes it.
   - The file's line format is at the top of `ChatLine.cs`.

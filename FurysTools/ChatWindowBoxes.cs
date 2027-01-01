@@ -1,6 +1,6 @@
 // The Chat and events page's tick boxes on the left: channels, guilds and events, each group with All and None,
-// and All and None for everything on top. Only what the file has lines for is listed. Above them the two buttons
-// that show or hide every tell.
+// and All and None for everything on top. Only what the file has lines for is listed. Above them the one button
+// that shows or hides every tell.
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -41,24 +41,25 @@ namespace FurysTools
             boxes.AutoScrollPosition = new Point(0, scrolled);
         }
 
-        // Every tell on the page at once: shown, or hidden again together with the ones that were clicked.
-        // How the page opens is the choice in Settings.
+        // One button for every tell on the page: it shows them all, and pressed again hides them all, also the
+        // ones that were clicked. Its word says what a press does. How the page opens is the choice in Settings.
         int AllTells(int y, int inner)
         {
-            SmallButton("Show tells", BoxLeft, y, inner / 2 - 3, () => Tells(true),
-                "Shows every hidden tell on the page at once. Copy and Save as text then take them too.");
-            SmallButton("Hide tells", BoxLeft + inner / 2 + 3, y, inner / 2 - 3, () => Tells(false),
-                "Hides every tell again, also the ones you clicked.");
+            Button b = null;
+            b = SmallButton(TellsWord, BoxLeft, y, inner, () =>
+            {
+                list.HideTells = !list.HideTells;
+                if (list.HideTells) list.Revealed.Clear();
+                b.AccessibleName = TellsWord;
+                b.Invalidate();
+                list.Invalidate();
+                ShowCount();
+            }, "Shows every hidden tell on the page at once, or hides them all again, also the ones you clicked. " +
+                "Copy and Save as text take the tells that show.");
             return SmallHeight + 16;
         }
 
-        void Tells(bool show)
-        {
-            list.HideTells = !show;
-            if (!show) list.Revealed.Clear();
-            list.Invalidate();
-            ShowCount();
-        }
+        string TellsWord { get { return list.HideTells ? "Show tells" : "Hide tells"; } }
 
         int Tick(ChatKind kind, int y, int width)
         {
@@ -100,16 +101,17 @@ namespace FurysTools
             }, null);
         }
 
-        void SmallButton(string text, int x, int y, int width, Action work, string tipText)
+        Button SmallButton(string text, int x, int y, int width, Action work, string tipText)
         {
             // The page writes the word itself: a button this small cuts its own text off and sets it too low.
             Button b = look.MakeButton("", new Rectangle(x, y, width, SmallHeight), look.Normal);
             b.AccessibleName = text;
-            b.Paint += (s, e) => TextRenderer.DrawText(e.Graphics, text, b.Font, b.ClientRectangle, b.ForeColor,
+            b.Paint += (s, e) => TextRenderer.DrawText(e.Graphics, b.AccessibleName, b.Font, b.ClientRectangle, b.ForeColor,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
             if (tipText != null) tip.SetToolTip(b, Look.Wrap(tipText, 80));
             b.Click += (s, e) => Guard(work);
             boxes.Controls.Add(b);
+            return b;
         }
     }
 }
