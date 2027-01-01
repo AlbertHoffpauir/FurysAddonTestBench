@@ -17,7 +17,7 @@ namespace FurysTools
     sealed partial class ChatWindow : Form
     {
         const int Side = 12, BarHeight = 58, BoxesWidth = 280, FootHeight = 46, LookEvery = 3000, TypingPause = 350;
-        const string AllAccounts = "All accounts", NoAccount = "No account noted";
+        const string AllAccounts = "All accounts", NoAccount = "No account noted", AllMonths = "All months";
         const AnchorStyles TopLeft = AnchorStyles.Top | AnchorStyles.Left, TopRight = AnchorStyles.Top | AnchorStyles.Right;
         const AnchorStyles BottomLeft = AnchorStyles.Bottom | AnchorStyles.Left;
 
@@ -35,7 +35,7 @@ namespace FurysTools
         CancellationTokenSource building = new CancellationTokenSource();
         ChatView view = new ChatView();
         ISet<string> leftOut = new HashSet<string>();
-        bool filling, ticksChanged;
+        bool filling, ticksChanged, showTells;
 
         public ChatWindow()
         {
@@ -53,7 +53,7 @@ namespace FurysTools
             search = Place(new TextBox { Bounds = new Rectangle(Side, 14, 420, 28), BackColor = look.Deep, ForeColor = look.Text, BorderStyle = BorderStyle.FixedSingle, AccessibleName = "Search everything" },
                 TopLeft | AnchorStyles.Right, "Looks through every year for names, words, items and guilds. The account and the tick boxes still count.");
             accounts = Place(Pick(444, 180, "Account"), TopRight, "Only the lines of one account.");
-            months = Place(Pick(632, 170, "Month"), TopRight, "The month to show, newest first. A search goes through all of them.");
+            months = Place(Pick(632, 170, "Month"), TopRight, "The month to show, newest first, or all months in one list. A search goes through all of them.");
             Button copy = Place(look.MakeButton("Copy what's shown", new Rectangle(810, 12, 180, 32), look.Main), TopRight,
                 "Copies exactly the lines the search and the tick boxes show. Tells that are still hidden are left out.");
             Button save = Place(look.MakeButton("Save as text", new Rectangle(998, 12, 170, 32), look.Main), TopRight,
@@ -184,7 +184,10 @@ namespace FurysTools
             if (index.Rows.Any(r => r.Account == 0)) names.Add(NoAccount);
             Fill(accounts, names, accounts.SelectedItem as string ?? AllAccounts);
             monthList = index.Rows.Select(r => r.Local).Select(d => new DateTime(d.Year, d.Month, 1)).Distinct().OrderByDescending(d => d).ToList();
-            Fill(months, monthList.Select(d => d.ToString("MMMM yyyy")).ToList(), months.SelectedItem as string);
+            // All months comes first in the list; the page opens on the newest month.
+            var monthNames = new List<string> { AllMonths };
+            monthNames.AddRange(monthList.Select(MonthName));
+            Fill(months, monthNames, months.SelectedItem as string ?? monthNames[Math.Min(1, monthNames.Count - 1)]);
             filling = false;
             if (index.Rows.Count == 0) return;
             DateTime first = index.Rows.Min(r => r.Local), last = index.Rows.Max(r => r.Local);
@@ -192,16 +195,25 @@ namespace FurysTools
             newest.Text = "Newest line " + (last.Date == DateTime.Today ? "today" : last.ToString(last.Year == DateTime.Now.Year ? "MMM d" : "MMM d, yyyy")) + ", " + last.ToString("t");
         }
 
+        static string MonthName(DateTime month) { return month.ToString("MMMM yyyy"); }
+
+        // The month the picker is on. No month: All months.
+        DateTime? Month()
+        {
+            int at = months.SelectedIndex - 1;
+            return at >= 0 && at < monthList.Count ? monthList[at] : (DateTime?)null;
+        }
+
         // ---- what is shown ----
 
         ChatFilter Filter()
         {
             string account = accounts.SelectedItem as string;
-            DateTime month = months.SelectedIndex >= 0 && months.SelectedIndex < monthList.Count ? monthList[months.SelectedIndex] : DateTime.MinValue;
+            DateTime? month = Month();
             return new ChatFilter
             {
                 Search = search.Text.Trim(), Account = account == null || account == AllAccounts ? null : account == NoAccount ? "" : account,
-                Year = month.Year, Month = month.Month, Unticked = new HashSet<string>(choices.Unticked), LeftOut = leftOut
+                Year = month.HasValue ? month.Value.Year : 0, Month = month.HasValue ? month.Value.Month : 0, Unticked = new HashSet<string>(choices.Unticked), LeftOut = leftOut
             };
         }
 
@@ -226,7 +238,9 @@ namespace FurysTools
             view = next;
             list.Empty = index.Rows.Count == 0
                 ? "Nothing is in the file yet. New lines go in each time the game saves: at a logout, a /reloadui or when you quit."
-                : "Nothing matches. Clear the search or tick more on the left.";
+                : next.Search == "" && Month().HasValue
+                    ? "Nothing in " + MonthName(Month().Value) + " for what is ticked. Pick \"" + AllMonths + "\" on top to see every month in one list."
+                    : "Nothing matches. Clear the search or tick more on the left.";
             list.Show(next);
             ShowCount();
         }

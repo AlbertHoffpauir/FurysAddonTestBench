@@ -53,7 +53,9 @@ Auto Export, Chat and events, the Guild Toolset Calendar Helper, and the Invento
     addon (pChat) saved, read once, and whether accounts marked **Leave this account out** in Quality of Life stay out.
     Chat of such an account never reaches the file, and neither does a line that names it. Chat from a stretch of play
     that nothing noted (a crash before the game could save) has no account on it, so it can't be told apart.
-  - Tells are hidden on the page until you click one, unless you turn that off. Copy and Save as text leave hidden ones out.
+  - The page opens on the newest month. The month picker also has **All months**, which puts every month in one list.
+  - Tells are hidden on the page until you click one, unless you turn that off. **Show hidden tells** on the page shows
+    all of them until you close it. Copy and Save as text leave hidden ones out.
   - A copy of the file goes to `Backups\Chat and events` each week, the newest four stay.
   - The file holds your private chat. It never leaves your PC, and Copy details for help never includes it.
   - The file's line format is at the top of `ChatLine.cs`.

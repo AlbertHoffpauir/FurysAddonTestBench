@@ -13,7 +13,7 @@ namespace FurysTools
     {
         public string Search = "";
         public string Account;                 // null: every account
-        public int Year, Month;                // not looked at while searching: a search goes through every year
+        public int Year, Month;                // year 0: all months. Not looked at while searching: a search goes through every year
         public HashSet<string> Unticked = new HashSet<string>();
         // Accounts marked to be left out after some of their lines were already in the file: the page passes those over.
         public ISet<string> LeftOut = new HashSet<string>();
@@ -41,7 +41,7 @@ namespace FurysTools
         static bool InMonth(ChatIndex.Row r, ChatFilter f)
         {
             DateTime local = r.Local;
-            return local.Year == f.Year && local.Month == f.Month;
+            return f.Year == 0 || local.Year == f.Year && local.Month == f.Month;
         }
 
         // Everything a line shows counts: its label, the name and the words.
