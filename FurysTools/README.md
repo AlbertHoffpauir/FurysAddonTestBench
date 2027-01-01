@@ -2,19 +2,19 @@
 
 The source of `FurysTools.exe`, one place on your PC for the Windows tools that go with Fury's addons. **This is a
 test build.** Inside so far: Account Sync, the Addon Test Bench, the Character Toolset board, Excel export and
-Auto Export, the Guild Toolset Calendar Helper, and the Inventory Toolset Excel export.
+Auto Export, Chat and events, the Guild Toolset Calendar Helper, and the Inventory Toolset Excel export.
 
 - Nothing is on until you turn it on, and you can turn it off again.
 - **Set it up** copies the program to `%LOCALAPPDATA%\Programs\Fury's Tools`, where Windows keeps your own programs
   (no administrator needed), adds it to your Start menu, offers a desktop shortcut and starts the copy there.
 - Everything it keeps for you is in one folder, the same for everyone: `Documents\Elder Scrolls Online\Fury's Tools`.
-  - `Settings`: your choices (`choices.json`), your Test Bench rules (`my-rules.json`), Account Sync's choices.
+  - `Settings`: your choices (`choices.json`, `chat-and-events.json`), your Test Bench rules (`my-rules.json`), Account Sync's choices.
   - `Exports`: `ESO Characters <date>.csv`, `ESO Inventory <date>.csv`, the character board, the no-game test's report.
-  - `Backups`: Account Sync's backups of the game's SavedVariables.
-  - `Chat and events`: kept for the chat and event file.
+  - `Backups`: Account Sync's backups of the game's SavedVariables, and the weekly copies of the chat and events file.
+  - `Chat and events`: `Chat and events.txt`, and `where-it-stopped.txt` beside it (how far the reading got).
   - The logs (`log.txt`, `account-sync-log.txt`, `calendar-log.txt`) are beside those folders.
   - Copy the folder to another PC to take all of it along. Only the sesh sign-in can't move: sign in again there.
-- Nothing is in Windows' Task Scheduler. Auto Export and the Calendar Helper's reading are done by one copy of the
+- Nothing is in Windows' Task Scheduler. Auto Export, the Calendar Helper's reading and Chat and events are done by one copy of the
   program without a window, which shows an icon by the clock (right-click it for Open, Start when I sign in to Windows
   and Exit). It starts when you open Fury's Tools and a tool is on. **Start when I sign in to Windows**, off until you
   turn it on, starts it at sign-in, so those tools always work. It is one line under Run in your part of the registry
@@ -25,7 +25,7 @@ Auto Export, the Guild Toolset Calendar Helper, and the Inventory Toolset Excel 
   to Windows turned on. An Excel workbook that reads `ESO Characters.csv` from the old place needs the new one:
   `Documents\Elder Scrolls Online\Fury's Tools\Exports`.
 - It is listed in Windows' **Installed apps**. Uninstall there asks first, then removes the program, its shortcuts and
-  its start at sign-in, stops Auto Export and the Calendar Helper, and deletes the sesh sign-in and what the no-game
+  its start at sign-in, stops Auto Export, the Calendar Helper and Chat and events, and deletes the sesh sign-in and what the no-game
   test downloaded. The folder in Documents stays as it is, and so do your addons. It works from a copy in your Temp
   folder, `FurysTools-uninstall.exe`, which Windows clears in time.
 - **Copy details for help** copies the version, folders, tools and newest log lines, without your Windows user name.
@@ -43,6 +43,20 @@ Auto Export, the Guild Toolset Calendar Helper, and the Inventory Toolset Excel 
   `account-sync-log.txt`, names your accounts, so Copy details for help never includes it.
 - **Character Toolset Auto Export** saves `ESO Characters.csv` in `Exports` a few seconds after you click Export to Excel
   in game. Turning it on takes the place of the script version's task in Windows' Task Scheduler.
+- **Chat and events** keeps one text file, `Chat and events\Chat and events.txt`, with your chat and what happened in
+  game from every account, and shows it on a page: search through every year, tick boxes for channels, guilds and kinds
+  of events, copy or save what is shown. Lines are only ever added to the file.
+  - Chat comes from the game's own chat log (`live\Logs\ChatLog.log`). Whose chat it was, the guilds' names, system
+    messages, loot, runs and the other events come from the notes Fury's Quality of Life keeps when **Keep a chat log**
+    is on there. Both are only read. New lines go in each time the game saves: at a logout, a `/reloadui` or when you quit.
+  - The first Turn on asks what goes in: the game's old chat log (guild numbers, no names), the history an older chat
+    addon (pChat) saved, read once, and whether accounts marked **Leave this account out** in Quality of Life stay out.
+    Chat of such an account never reaches the file, and neither does a line that names it. Chat from a stretch of play
+    that nothing noted (a crash before the game could save) has no account on it, so it can't be told apart.
+  - Tells are hidden on the page until you click one, unless you turn that off. Copy and Save as text leave hidden ones out.
+  - A copy of the file goes to `Backups\Chat and events` each week, the newest four stay.
+  - The file holds your private chat. It never leaves your PC, and Copy details for help never includes it.
+  - The file's line format is at the top of `ChatLine.cs`.
 - **Guild Toolset Calendar Helper** downloads your guild's sesh calendar with the link you gave Guild Toolset in game, and
   writes the events into its `Data\Calendar.lua`. The game shows them at your next login or `/reloadui`. Read now does it
   once. Run by itself does it every 15 minutes; it takes the place of the script version's task only when you say so.

@@ -93,6 +93,19 @@ namespace FurysTools
             },
             new Tool
             {
+                Id = "chat", Name = Chat.ToolName,
+                About = "Your chat, loot and runs from every account, in one file that keeps growing.",
+                IsOnNow = () => Chat.IsOn, Switch = Chat.Switch, Note = () => Chat.Note,
+                Actions = new[]
+                {
+                    new ToolAction { Id = "chat", Button = "Open", Window = () => new ChatWindow(),
+                        Tip = "Opens the page: search, tick what you want to see, copy or save it as text." },
+                    new ToolAction { Id = "chat-settings", Button = "Settings", Window = () => new ChatSettingsWindow(),
+                        Tip = "What goes in the file, hidden tells and the weekly copy." }
+                }
+            },
+            new Tool
+            {
                 Id = "calendar", Name = "Guild Toolset Calendar Helper",
                 About = "Brings your guild's sesh calendar into Guild Toolset's Calendar tab.",
                 Addon = Calendar.Addon, AddonName = "Fury's Guild Toolset", AddonPage = Page(5063),

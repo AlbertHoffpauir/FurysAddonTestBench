@@ -1,4 +1,4 @@
-// Tools that run by themselves: Auto Export and the Calendar Helper's reading. No task in Windows' Task Scheduler does
+// Tools that run by themselves: Auto Export, the Calendar Helper's reading, and Chat and events. No task in Windows' Task Scheduler does
 // that. One copy of this program without a window, with an icon by the clock (Background.cs), does their work for as
 // long as it runs. It starts when the program's window opens and a tool is on, and at sign-in when "Start when I sign
 // in to Windows" is on (SignIn.cs). Exit on the icon ends it.
@@ -26,7 +26,8 @@ namespace FurysTools
         public static readonly Dictionary<string, Func<int>> Jobs = new Dictionary<string, Func<int>>
         {
             { AutoExport.WatchId, AutoExport.Watch },
-            { Calendar.ReadId, () => Repeat(Calendar.ReadId, Calendar.EveryMinutes, Calendar.ReadByItself) }
+            { Calendar.ReadId, () => Repeat(Calendar.ReadId, TimeSpan.FromMinutes(Calendar.EveryMinutes), Calendar.ReadByItself) },
+            { Chat.JobId, () => Repeat(Chat.JobId, Chat.LookEvery, Chat.Look) }
         };
 
         public static List<string> On
@@ -121,7 +122,7 @@ namespace FurysTools
         static string OnlyOne(string id) { return "FurysTools-" + id; }
 
         // Repeats a job until the tool is turned off. Only one copy at a time does it.
-        public static int Repeat(string id, int minutes, Func<int> job)
+        public static int Repeat(string id, TimeSpan every, Func<int> job)
         {
             bool first;
             using (Named.Hold(OnlyOne(id), out first))
@@ -129,7 +130,7 @@ namespace FurysTools
             {
                 if (!first) return 0;
                 do job();
-                while (!stop.Wait(TimeSpan.FromMinutes(minutes)));
+                while (!stop.Wait(every));
             }
             return 0;
         }

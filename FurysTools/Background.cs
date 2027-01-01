@@ -103,7 +103,7 @@ namespace FurysTools
             catch (Exception e) { ToolLog.Add(Name(id) + " stopped: " + e.Message); }
         }
 
-        static string Name(string id) { return id == AutoExport.WatchId ? "Auto Export" : id == Calendar.ReadId ? "Calendar Helper" : id; }
+        static string Name(string id) { return id == AutoExport.WatchId ? "Auto Export" : id == Calendar.ReadId ? "Calendar Helper" : id == Chat.JobId ? Chat.ToolName : id; }
 
         // Windows allows 63 characters beside the icon.
         static string Short(string text) { return text.Length <= 63 ? text : text.Substring(0, 60) + "..."; }

@@ -40,7 +40,7 @@ namespace FurysTools
         public static int Run(string step)
         {
             if (step == Go) return Remove();
-            string ask = "Remove Fury's Tools from this PC?\n\nThis removes the program, its shortcuts and its start at sign-in. Auto Export and the Calendar Helper stop, and the sesh sign-in and what the no-game test downloaded are deleted.\n\n" +
+            string ask = "Remove Fury's Tools from this PC?\n\nThis removes the program, its shortcuts and its start at sign-in. Auto Export, the Calendar Helper and Chat and events stop, and the sesh sign-in and what the no-game test downloaded are deleted.\n\n" +
                 "Everything in Documents\\Elder Scrolls Online\\" + Places.FolderName + " stays: your settings, exports, backups and logs. So do your addons.";
             if (MessageBox.Show(ask, Program.Title, MessageBoxButtons.OKCancel, MessageBoxIcon.Question) != DialogResult.OK) return 0;
             string copy = Path.Combine(Path.GetTempPath(), "FurysTools-uninstall.exe");

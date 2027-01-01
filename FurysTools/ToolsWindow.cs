@@ -153,8 +153,8 @@ namespace FurysTools
         {
             bool on = SignIn.IsOn;
             Panel row = Row("Start when I sign in to Windows", on
-                ? "On. Fury's Tools waits by the clock from sign-in on, without a window, so Auto Export and the Calendar Helper always work."
-                : "Off. Auto Export and the Calendar Helper work once you opened Fury's Tools, until you sign out or click Exit on its icon by the clock.", !on, ref top);
+                ? "On. Fury's Tools waits by the clock from sign-in on, without a window, so the tools that run by themselves always work."
+                : "Off. The tools that run by themselves work once you opened Fury's Tools, until you sign out or click Exit on its icon by the clock.", !on, ref top);
             Buttons(row, on
                 ? MakeButton("Turn off", look.Normal, "Fury's Tools no longer starts with Windows.", () => SwitchSignIn(false))
                 : MakeButton("Turn on", look.Normal, "Starts Fury's Tools without a window when you sign in to Windows. It shows an icon by the clock and only does the work of the tools you let run by themselves.",
@@ -316,6 +316,7 @@ namespace FurysTools
         {
             try { work(); }
             catch (ToolProblem e) { Info(e.Message); }
+            catch (OperationCanceledException) { }   // the player closed a tool's question: nothing changes
             catch (Exception e)
             {
                 Problems++;
