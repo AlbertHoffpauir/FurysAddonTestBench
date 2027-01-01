@@ -4,8 +4,6 @@
 
 **Website:** guides and what's new. [toolset.furyous.me](https://toolset.furyous.me/addons/testbench.html)
 
-**AI disclosure:** This addon's code was written with the assistance of AI, working from my designs and direction. I test every release in game on my own characters before it goes up, and I maintain it.
-
 <!-- md-only -->
 **See what your addon does while it runs.**
 <!-- /md-only -->

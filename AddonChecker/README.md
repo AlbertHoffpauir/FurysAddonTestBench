@@ -8,8 +8,6 @@ It reads code; it does not run it. A clean list means that none of these rules f
 
 It is the Windows part of [Fury's Addon Test Bench](../README.md), and works on its own too: it needs neither the game nor the in-game addon.
 
-**AI disclosure:** This helper's code was written with the assistance of AI, working from my designs and direction. I test every release before it goes up, and I maintain it. Please report problems here on GitHub.
-
 Version 1.8.0, a public test version. Rules 1.7.0, for game version 101051.
 
 ## Get it
