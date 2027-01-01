@@ -1,6 +1,6 @@
 // The Chat and events page's tick boxes on the left: channels, guilds and events, each group with All and None,
-// and All and None for everything on top. Only what the file has lines for is listed. Above them the one tick
-// that shows every hidden tell.
+// and All and None for everything on top. Only what the file has lines for is listed. Above them the two buttons
+// that show or hide every tell.
 using System;
 using System.Collections.Generic;
 using System.Drawing;
@@ -20,7 +20,7 @@ namespace FurysTools
             boxes.SuspendLayout();
             foreach (Control old in boxes.Controls.Cast<Control>().ToList()) old.Dispose();
             boxes.AutoScrollPosition = Point.Empty;
-            if (choices.HideTells) y += AllTells(y, inner);
+            y += AllTells(y, inner);
             Small("All", BoxLeft, y, inner / 2 - 3, null, true);
             Small("None", BoxLeft + inner / 2 + 3, y, inner / 2 - 3, null, false);
             y += SmallHeight + 10;
@@ -41,25 +41,23 @@ namespace FurysTools
             boxes.AutoScrollPosition = new Point(0, scrolled);
         }
 
-        // One tick for the whole page: every hidden tell shows, until the tick is taken off or the page is closed.
-        int AllTells(int y, int width)
+        // Every tell on the page at once: shown, or hidden again together with the ones that were clicked.
+        // How the page opens is the choice in Settings.
+        int AllTells(int y, int inner)
         {
-            var box = new CheckBox
-            {
-                Text = "Show hidden tells", Checked = showTells, Bounds = new Rectangle(BoxLeft, y, width, BoxHeight - 2),
-                ForeColor = look.Text, Font = look.Body
-            };
-            tip.SetToolTip(box, Look.Wrap("Shows every hidden tell on the page at once. Copy and Save as text then take them too. " +
-                "The next time you open the page they are hidden again.", 80));
-            box.CheckedChanged += (s, e) =>
-            {
-                showTells = box.Checked;
-                list.HideTells = !showTells;
-                list.Invalidate();
-                ShowCount();
-            };
-            boxes.Controls.Add(box);
-            return BoxHeight + 8;
+            SmallButton("Show tells", BoxLeft, y, inner / 2 - 3, () => Tells(true),
+                "Shows every hidden tell on the page at once. Copy and Save as text then take them too.");
+            SmallButton("Hide tells", BoxLeft + inner / 2 + 3, y, inner / 2 - 3, () => Tells(false),
+                "Hides every tell again, also the ones you clicked.");
+            return SmallHeight + 16;
+        }
+
+        void Tells(bool show)
+        {
+            list.HideTells = !show;
+            if (!show) list.Revealed.Clear();
+            list.Invalidate();
+            ShowCount();
         }
 
         int Tick(ChatKind kind, int y, int width)
@@ -89,22 +87,28 @@ namespace FurysTools
         // All or None, for one group or (group null) for everything.
         void Small(string text, int x, int y, int width, string group, bool on)
         {
-            // The page writes the word itself: a button this small cuts its own text off and sets it too low.
-            Button b = look.MakeButton("", new Rectangle(x, y, width, SmallHeight), look.Normal);
-            b.AccessibleName = text;
-            b.Paint += (s, e) => TextRenderer.DrawText(e.Graphics, text, b.Font, b.ClientRectangle, b.ForeColor,
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
-            b.Click += (s, e) => Guard(() =>
+            SmallButton(text, x, y, width, () =>
             {
                 filling = true;
-                foreach (CheckBox box in boxes.Controls.OfType<CheckBox>().Where(c => c.Tag is ChatKind && (group == null || ((ChatKind)c.Tag).Group == group)))
+                foreach (CheckBox box in boxes.Controls.OfType<CheckBox>().Where(c => group == null || ((ChatKind)c.Tag).Group == group))
                 {
                     box.Checked = on;
                     Set((ChatKind)box.Tag, on);
                 }
                 filling = false;
                 Refill();
-            });
+            }, null);
+        }
+
+        void SmallButton(string text, int x, int y, int width, Action work, string tipText)
+        {
+            // The page writes the word itself: a button this small cuts its own text off and sets it too low.
+            Button b = look.MakeButton("", new Rectangle(x, y, width, SmallHeight), look.Normal);
+            b.AccessibleName = text;
+            b.Paint += (s, e) => TextRenderer.DrawText(e.Graphics, text, b.Font, b.ClientRectangle, b.ForeColor,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+            if (tipText != null) tip.SetToolTip(b, Look.Wrap(tipText, 80));
+            b.Click += (s, e) => Guard(work);
             boxes.Controls.Add(b);
         }
     }

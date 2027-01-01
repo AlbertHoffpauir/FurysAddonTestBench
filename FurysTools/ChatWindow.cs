@@ -35,7 +35,7 @@ namespace FurysTools
         CancellationTokenSource building = new CancellationTokenSource();
         ChatView view = new ChatView();
         ISet<string> leftOut = new HashSet<string>();
-        bool filling, ticksChanged, showTells;
+        bool filling, ticksChanged;
 
         public ChatWindow()
         {
