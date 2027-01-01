@@ -1,5 +1,8 @@
 # Fury's Addon Test Bench changelog
 
+## 2027.01.01.02
+- A comment in the code changed. Nothing you see or do changes. A reload of the UI is enough.
+
 ## 2027.01.01.01
 - **Restart the game once after this update** (a reload of the UI is not enough): the addon has new files, and the game only finds new files at a start.
 - Tidied up the code: long files and functions are split by job. Nothing you see or do changes.

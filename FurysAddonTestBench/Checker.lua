@@ -1,6 +1,6 @@
 -- Fury's Addon Test Bench: what it measures in game while a switch in What is measured is on, and a page that
--- shows code results when Data/Results.lua holds some. It reads and checks no code itself. This addon's code was
--- written with the assistance of AI, working from my designs and direction. License: PolyForm Noncommercial 1.0.0.
+-- shows code results when Data/Results.lua holds some. It reads and checks no code itself.
+-- License: PolyForm Noncommercial 1.0.0.
 
 FurysAddonTestBench = {}
 local C = FurysAddonTestBench
@@ -12,7 +12,7 @@ ZO_CreateStringId("SI_BINDING_NAME_FURYSADDONTESTBENCH_RECORD", S.BINDING_RECORD
 
 C.name = "FurysAddonTestBench"
 C.title = "Fury's Addon Test Bench"
-C.version = "2027.01.01.01"
+C.version = "2027.01.01.02"
 
 local DAY = 86400
 -- A load that comes this many seconds or less after ReloadUI was called is that reload, not a login.
