@@ -1,5 +1,8 @@
 # Fury's Addon Test Bench changelog
 
+## 2027.01.01.03
+- What is measured: while something is on, the line "Running now" and the small line under it lay over the window's title. They are back under "Turn everything off again after". A reload of the UI is enough.
+
 ## 2027.01.01.02
 - A comment in the code changed. Nothing you see or do changes. A reload of the UI is enough.
 
