@@ -325,22 +325,7 @@ local function FuncName(f)
     return f.cname, f.owner
 end
 
-local function Finish(c)
-    EVENT_MANAGER:UnregisterForUpdate(NAME .. "Count")
-    -- the last frame lasts until its last record ended
-    if c.lastStart then
-        local prev = SecondRow(c, SecondOf(c, c.lastStart))
-        local long = c.lastEnd - c.lastStart
-        if long > prev.long then prev.long = long end
-    end
-    local NS = 1e6   -- ns per ms
-    local titles = R.Titles()
-    local function Title(key)
-        if key == R.GAME then return S.GAME_UI end
-        if key == R.GC then return S.GC end
-        return titles[key] or key
-    end
-
+local function SumSeconds(c, NS)
     -- per second: frames, Lua work, longest frame, the busiest addons and function
     local secs, busy = {}, {}
     for sec = 1, c.maxSec do
@@ -365,6 +350,26 @@ local function Finish(c)
         secs[sec] = { fps = s.frames, lua = R1(s.lua / NS), long = R1(s.long / NS),
                       top = top, fn = fn }
     end
+    return secs, busy
+end
+
+local function Finish(c)
+    EVENT_MANAGER:UnregisterForUpdate(NAME .. "Count")
+    -- the last frame lasts until its last record ended
+    if c.lastStart then
+        local prev = SecondRow(c, SecondOf(c, c.lastStart))
+        local long = c.lastEnd - c.lastStart
+        if long > prev.long then prev.long = long end
+    end
+    local NS = 1e6   -- ns per ms
+    local titles = R.Titles()
+    local function Title(key)
+        if key == R.GAME then return S.GAME_UI end
+        if key == R.GC then return S.GC end
+        return titles[key] or key
+    end
+
+    local secs, busy = SumSeconds(c, NS)
 
     -- how often each addon's functions ran, and the game functions it called
     local calls = {}

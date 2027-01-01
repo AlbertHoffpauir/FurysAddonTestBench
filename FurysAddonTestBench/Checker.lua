@@ -12,7 +12,7 @@ ZO_CreateStringId("SI_BINDING_NAME_FURYSADDONTESTBENCH_RECORD", S.BINDING_RECORD
 
 C.name = "FurysAddonTestBench"
 C.title = "Fury's Addon Test Bench"
-C.version = "2026.12.29.10"
+C.version = "2027.01.01.01"
 
 local DAY = 86400
 -- A load that comes this many seconds or less after ReloadUI was called is that reload, not a login.

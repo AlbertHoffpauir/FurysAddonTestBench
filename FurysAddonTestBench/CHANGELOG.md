@@ -1,5 +1,9 @@
 # Fury's Addon Test Bench changelog
 
+## 2027.01.01.01
+- **Restart the game once after this update** (a reload of the UI is not enough): the addon has new files, and the game only finds new files at a start.
+- Tidied up the code: long files and functions are split by job. Nothing you see or do changes.
+
 ## 2026.12.29.10
 - This addon does not read or check code, and it now says so in its window, in its Start here guide and in its description. It holds no code rules and no rule texts.
 - The view "Code check" is now named "Code results", and the download button in it is gone.

@@ -3,42 +3,25 @@
 -- chosen addon's slowest functions are in the pane under the list, each with the code result on its lines.
 
 local C = FurysAddonTestBench
+C.speedInner = {}   -- what the Speed view files share
+local I = C.speedInner
 local S = C.S
 local R = C.Rec
 
 local NAME = "FurysAddonTestBench_WindowSpeed"
-local PAD = C.PAD
 local ROW_H = 26
-local SUM_Y = 136
-local LIST_Y = 164
 local CHART_H = 110
 local CHART_Y = 170
 local DETAIL_H = 196
 local FOOT_H = 44
 local FN_ROWS = 5
 local MAX_BARS = R.MAX_SECONDS + 5
-local STATUS_MS = 500
-local LENGTHS = { 10, 30, 60, 120, 180, 300 }
-local SHOWS = { "addons", "functions", "seconds" }
 local SHOW_NAMES = { addons = "SHOW_ADDONS", functions = "SHOW_FUNCTIONS", seconds = "SHOW_SECONDS" }
 local DEFAULT_SORT = { addons = { col = "incl", desc = true }, functions = { col = "own", desc = true },
                        seconds = { col = "s", desc = false } }
--- The pane's columns: the function, where it is, its own time, its calls and the code result on its lines.
-local FN_COLS = {
-    { id = "name", flex = true },
-    { id = "where", w = 220 },
-    { id = "own", w = 100, num = true },
-    { id = "calls", w = 80, num = true },
-    { id = "link", w = 280 },
-}
-
-local win, list, header, empty, summary, footLabel, statusLabel, chart, bar2, pane
 local drops, buttons, heads, bars, chartParts, detail, fnRows = {}, {}, {}, {}, {}, {}, {}
-local search
-local cols = {}
-local shownRows = {}
-local chosenKey             -- the addon whose functions the pane shows
-local ticking = false
+I.cols = {}
+-- I.chosenKey: the addon whose functions the pane shows
 
 -- Text from addon code is shown as written: a single | would start a color or a picture in a label.
 local function Shown(text) return (string.gsub(text or "", "|", "||")) end
@@ -277,16 +260,16 @@ local function SetupRow(control, data)
         control:GetNamedChild("Bar"):SetAlpha(0.9)
         for i = 1, 6 do control:GetNamedChild("C" .. i):SetFont(T.Font(LibFury.FONT_16)) end
     end
-    local width = list:GetWidth() - 16
+    local width = I.list:GetWidth() - 16
     control:SetWidth(width)
     control:GetNamedChild("Back"):SetHidden(data.index % 2 == 0)
-    control:GetNamedChild("Chosen"):SetHidden(row.key == nil or row.key ~= chosenKey or ShowOf() ~= "addons")
+    control:GetNamedChild("Chosen"):SetHidden(row.key == nil or row.key ~= I.chosenKey or ShowOf() ~= "addons")
     control:GetNamedChild("Highlight"):SetHidden(true)
     local bar = control:GetNamedChild("Bar")
     bar:SetHidden(true)
-    local places = Place(cols, width)
+    local places = Place(I.cols, width)
     for i = 1, 6 do
-        local label, col = control:GetNamedChild("C" .. i), cols[i]
+        local label, col = control:GetNamedChild("C" .. i), I.cols[i]
         label:SetHidden(col == nil)
         if col then
             label:ClearAnchors()
@@ -336,7 +319,7 @@ function C.SpeedRowClick(control, button, upInside)
     if not upInside or button ~= MOUSE_BUTTON_INDEX_LEFT or not control.furyRow then return end
     local row = control.furyRow
     if ShowOf() == "addons" and row.key then
-        chosenKey = row.key
+        I.chosenKey = row.key
         C.Refresh()
     elseif row.link then
         C.ShowFinding(row.link)
@@ -345,7 +328,7 @@ end
 
 function C.SpeedHeadClick(label, button, upInside)
     if not upInside or button ~= MOUSE_BUTTON_INDEX_LEFT then return end
-    local col = cols[label.furyIndex]
+    local col = I.cols[label.furyIndex]
     if not col then return end
     local s = SortOf(ShowOf())
     if s.col == col.id then s.desc = not s.desc else s.col, s.desc = col.id, col.num == true end
@@ -353,7 +336,7 @@ function C.SpeedHeadClick(label, button, upInside)
 end
 
 function C.SpeedHeadEnter(label)
-    local col = cols[label.furyIndex]
+    local col = I.cols[label.furyIndex]
     if col and col.tip then C.Theme.ShowTip(label, col.tip) end
 end
 
@@ -394,20 +377,20 @@ local function DrawChart(run)
     local top = 60
     for _, s in ipairs(run.secs) do top = math.max(top, s.fps) end
     top = math.ceil(top / 30) * 30
-    local width = chart:GetWidth() - 50
+    local width = I.chart:GetWidth() - 50
     local barW = width / math.max(n, 1)
     for i = 1, MAX_BARS do
         local bar = bars[i]
         local s = run.secs[i]
         if i <= n and s then
             if not bar then
-                bar = WINDOW_MANAGER:CreateControlFromVirtual(NAME .. "Second" .. i, chart, "FurysAddonTestBench_SpeedBar")
+                bar = WINDOW_MANAGER:CreateControlFromVirtual(NAME .. "Second" .. i, I.chart, "FurysAddonTestBench_SpeedBar")
                 bar.furyIndex = i
                 bars[i] = bar
             end
             bar:SetHidden(false)
             bar:ClearAnchors()
-            bar:SetAnchor(BOTTOMLEFT, chart, BOTTOMLEFT, 50 + (i - 1) * barW, 0)
+            bar:SetAnchor(BOTTOMLEFT, I.chart, BOTTOMLEFT, 50 + (i - 1) * barW, 0)
             bar:SetDimensions(math.max(1, barW - (barW > 4 and 1 or 0)), math.max(2, CHART_H * s.fps / top))
             T.Paint(bar, s.fps < 30 and T.ORANGE or T.GOOD)
         elseif bar then
@@ -422,490 +405,12 @@ local function DrawChart(run)
     chartParts.arriveText:SetHidden(not arrived)
     if arrived then
         chartParts.arrive:ClearAnchors()
-        chartParts.arrive:SetAnchor(BOTTOMLEFT, chart, BOTTOMLEFT, 50 + (run.arrived - 1) * barW, 0)
+        chartParts.arrive:SetAnchor(BOTTOMLEFT, I.chart, BOTTOMLEFT, 50 + (run.arrived - 1) * barW, 0)
     end
 end
 
--- Building
-local Label = C.Label
-
-local function RecordText()
-    if R.State() == "recording" then return GetString(SI_LIBFURY_W_STOP) end
-    return S.RECORD .. " " .. string.format(S.N_SECONDS, C.SV().recordSeconds)
-end
-
-local function BuildBars(view)
-    local T = C.Theme
-    drops.show = T.DropDown(NAME .. "Show", view.bar)
-    drops.run = T.DropDown(NAME .. "Run", view.bar)
-    buttons.record = T.Button(NAME .. "Record", view.bar, RecordText(), C.RecordOrStop,
-        function() return string.format(S.RECORD_TIP, C.SV().recordSeconds) end, "main")
-    buttons.reload = T.Button(NAME .. "Reload", view.bar, S.RECORD_RELOAD, C.RecordReload, S.RECORD_RELOAD_TIP)
-    buttons.copy = T.Button(NAME .. "Copy", view.bar, S.COPY_LIST, function() C.CopySpeed() end, S.COPY_LIST_TIP)
-    T.FitButton(buttons.reload)
-    T.FitButton(buttons.copy)
-
-    bar2 = WINDOW_MANAGER:CreateControl(NAME .. "Bar2", view.page, CT_CONTROL)
-    bar2:SetAnchor(TOPLEFT, view.bar, BOTTOMLEFT, 0, 8)
-    bar2:SetAnchor(TOPRIGHT, view.bar, BOTTOMRIGHT, 0, 8)
-    bar2:SetHeight(30)
-    drops.compare = T.DropDown(NAME .. "Compare", bar2)
-    drops.addon = T.DropDown(NAME .. "Addon", bar2)
-    drops.length = T.DropDown(NAME .. "Length", bar2)
-    search = T.SearchBox(NAME .. "Search", bar2, 180, GetString(SI_LIBFURY_W_SEARCH), function() C.Refresh() end,
-        S.ROWS_SEARCH_TIP)
-    buttons.fixList = T.Button(NAME .. "FixList", bar2, S.COPY_FIX_LIST, C.CopySpeedFixList, S.SPEED_FIX_LIST_TIP)
-    T.FitButton(buttons.fixList)
-    statusLabel = Label(NAME .. "Status", bar2, T.FONT_SMALL, T.WARN)
-    statusLabel:SetAnchor(RIGHT, bar2, RIGHT, 0, 0)
-end
-
-local function BuildChart(view)
-    local T = C.Theme
-    chart = WINDOW_MANAGER:CreateControl(NAME .. "Chart", view.page, CT_CONTROL)
-    chart:SetAnchor(TOPLEFT, win, TOPLEFT, PAD, CHART_Y)
-    chart:SetAnchor(TOPRIGHT, win, TOPRIGHT, -PAD, CHART_Y)
-    chart:SetHeight(CHART_H)
-    local axis = T.Rect(NAME .. "ChartAxis", chart, T.EDGE, DL_CONTROLS, 0)
-    axis:SetAnchor(BOTTOMLEFT, chart, BOTTOMLEFT, 50, 1)
-    axis:SetAnchor(BOTTOMRIGHT, chart, BOTTOMRIGHT, 0, 1)
-    axis:SetHeight(1)
-    chartParts.top = Label(NAME .. "ChartTop", chart, T.FONT_SMALL, T.MUTED)
-    chartParts.top:SetAnchor(TOPRIGHT, chart, TOPLEFT, 44, -4)
-    chartParts.mid = Label(NAME .. "ChartMid", chart, T.FONT_SMALL, T.MUTED)
-    chartParts.mid:SetAnchor(RIGHT, chart, LEFT, 44, 0)
-    local zero = Label(NAME .. "ChartZero", chart, T.FONT_SMALL, T.MUTED)
-    zero:SetAnchor(BOTTOMRIGHT, chart, BOTTOMLEFT, 44, 4)
-    zero:SetText("0")
-    local left = Label(NAME .. "ChartLeft", chart, T.FONT_SMALL, T.MUTED)
-    left:SetAnchor(TOPLEFT, chart, BOTTOMLEFT, 50, 2)
-    left:SetText(string.format(S.SECOND_N, 1))
-    chartParts.right = Label(NAME .. "ChartRight", chart, T.FONT_SMALL, T.MUTED)
-    chartParts.right:SetAnchor(TOPRIGHT, chart, BOTTOMRIGHT, 0, 2)
-    local legend = Label(NAME .. "ChartLegend", chart, T.FONT_SMALL, T.MUTED)
-    legend:SetAnchor(TOP, chart, BOTTOM, 0, 2)
-    legend:SetText(string.format("|c%s%s|r   |c%s%s|r   %s", T.HEX.GOOD, S.LEGEND_GOOD, T.HEX.ORANGE, S.LEGEND_SLOW,
-        S.LEGEND_HOVER))
-    chartParts.arrive = T.Rect(NAME .. "ChartArrive", chart, T.TEXT, DL_CONTROLS, 3)
-    chartParts.arrive:SetDimensions(2, CHART_H + 6)
-    chartParts.arrive:SetAlpha(0.6)
-    chartParts.arriveText = Label(NAME .. "ChartArriveText", chart, T.FONT_SMALL, T.TEXT)
-    chartParts.arriveText:SetAnchor(BOTTOMLEFT, chartParts.arrive, TOPLEFT, 4, 0)
-    chartParts.arriveText:SetText(S.YOU_ARRIVED)
-end
-
-local function BuildList(view)
-    local T = C.Theme
-    header = WINDOW_MANAGER:CreateControl(NAME .. "Header", view.page, CT_CONTROL)
-    header:SetHeight(ROW_H)
-    local line = T.Rect(NAME .. "HeaderLine", header, T.EDGE, DL_CONTROLS, 0)
-    line:SetAnchor(BOTTOMLEFT, header, BOTTOMLEFT, 0, 0)
-    line:SetAnchor(BOTTOMRIGHT, header, BOTTOMRIGHT, 0, 0)
-    line:SetHeight(1)
-    for i = 1, 6 do
-        local head = WINDOW_MANAGER:CreateControlFromVirtual(NAME .. "Head" .. i, header, "FurysAddonTestBench_SpeedHead")
-        head:SetFont(T.Font(T.FONT_HEADER))
-        T.Paint(head, T.BLUE)
-        head.furyIndex = i
-        heads[i] = head
-    end
-    list = WINDOW_MANAGER:CreateControlFromVirtual(NAME .. "List", view.page, "ZO_ScrollList")
-    ZO_ScrollList_AddDataType(list, 1, "FurysAddonTestBench_SpeedRow", ROW_H, SetupRow)
-end
-
-local function BuildPane(view)
-    local T = C.Theme
-    pane = WINDOW_MANAGER:CreateControl(NAME .. "Pane", view.page, CT_CONTROL)
-    pane:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, PAD, -FOOT_H)
-    pane:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -PAD, -FOOT_H)
-    pane:SetHeight(DETAIL_H)
-    local edge = T.Rect(NAME .. "PaneLine", pane, T.EDGE, DL_CONTROLS, 0)
-    edge:SetAnchor(TOPLEFT, pane, TOPLEFT, 0, 0)
-    edge:SetAnchor(TOPRIGHT, pane, TOPRIGHT, 0, 0)
-    edge:SetHeight(1)
-    detail.title = Label(NAME .. "PaneTitle", pane, T.FONT_BOLD, T.TEXT)
-    detail.title:SetAnchor(TOPLEFT, pane, TOPLEFT, 0, 8)
-    detail.all = T.Button(NAME .. "PaneAll", pane, S.ALL_FUNCTIONS, function()
-        local sv = C.SV()
-        sv.speedShow, sv.speedAddon = "functions", chosenKey or "all"
-        search.edit:SetText("")
-        C.Refresh()
-    end, S.ALL_FUNCTIONS_TIP)
-    T.FitButton(detail.all)
-    detail.all:SetAnchor(TOPRIGHT, pane, TOPRIGHT, 0, 4)
-    detail.none = Label(NAME .. "PaneNone", pane, T.FONT_BODY, T.MUTED)
-    detail.none:SetAnchor(TOPLEFT, detail.title, BOTTOMLEFT, 0, 12)
-    detail.none:SetText(S.NO_FUNCS)
-    local titles = { name = S.COL_FN_NAME, where = S.COL_WHERE, own = S.COL_OWN, calls = S.COL_CALLS,
-                     link = S.COL_CODE_CHECK }
-    detail.head = WINDOW_MANAGER:CreateControl(NAME .. "PaneHead", pane, CT_CONTROL)
-    detail.head:SetAnchor(TOPLEFT, pane, TOPLEFT, 0, 36)
-    detail.head:SetAnchor(TOPRIGHT, pane, TOPRIGHT, 0, 36)
-    detail.head:SetHeight(24)
-    detail.heads = {}
-    for i, col in ipairs(FN_COLS) do
-        local head = Label(NAME .. "PaneHead" .. i, detail.head, T.FONT_SMALL, T.BLUE)
-        head:SetText(titles[col.id])
-        head:SetHorizontalAlignment(col.num and TEXT_ALIGN_RIGHT or TEXT_ALIGN_LEFT)
-        detail.heads[i] = head
-    end
-    local previous = detail.head
-    for i = 1, FN_ROWS do
-        local row = WINDOW_MANAGER:CreateControlFromVirtual(NAME .. "Fn" .. i, pane, "FurysAddonTestBench_SpeedFn")
-        row:SetAnchor(TOPLEFT, previous, BOTTOMLEFT, 0, 0)
-        row:SetAnchor(TOPRIGHT, previous, BOTTOMRIGHT, 0, 0)
-        row:SetHeight(ROW_H)
-        T.Paint(row:GetNamedChild("Back"), T.STRIPE)
-        T.Paint(row:GetNamedChild("Highlight"), T.HOVER)
-        row:GetNamedChild("Back"):SetHidden(i % 2 == 0)
-        for j = 1, #FN_COLS do
-            local label = row:GetNamedChild("C" .. j)
-            label:SetFont(T.Font(LibFury.FONT_16))
-            label:SetHorizontalAlignment(FN_COLS[j].num and TEXT_ALIGN_RIGHT or TEXT_ALIGN_LEFT)
-        end
-        fnRows[i] = row
-        previous = row
-    end
-end
-
--- Where the pane's columns go, for its width now.
-local function LayoutPane()
-    local places = Place(FN_COLS, pane:GetWidth())
-    for i = 1, #FN_COLS do
-        detail.heads[i]:ClearAnchors()
-        detail.heads[i]:SetAnchor(LEFT, detail.head, LEFT, places[i].x + 6, 0)
-        detail.heads[i]:SetWidth(places[i].w - 12)
-        for _, row in ipairs(fnRows) do
-            local label = row:GetNamedChild("C" .. i)
-            label:ClearAnchors()
-            label:SetAnchor(LEFT, row, LEFT, places[i].x + 6, 0)
-            label:SetDimensions(places[i].w - 12, ROW_H)
-        end
-    end
-end
-
-local function Build(view)
-    local T = C.Theme
-    win = view.win
-    BuildBars(view)
-    summary = Label(NAME .. "Summary", view.page, T.FONT_BODY, T.TEXT)
-    summary:SetAnchor(TOPLEFT, win, TOPLEFT, PAD, SUM_Y)
-    summary:SetAnchor(TOPRIGHT, win, TOPRIGHT, -PAD, SUM_Y)
-    summary:SetMaxLineCount(1)
-    summary:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-    BuildChart(view)
-    BuildList(view)
-    BuildPane(view)
-    footLabel = Label(NAME .. "Foot", view.page, T.FONT_SMALL, T.MUTED)
-    footLabel:SetAnchor(BOTTOMLEFT, win, BOTTOMLEFT, PAD, -10)
-    footLabel:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -PAD, -10)
-    footLabel:SetMaxLineCount(2)
-    footLabel:SetWrapMode(TEXT_WRAP_MODE_ELLIPSIS)
-    empty = T.EmptyState(NAME .. "Empty", view.page, S.RECORD, C.RecordOrStop, S.RECORD_TIP_PLAIN)
-    empty.label:SetWidth(560)
-end
-
--- Filling
-local function FillLength()
-    local choices = {}
-    for _, n in ipairs(LENGTHS) do choices[#choices + 1] = { id = n, label = string.format(S.N_SECONDS, n) } end
-    C.Theme.SetDrop(drops.length, { prefix = S.LENGTH_PREFIX, choices = choices, value = C.SV().recordSeconds,
-        allId = false, tip = S.LENGTH_TIP, onPick = function(n) C.SV().recordSeconds = n C.Refresh() end })
-end
-
-local function FillDrops(run, show)
-    local T = C.Theme
-    local sv = C.SV()
-    local showChoices = {}
-    for _, id in ipairs(SHOWS) do showChoices[#showChoices + 1] = { id = id, label = S[SHOW_NAMES[id]] } end
-    T.SetDrop(drops.show, { prefix = S.SHOW_WHAT_PREFIX, choices = showChoices, value = show, allId = false,
-        tip = S.SPEED_SHOW_TIP, onPick = function(id) sv.speedShow = id C.Refresh() end })
-
-    local runChoices, compareChoices = {}, { { id = 0, label = S.NONE } }
-    for _, r in ipairs(R.Runs()) do
-        runChoices[#runChoices + 1] = { id = r.time, label = R.Label(r) }
-        if r ~= run then compareChoices[#compareChoices + 1] = { id = r.time, label = R.Label(r) } end
-    end
-    T.SetDrop(drops.run, { prefix = S.RUN_PREFIX, choices = runChoices, value = run.time, allId = false,
-        tip = S.RUN_TIP, onPick = function(id)
-            sv.runId = id
-            if sv.compareId == id then sv.compareId = 0 end
-            C.Refresh()
-        end })
-    T.SetDrop(drops.compare, { prefix = S.COMPARE_PREFIX, choices = compareChoices, value = sv.compareId or 0,
-        allId = 0, tip = S.COMPARE_TIP, onPick = function(id) sv.compareId = id C.Refresh() end })
-
-    local addonChoices, seen = {}, {}
-    for _, f in ipairs(run.funcs) do
-        if not seen[f.k] then
-            seen[f.k] = true
-            addonChoices[#addonChoices + 1] = { id = f.k, label = Title(run, f.k) }
-        end
-    end
-    table.sort(addonChoices, function(a, b) return zo_strlower(a.label) < zo_strlower(b.label) end)
-    table.insert(addonChoices, 1, { id = "all", label = S.ALL_ADDONS })
-    if sv.speedAddon ~= "all" and not seen[sv.speedAddon] then sv.speedAddon = "all" end
-    T.SetDrop(drops.addon, { prefix = S.ADDON_PREFIX, choices = addonChoices, value = sv.speedAddon, allId = "all",
-        tip = S.SPEED_ADDON_TIP, onPick = function(id) sv.speedAddon = id C.Refresh() end })
-    drops.compare:SetHidden(show ~= "addons" or #compareChoices < 2)
-    drops.addon:SetHidden(show ~= "functions")
-end
-
--- "Recorded: 60 s · 71 FPS on average · Worst second (s 12): 38 FPS · Addon and game UI work: 4.7 s"
-local function FillSummary(run)
-    local frames, seconds = 0, 0
-    for sec, s in ipairs(run.secs) do
-        -- the last second is cut short by the stop
-        if sec < #run.secs or #run.secs == 1 then
-            frames, seconds = frames + s.fps, seconds + 1
-        end
-    end
-    local recorded = string.format(S.N_SECONDS, run.seconds or 0)
-    local parts = { string.format(run.kind == "login" and S.SUM_LOGIN or S.SUM_RECORDED, recorded) }
-    if seconds > 0 then parts[#parts + 1] = string.format(S.SUM_FPS, zo_round(frames / seconds)) end
-    if (run.worst or 0) > 0 then parts[#parts + 1] = string.format(S.SUM_WORST, run.worst, run.worstFps) end
-    parts[#parts + 1] = string.format(S.SUM_LUA, C.Sec(run.total))
-    summary:SetText(table.concat(parts, "  ·  "))
-end
-
--- The pane: up to five of the chosen addon's slowest functions, with the code result on their lines.
-local function FillPane(run)
-    local T = C.Theme
-    local key = chosenKey
-    detail.title:SetText(string.format(S.DETAIL_TITLE, key and Title(run, key) or ""))
-    local n = 0
-    for _, f in ipairs(run.funcs) do
-        if f.k == key and n < FN_ROWS then
-            n = n + 1
-            local row, link = fnRows[n], C.FindingFor(run, f)
-            local name = string.match(f.n or "", "^(.-) %([^()]+:%d+%)$") or f.n or "?"
-            local file, line = Where(f)
-            row.furyFn, row.furyLink = f, link
-            row:SetHidden(false)
-            row:GetNamedChild("C1"):SetText(Shown(name))
-            row:GetNamedChild("C2"):SetText(file and string.format(S.FILE_LINE, Shown(file), line) or "-")
-            row:GetNamedChild("C3"):SetText(C.Ms(f.own))
-            row:GetNamedChild("C4"):SetText(T.Num(f.calls))
-            row:GetNamedChild("C5"):SetText(link and link.text or "-")
-            for j = 1, 4 do T.Paint(row:GetNamedChild("C" .. j), j == 1 and T.TEXT or T.SUB) end
-            T.Paint(row:GetNamedChild("C5"), link and T.BLUE or T.MUTED)
-        end
-    end
-    for i = n + 1, FN_ROWS do
-        fnRows[i].furyFn, fnRows[i].furyLink = nil, nil
-        fnRows[i]:SetHidden(true)
-    end
-    detail.none:SetHidden(n > 0)
-    detail.head:SetHidden(n == 0)
-    detail.all:SetHidden(n == 0)
-    LayoutPane()
-end
-
-local function LayoutHeads()
-    local s = SortOf(ShowOf())
-    local places = Place(cols, list:GetWidth() - 16)
-    for i = 1, 6 do
-        local head, col = heads[i], cols[i]
-        head:SetHidden(col == nil)
-        if col then
-            head:ClearAnchors()
-            head:SetAnchor(LEFT, header, LEFT, places[i].x + 6, 0)
-            head:SetDimensions(places[i].w - 12, ROW_H)
-            head:SetHorizontalAlignment(col.num and TEXT_ALIGN_RIGHT or TEXT_ALIGN_LEFT)
-            head:SetText(C.Theme.HeadText(col.title, col.id == s.col, s.desc))
-        end
-    end
-end
-
--- The record button and the status line follow the recorder, also while the counting runs.
-function C.SpeedStatus()
-    if not buttons.record or buttons.record:IsHidden() or not win or win:IsHidden() then return end
-    local T = C.Theme
-    local state = R.State()
-    local text = ""
-    if state == "recording" then
-        text = S.STATUS_RECORDING
-    elseif state == "counting" then
-        text = string.format(S.STATUS_COUNTING, zo_round(R.Progress() * 100))
-    end
-    buttons.record:SetText(RecordText())
-    buttons.record:SetEnabled(state ~= "counting")
-    buttons.reload:SetEnabled(state == "idle")
-    T.FitButton(buttons.record)
-    statusLabel:SetText(text)
-    statusLabel:SetHidden(text == "")
-    -- while it records or counts, the status line takes the place of Copy fix list
-    buttons.fixList:SetHidden(state ~= "idle" or not R.Shown())
-end
-
-local function Tick()
-    if not win or win:IsHidden() or R.State() == "idle" then
-        ticking = false
-        EVENT_MANAGER:UnregisterForUpdate(NAME .. "Tick")
-        if win and not win:IsHidden() then C.RefreshView("speed") end
-        return
-    end
-    C.SpeedStatus()
-end
-
-local function Filtered(run, show)
-    local sv = C.SV()
-    local rows
-    if show == "functions" then
-        rows = FunctionRows(run, sv.speedAddon)
-    elseif show == "seconds" then
-        rows = SecondRows(run)
-    else
-        local before = sv.compareId ~= 0 and R.Find(sv.compareId) or nil
-        rows = AddonRows(run, before)
-    end
-    rows = C.Theme.SearchRows(rows, search:GetSearch(), function(row)
-        local words = {}
-        for _, col in ipairs(cols) do words[#words + 1] = row.cells[col.id] or "" end
-        return table.concat(words, " ")
-    end)
-    local s = SortOf(show)
-    local sortCol
-    for _, col in ipairs(cols) do
-        if col.id == s.col then sortCol = col end
-    end
-    if not sortCol then
-        s.col, s.desc = DEFAULT_SORT[show].col, DEFAULT_SORT[show].desc
-        sortCol = cols[1]
-        for _, col in ipairs(cols) do
-            if col.id == s.col then sortCol = col end
-        end
-    end
-    return C.Theme.SortRows(rows, function(row) return row.vals[sortCol.id] end, s.desc)
-end
-
--- Where the list goes: under the chart in Seconds, over the pane in Addons.
-local function PlaceList(show)
-    local top = show == "seconds" and (CHART_Y + CHART_H + 40) or LIST_Y
-    header:ClearAnchors()
-    header:SetAnchor(TOPLEFT, win, TOPLEFT, PAD, top)
-    header:SetAnchor(TOPRIGHT, win, TOPRIGHT, -PAD, top)
-    list:ClearAnchors()
-    list:SetAnchor(TOPLEFT, header, BOTTOMLEFT, 0, 2)
-    list:SetAnchor(BOTTOMRIGHT, win, BOTTOMRIGHT, -PAD, -(FOOT_H + (show == "addons" and DETAIL_H + 8 or 0)))
-end
-
-local function ShowParts(hasRun, show)
-    for _, d in pairs(drops) do d:SetHidden(not hasRun) end
-    drops.length:SetHidden(false)
-    buttons.copy:SetHidden(not hasRun)
-    buttons.fixList:SetHidden(not hasRun or R.State() ~= "idle")
-    search:SetHidden(not hasRun)
-    summary:SetHidden(not hasRun)
-    header:SetHidden(not hasRun)
-    list:SetHidden(not hasRun)
-    chart:SetHidden(not hasRun or show ~= "seconds")
-    pane:SetHidden(not hasRun or show ~= "addons")
-end
-
-local function Refresh(view)
-    local T = C.Theme
-    local sv = C.SV()
-    if R.State() ~= "idle" and not ticking then
-        ticking = true
-        EVENT_MANAGER:RegisterForUpdate(NAME .. "Tick", STATUS_MS, Tick)
-    end
-    FillLength()
-    local run = R.Shown()
-    local show = ShowOf()
-    ShowParts(run ~= nil, show)
-    if not run then
-        footLabel:SetText(S.SPEED_FOOT)
-        T.ShowEmpty(empty, S.SPEED_EMPTY)
-        empty.button:SetHidden(R.State() ~= "idle")
-        C.LayoutBar(view, {}, { buttons.record, buttons.reload })
-        T.LayoutBar(bar2, { drops.length }, {})
-        C.SpeedStatus()
-        return
-    end
-    T.ShowEmpty(empty, nil)
-    FillDrops(run, show)
-    FillSummary(run)
-    local before = show == "addons" and sv.compareId ~= 0 and R.Find(sv.compareId) or nil
-    cols = Columns(show, before ~= nil)
-    PlaceList(show)
-    C.LayoutBar(view, { drops.show, drops.run }, { buttons.record, buttons.reload, buttons.copy })
-    T.LayoutBar(bar2, { drops.compare, drops.addon, drops.length, search }, { buttons.fixList })
-    if show == "seconds" then DrawChart(run) end
-    shownRows = Filtered(run, show)
-
-    -- the pane keeps its addon while that addon is in the list, else it takes the busiest
-    local stillThere = false
-    for _, row in ipairs(shownRows) do
-        if row.key and row.key == chosenKey then stillThere = true end
-    end
-    if not stillThere then chosenKey = shownRows[1] and shownRows[1].key end
-    if show == "addons" then FillPane(run) end
-
-    LayoutHeads()
-    ZO_ScrollList_Clear(list)
-    local data = ZO_ScrollList_GetDataList(list)
-    for i, row in ipairs(shownRows) do
-        data[#data + 1] = ZO_ScrollList_CreateDataEntry(1, { row = row, index = i })
-    end
-    ZO_ScrollList_Commit(list)
-
-    local note = S.NOTE_ADDONS
-    if show == "functions" then
-        note = S.NOTE_FUNCTIONS
-    elseif show == "seconds" then
-        note = S.NOTE_SECONDS
-    elseif before then
-        note = S.NOTE_COMPARE
-    end
-    footLabel:SetText(note)
-    C.SpeedStatus()
-end
-
-local function Layout()
-    if not R.Shown() then return end
-    LayoutHeads()
-    ZO_ScrollList_RefreshVisible(list)
-    if ShowOf() == "seconds" then DrawChart(R.Shown()) end
-    if ShowOf() == "addons" then LayoutPane() end
-end
-
--- Copy list: what the list shows now as text, with tabs between the columns.
-function C.CopySpeed()
-    local run = R.Shown()
-    if not run then return end
-    local out = { table.concat({ C.title, R.Label(run), string.format(S.N_SECONDS, run.seconds or 0), C.Sec(run.total) },
-        "\t") }
-    local titles = {}
-    for _, col in ipairs(cols) do titles[#titles + 1] = col.title end
-    out[#out + 1] = table.concat(titles, "\t")
-    for _, row in ipairs(shownRows) do
-        local cells = {}
-        for _, col in ipairs(cols) do cells[#cells + 1] = C.Theme.PlainText((string.gsub(row.cells[col.id] or "", "\t", " "))) end
-        out[#out + 1] = table.concat(cells, "\t")
-    end
-    C.ShowCopy(S.COPY_LIST, table.concat(out, "\n"))
-end
-
-C.AddView({ id = "speed", label = "VIEW_SPEED", build = Build, refresh = Refresh, layout = Layout })
-
--- Copy fix list: for the addon picked in Addon, else for the one whose functions the pane shows.
-function C.CopySpeedFixList()
-    local sv = C.SV()
-    local key = sv.speedAddon
-    if key == "all" then key = ShowOf() == "addons" and chosenKey or nil end
-    if not key or string.sub(key, 1, 1) == "@" then
-        C.Theme.Note(S.FIX_LIST_PICK)
-        return
-    end
-    local rows, results = {}, C.Results()
-    for _, row in ipairs(results and C.CodeRows(results) or {}) do
-        if zo_strlower(row.addon) == zo_strlower(key) then rows[#rows + 1] = row end
-    end
-    table.sort(rows, function(a, b)
-        if a.level ~= b.level then return a.level < b.level end
-        if a.file ~= b.file then return a.file < b.file end
-        return a.line < b.line
-    end)
-    C.CopyFixList(rows, { key })
-end
+I.NAME, I.ROW_H, I.CHART_H, I.CHART_Y, I.DETAIL_H, I.FOOT_H, I.FN_ROWS = NAME, ROW_H, CHART_H, CHART_Y, DETAIL_H, FOOT_H, FN_ROWS
+I.SHOW_NAMES, I.DEFAULT_SORT, I.drops, I.buttons, I.heads = SHOW_NAMES, DEFAULT_SORT, drops, buttons, heads
+I.chartParts, I.detail, I.fnRows, I.Shown, I.Columns, I.Place = chartParts, detail, fnRows, Shown, Columns, Place
+I.ShowOf, I.SortOf, I.Title, I.Where, I.AddonRows, I.FunctionRows = ShowOf, SortOf, Title, Where, AddonRows, FunctionRows
+I.SecondRows, I.SetupRow, I.DrawChart = SecondRows, SetupRow, DrawChart
