@@ -94,7 +94,7 @@ namespace FurysTools
                 File.Move(from, to);
                 moved++;
             }
-            catch (IOException) { left++; }
+            catch (IOException) { if (File.Exists(from)) left++; }   // gone: another copy of the program moved it just now
             catch (UnauthorizedAccessException) { left++; }
         }
 
@@ -122,7 +122,8 @@ namespace FurysTools
                 if (!SameOrNewer(target))
                 {
                     ByItself.Stop();   // Windows can't replace a program that runs
-                    File.Copy(me, target, true);
+                    try { File.Copy(me, target, true); }
+                    catch (Exception e) when ((e is IOException || e is UnauthorizedAccessException) && PutThereByAnother(target)) { }
                 }
                 using (Process.Start(new ProcessStartInfo(target, arguments) { UseShellExecute = false })) { }
                 return true;
@@ -132,6 +133,19 @@ namespace FurysTools
                 ToolLog.Add(Program.Title + " couldn't move to its new place and runs from the old one: " + e.Message);
                 return false;
             }
+        }
+
+        // After an update two copies can start from the old place in the same moment: the window, and the one an older
+        // task starts. Both put the program in its new place, and Windows lets only one write it. The other waits here
+        // until the file is whole.
+        static bool PutThereByAnother(string program)
+        {
+            for (int i = 0; i < 20; i++)
+            {
+                if (SameOrNewer(program)) return true;
+                Thread.Sleep(250);
+            }
+            return false;
         }
 
         static bool SameOrNewer(string program)
@@ -198,7 +212,8 @@ namespace FurysTools
             string program = (Scheduler.Starts(task) ?? "").Trim('"');
             if (program == "" || !(Places.Same(program, Places.OldProgram) || Places.Same(program, Places.InstalledProgram))) return false;
             ByItself.Keep(id);
-            Scheduler.Remove(task);
+            try { Scheduler.Remove(task); }
+            catch (Exception) when (Scheduler.Starts(task) == null) { }   // another copy of the program took it away just now
             Tell(name + " runs inside " + Program.Title + " now. Its task in Windows' Task Scheduler is gone.");
             return true;
         }
