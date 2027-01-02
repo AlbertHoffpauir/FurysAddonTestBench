@@ -21,6 +21,8 @@ comes up, and prints what it found in plain words, with a report page to open (t
 
 - The libraries the addon needs are looked for next to the addon and in the game's AddOns folder, if this machine has
   one. `--addons <folder>` names another place. What is missing is named, and nothing runs until it is there.
+- What is found in a library that was only loaded along is not counted, with one exception: an error inside a library
+  on a call from the tested addon counts for the tested addon, and the line says "in <library>, called by <addon>".
 - `--lang all` runs all seven game languages, `--saved <SavedVariables folder>` starts with saved data instead of a
   fresh install, `--only login,settings` picks steps, `--all` also lists what the bench itself could not follow,
   `--minutes 10` gives one step longer than the usual 5 before the bench stops it, `--open` opens the report page

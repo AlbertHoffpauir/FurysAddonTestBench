@@ -10,7 +10,7 @@ local function q(v)
 end
 local lines = { "return {\n findings = {" }
 for _, f in ipairs(E.findings) do
-    lines[#lines + 1] = (" { kind=%s, key=%s, text=%s, n=%d, addon=%s, file=%s, line=%s, trace=%s },"):format(q(f.kind), q(f.key), q(f.text), f.n, q(f.addon), q(f.file), q(f.line), q(f.trace))
+    lines[#lines + 1] = (" { kind=%s, key=%s, text=%s, n=%d, addon=%s, file=%s, line=%s, trace=%s, via=%s },"):format(q(f.kind), q(f.key), q(f.text), f.n, q(f.addon), q(f.file), q(f.line), q(f.trace), q(f.via))
 end
 lines[#lines + 1] = " },\n counts = {"
 for k, v in R.pairs(E.counts) do lines[#lines + 1] = (" [%s]=%s,"):format(q(k), q(v)) end

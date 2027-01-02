@@ -51,6 +51,7 @@ function E.finding(kind, key, text, extra)
     if f then f.n = f.n + 1 return f end
     f = { kind = kind, key = key, text = text, n = 1, step = E.step, addon = E.currentAddon and E.currentAddon(), at = E.now and E.now() }
     if extra then for a, b in E.real.pairs(extra) do f[a] = b end end
+    if f.addon and E.callers then f.via = E.callers() end
     E.findingKeys[k] = f
     E.findings[#E.findings + 1] = f
     return f

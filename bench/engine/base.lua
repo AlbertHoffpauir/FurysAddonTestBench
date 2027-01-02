@@ -22,6 +22,20 @@ function E.currentAddon()
     end
 end
 
+-- The other addons further down the stack, nearest first, as "A,B" ("" for none): whose code asked for the line
+-- that is running. A library fails on what the addon that called it handed over; the report needs both names.
+function E.callers()
+    local first, seen, out = nil, {}, ""
+    for level = 2, 200 do
+        local info = R.getinfo(level, "S")
+        if not info then break end
+        local name = E.addonOf(info.source)
+        if name and not first then first = name seen[name] = true
+        elseif name and not seen[name] then seen[name] = true out = out .. (out == "" and "" or ",") .. name end
+    end
+    return out
+end
+
 -- Is addon code anywhere on the stack? The game calls that "insecure".
 function E.insecure()
     for level = 2, 200 do

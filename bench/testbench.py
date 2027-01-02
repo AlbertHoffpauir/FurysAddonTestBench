@@ -257,7 +257,8 @@ def run_step(game, folders, lang, script, saved, work, minutes=5):
         if cells[0] == "#":
             passed, failed = int(cells[1]), int(cells[2])
         elif len(cells) >= 7:
-            findings.append(dict(kind=cells[0], n=int(cells[1] or 1), addon=cells[2], file=cells[3], line=cells[4], text=cells[5], trace=cells[6]))
+            findings.append(dict(kind=cells[0], n=int(cells[1] or 1), addon=cells[2], file=cells[3], line=cells[4], text=cells[5], trace=cells[6],
+                                 via=[x for x in (cells[7] if len(cells) > 7 else "").split(",") if x]))
     for f in findings:
         # The step's own script broke off part way: what it did not get to is not "clean".
         if f["kind"] == "engine" and f["text"].startswith("the bench's own script stopped"):
@@ -277,12 +278,40 @@ def limit(f, result):
 
 
 TESTED, LOADED = [], []     # folder names: the addons asked for, and everything loaded
+NEEDS = {}                  # folder name: every addon it names in its manifest, and what those name in turn
+
+
+def needs(folders):
+    """Fills NEEDS from the manifests of everything loaded."""
+    named = {}
+    for folder in folders:
+        head = head_of(folder)
+        named[os.path.basename(folder)] = {re.split(r"[<>=]", dep)[0] for key in ("DependsOn", "PCDependsOn", "OptionalDependsOn", "PCOptionalDependsOn")
+                                           for dep in head.get(key, "").split()}
+    for name in named:
+        reach, todo = set(), list(named[name])
+        while todo:
+            dep = todo.pop()
+            if dep not in reach:
+                reach.add(dep)
+                todo.extend(named.get(dep, ()))
+        NEEDS[name] = reach
+
+
+def caller(f):
+    """The tested addon that a finding in a library counts for: the line ran because that addon called it.
+
+    Only down the line of what an addon names in its manifest. A library that calls back into an addon which then
+    fails is the other way round, and stays that addon's."""
+    if not f["addon"] or f["addon"] in TESTED:
+        return None
+    return next((v for v in f["via"] if v in TESTED and f["addon"] in NEEDS.get(v, ())), None)
 
 
 def others(f):
     """True when a finding belongs to an addon that was only loaded along, not to one that is tested."""
     if f["addon"]:
-        return f["addon"] not in TESTED
+        return f["addon"] not in TESTED and not caller(f)
     text = f["text"].lower()
     hit = max((n for n in LOADED if n.lower() in text), key=len, default=None)
     return hit is not None and hit not in TESTED
@@ -301,6 +330,9 @@ def too_big(result):
 
 def where(f):
     spot = f["file"] + (":" + f["line"] if f["line"] else "") if f["file"] else f["addon"]
+    by = caller(f)
+    if by:      # inside a library, on a call from the tested addon
+        spot = "in %s%s, called by %s" % (f["addon"], ", " + spot if f["file"] else "", by)
     return " (%s)" % spot if spot else ""
 
 
@@ -491,6 +523,7 @@ def main():
     names = [os.path.basename(f) for f in folders]
     TESTED[:] = names
     LOADED[:] = [os.path.basename(f) for f in load]
+    needs(load)
     say("Testing %s" % ", ".join(names))
     with_them = [os.path.basename(f) for f in load if f not in folders]
     if with_them:
