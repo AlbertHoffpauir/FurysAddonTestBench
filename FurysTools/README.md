@@ -58,7 +58,7 @@ Auto Export, Chat and events, the Guild Toolset Calendar Helper, and the Invento
   - Tells are hidden on the page until you click one, unless you turn that off. The **Show tells** button on the page
     shows all of them at once, and hides them again. Copy and Save as text leave hidden ones out.
   - A copy of the file goes to `Backups\Chat and events` each week, the newest four stay.
-  - The file holds your private chat. It never leaves your PC, and Copy details for help never includes it.
+  - The file holds your private chat. Fury's Tools doesn't send it anywhere, and Copy details for help never includes it.
   - The file's line format is at the top of `ChatLine.cs`.
 - **Guild Toolset Calendar Helper** downloads your guild's sesh calendar with the link you gave Guild Toolset in game, and
   writes the events into its `Data\Calendar.lua`. The game shows them at your next login or `/reloadui`. Read now does it
