@@ -81,6 +81,7 @@ namespace FurysTools
             keepUp.Tick += (s, e) => Guard(KeepUp);
             Shown += (s, e) => Guard(Open);
             FormClosed += (s, e) => Leaving();
+            WindowPlace.Keep(this, "chat");   // last: the parts are placed for the usual size and follow from there
         }
 
         // ---- parts ----

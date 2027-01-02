@@ -18,6 +18,28 @@ namespace FurysTools
             return true;
         }
 
+        // Waits until no other copy is inside the same lock, at most that long, and keeps the others out until it is disposed.
+        public static IDisposable Lock(string name, int milliseconds) { return new Locked(name, milliseconds); }
+
+        sealed class Locked : IDisposable
+        {
+            readonly Mutex mutex;
+            readonly bool mine;
+
+            public Locked(string name, int milliseconds)
+            {
+                mutex = new Mutex(false, name);
+                try { mine = mutex.WaitOne(milliseconds); }
+                catch (AbandonedMutexException) { mine = true; }   // the copy that had it ended without letting go
+            }
+
+            public void Dispose()
+            {
+                if (mine) mutex.ReleaseMutex();
+                mutex.Dispose();
+            }
+        }
+
         // Sets a signal someone waits for. False when nobody has it.
         public static bool Set(string name)
         {

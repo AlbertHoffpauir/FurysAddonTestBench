@@ -24,6 +24,30 @@ namespace FurysTools
             catch (IOException) { return false; }
         }
 
+        public static IDisposable Lock(string name, int milliseconds)
+        {
+            string file = File(name) + ".lock";
+            for (int waited = 0; waited <= milliseconds; waited += 50)
+            {
+                try
+                {
+                    using (var made = new FileStream(file, FileMode.CreateNew))
+                    {
+                        byte[] id = System.Text.Encoding.ASCII.GetBytes(Process.GetCurrentProcess().Id.ToString());
+                        made.Write(id, 0, id.Length);
+                    }
+                    return new Holder(file, false);
+                }
+                catch (IOException)
+                {
+                    try { if (!Directory.Exists("/proc/" + System.IO.File.ReadAllText(file).Trim())) System.IO.File.Delete(file); }
+                    catch (IOException) { }
+                    Thread.Sleep(50);
+                }
+            }
+            return null;
+        }
+
         public static bool Set(string name)
         {
             if (!System.IO.File.Exists(File(name) + ".waits")) return false;
@@ -35,10 +59,10 @@ namespace FurysTools
         {
             readonly string file;
 
-            public Holder(string path)
+            public Holder(string path, bool write = true)
             {
                 file = path;
-                System.IO.File.WriteAllText(file, Process.GetCurrentProcess().Id.ToString());
+                if (write) System.IO.File.WriteAllText(file, Process.GetCurrentProcess().Id.ToString());
             }
 
             public void Dispose() { System.IO.File.Delete(file); }

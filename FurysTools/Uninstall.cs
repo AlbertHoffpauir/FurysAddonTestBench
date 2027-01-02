@@ -16,7 +16,7 @@ namespace FurysTools
         const string Go = "go", Key = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\FurysTools";
 
         // The program's own working files. The shared folder in Documents stays as it is: settings, exports, backups, logs.
-        static readonly string[] OwnFiles = { ByItself.ListName, AutoExport.DoneName, Updater.CheckedName, Migrate.DoneName };
+        static readonly string[] OwnFiles = { ByItself.ListName, AutoExport.DoneName, Updater.CheckedName, Migrate.DoneName, Migrate.ToldName };
 
         // Written at every start of the copy that is set up, so the version is right after an update.
         public static void Register()

@@ -8,7 +8,8 @@ Auto Export, Chat and events, the Guild Toolset Calendar Helper, and the Invento
 - **Set it up** copies the program to `%LOCALAPPDATA%\Programs\Fury's Tools`, where Windows keeps your own programs
   (no administrator needed), adds it to your Start menu, offers a desktop shortcut and starts the copy there.
 - Everything it keeps for you is in one folder, the same for everyone: `Documents\Elder Scrolls Online\Fury's Tools`.
-  - `Settings`: your choices (`choices.json`, `chat-and-events.json`), your Test Bench rules (`my-rules.json`), Account Sync's choices.
+  - `Settings`: your choices (`choices.json`, `chat-and-events.json`), your Test Bench rules (`my-rules.json`), Account Sync's choices,
+    and where the tools window and the Chat and events page were and how big (`windows.json`), so they open the same way next time.
   - `Exports`: `ESO Characters <date>.csv`, `ESO Inventory <date>.csv`, the character board, the no-game test's report.
   - `Backups`: Account Sync's backups of the game's SavedVariables, and the weekly copies of the chat and events file.
   - `Chat and events`: `Chat and events.txt`, and `where-it-stopped.txt` beside it (how far the reading got).

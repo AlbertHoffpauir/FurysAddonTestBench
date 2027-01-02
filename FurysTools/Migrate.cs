@@ -23,10 +23,44 @@ namespace FurysTools
         // What this start moved, for the window to show. The log has the same lines.
         public static readonly List<string> Told = new List<string>();
 
+        // Two copies can start in the same moment: the window, and the one that waits by the clock. Only one at a time
+        // moves things, and the window tells what either of them did: the lines wait in a small file, and the window
+        // that opens within a minute shows them once.
+        public const string ToldName = "moved-told.txt";
+        const string LockName = "FurysToolsMove";
+        const int LockWait = 10000;
+
+        static string ToldFile { get { return Path.Combine(Places.Own, ToldName); } }
+
+        static bool ToldIsOld { get { return (DateTime.UtcNow - File.GetLastWriteTimeUtc(ToldFile)).TotalMinutes > 1; } }
+
         static void Tell(string text)
         {
             Told.Add(text);
             ToolLog.Add(text);
+            try
+            {
+                Directory.CreateDirectory(Places.Own);
+                if (File.Exists(ToldFile) && ToldIsOld) File.Delete(ToldFile);
+                File.AppendAllText(ToldFile, text + "\r\n", Helper.Utf8);
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+
+        // What this start moved and, when another copy started in the same moment, what that one moved.
+        public static List<string> ToldByAll()
+        {
+            var all = new List<string>();
+            try
+            {
+                if (File.Exists(ToldFile) && !ToldIsOld) all.AddRange(File.ReadAllLines(ToldFile).Where(line => line != ""));
+                File.Delete(ToldFile);   // told once: the next window doesn't repeat it
+            }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+            all.AddRange(Told.Where(line => !all.Contains(line)));
+            return all;
         }
 
         // Only files these tools made: the name, then the date and time the way SavedRows.Stamp writes them.
@@ -40,46 +74,51 @@ namespace FurysTools
         {
             try
             {
-                Places.MakeFolders();
-                string done = Path.Combine(Places.Own, DoneName);
-                if (File.Exists(done)) return;
-                int moved = 0, left = 0;
-                Action<string, string> move = (from, to) => Move(from, to, ref moved, ref left);
-                string old = Places.OldFolder, eso = Places.Eso;
-                string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-
-                // The list comes first: the next lines of this start read it.
-                move(Path.Combine(Calendar.DataRoot, ByItself.ListName), ByItself.ListFile);
-                move(Path.Combine(old, AutoExport.DoneName), Path.Combine(Places.Own, AutoExport.DoneName));
-                move(Path.Combine(old, UpdateChecked), Path.Combine(Places.Own, UpdateChecked));
-                move(Path.Combine(old, Choices.FileName), Path.Combine(Places.Settings, Choices.FileName));
-                move(Path.Combine(old, RulesName), Path.Combine(Places.Settings, RulesName));
-                move(Path.Combine(old, NoGameReport.FileName), Path.Combine(Places.ExportsFolder, NoGameReport.FileName));
-                if (!Places.Same(old, Places.Shared))
-                {
-                    foreach (string log in new[] { ToolLog.Own, SyncWindow.LogFile, Calendar.LogFile }) move(Path.Combine(old, log), Path.Combine(Places.Shared, log));
-                }
-                foreach (string tag in new[] { "", " EU" })
-                {
-                    move(Path.Combine(eso, "Fury's Account Sync choices" + tag + ".json"), Path.Combine(Places.Settings, "Account Sync choices" + tag + ".json"));
-                    MoveFolder(Path.Combine(eso, "Fury's Account Sync Backups" + tag), Path.Combine(Places.Backups, "Account Sync" + tag), ref moved, ref left);
-                }
-                move(Path.Combine(eso, CharacterTools.Always), Path.Combine(Places.ExportsFolder, CharacterTools.Always));
-                move(Path.Combine(eso, CharacterTools.BoardName), Path.Combine(Places.ExportsFolder, CharacterTools.BoardName));
-                foreach (string folder in new[] { eso, desktop }.Where(Directory.Exists))
-                {
-                    foreach (string file in Directory.GetFiles(folder, "ESO *.csv").Where(f => Dated.IsMatch(Path.GetFileName(f))))
-                    {
-                        move(file, Path.Combine(Places.ExportsFolder, Path.GetFileName(file)));
-                    }
-                }
-
-                if (moved > 0) Tell("Moved " + moved + (moved == 1 ? " older file" : " older files") + " into the folders of Documents\\Elder Scrolls Online\\" + Places.FolderName + "."
-                    + (left > 0 ? " " + left + " could not be moved yet, the next start tries again." : ""));
-                if (left == 0) Helper.WriteFile(done, DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm") + " UTC\r\n");
+                using (Named.Lock(LockName, LockWait)) MoveFiles();
             }
             catch (IOException) { }                    // the tools work without the move; the next start tries again
             catch (UnauthorizedAccessException) { }
+        }
+
+        static void MoveFiles()
+        {
+            Places.MakeFolders();
+            string done = Path.Combine(Places.Own, DoneName);
+            if (File.Exists(done)) return;
+            int moved = 0, left = 0;
+            Action<string, string> move = (from, to) => Move(from, to, ref moved, ref left);
+            string old = Places.OldFolder, eso = Places.Eso;
+            string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+
+            // The list comes first: the next lines of this start read it.
+            move(Path.Combine(Calendar.DataRoot, ByItself.ListName), ByItself.ListFile);
+            move(Path.Combine(old, AutoExport.DoneName), Path.Combine(Places.Own, AutoExport.DoneName));
+            move(Path.Combine(old, UpdateChecked), Path.Combine(Places.Own, UpdateChecked));
+            move(Path.Combine(old, Choices.FileName), Path.Combine(Places.Settings, Choices.FileName));
+            move(Path.Combine(old, RulesName), Path.Combine(Places.Settings, RulesName));
+            move(Path.Combine(old, NoGameReport.FileName), Path.Combine(Places.ExportsFolder, NoGameReport.FileName));
+            if (!Places.Same(old, Places.Shared))
+            {
+                foreach (string log in new[] { ToolLog.Own, SyncWindow.LogFile, Calendar.LogFile }) move(Path.Combine(old, log), Path.Combine(Places.Shared, log));
+            }
+            foreach (string tag in new[] { "", " EU" })
+            {
+                move(Path.Combine(eso, "Fury's Account Sync choices" + tag + ".json"), Path.Combine(Places.Settings, "Account Sync choices" + tag + ".json"));
+                MoveFolder(Path.Combine(eso, "Fury's Account Sync Backups" + tag), Path.Combine(Places.Backups, "Account Sync" + tag), ref moved, ref left);
+            }
+            move(Path.Combine(eso, CharacterTools.Always), Path.Combine(Places.ExportsFolder, CharacterTools.Always));
+            move(Path.Combine(eso, CharacterTools.BoardName), Path.Combine(Places.ExportsFolder, CharacterTools.BoardName));
+            foreach (string folder in new[] { eso, desktop }.Where(Directory.Exists))
+            {
+                foreach (string file in Directory.GetFiles(folder, "ESO *.csv").Where(f => Dated.IsMatch(Path.GetFileName(f))))
+                {
+                    move(file, Path.Combine(Places.ExportsFolder, Path.GetFileName(file)));
+                }
+            }
+
+            if (moved > 0) Tell("Moved " + moved + (moved == 1 ? " older file" : " older files") + " into the folders of Documents\\Elder Scrolls Online\\" + Places.FolderName + "."
+                + (left > 0 ? " " + left + " could not be moved yet, the next start tries again." : ""));
+            if (left == 0) Helper.WriteFile(done, DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm") + " UTC\r\n");
         }
 
         const string UpdateChecked = "update-checked.txt", RulesName = "my-rules.json";
@@ -197,14 +236,19 @@ namespace FurysTools
             if (!Updater.InPlace) return;
             try
             {
-                bool autoExport = Take(AutoExport.TaskName, AutoExport.WatchId, "Auto Export");
-                bool calendar = Take(Calendar.TaskName, Calendar.ReadId, "The Calendar Helper");
-                if (!autoExport && !calendar) return;
-                if (autoExport) AutoExport.Stop();   // the older version's copy that was waiting
-                SignIn.Switch(true);
-                Tell("Start when I sign in to Windows is on, so they run after a restart of your PC as before. You can turn it off under Settings.");
+                using (Named.Lock(LockName, LockWait)) TakeTasks();
             }
             catch (Exception e) { ToolLog.Add("An older Windows task couldn't be taken over: " + e.Message); }
+        }
+
+        static void TakeTasks()
+        {
+            bool autoExport = Take(AutoExport.TaskName, AutoExport.WatchId, "Auto Export");
+            bool calendar = Take(Calendar.TaskName, Calendar.ReadId, "The Calendar Helper");
+            if (!autoExport && !calendar) return;
+            if (autoExport) AutoExport.Stop();   // the older version's copy that was waiting
+            SignIn.Switch(true);
+            Tell("Start when I sign in to Windows is on, so they run after a restart of your PC as before. You can turn it off under Settings.");
         }
 
         static bool Take(string task, string id, string name)

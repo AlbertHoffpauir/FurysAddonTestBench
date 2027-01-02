@@ -81,13 +81,14 @@ namespace FurysTools
             }, BottomLeft | AnchorStyles.Right);
             // Room for every tool under two headings, where the screen has it.
             ClientSize = new Size(900, Math.Max(520, Math.Min(770, Screen.PrimaryScreen.WorkingArea.Height - 40)));
+            if (!Testing) WindowPlace.Keep(this, "tools");
         }
 
         void Open()
         {
             Opened();
             FillList();
-            if (!Testing) foreach (string line in Migrate.Told) Say(line);
+            if (!Testing) foreach (string line in Migrate.ToldByAll()) Say(line);
             Say(choices.On.Count == 0 ? "Turn on the tools you want. You can turn them off again any time." : "Click a tool to run it.");
             if (Testing) RunSelfTest();
         }
