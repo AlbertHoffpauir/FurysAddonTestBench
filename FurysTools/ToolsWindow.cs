@@ -157,7 +157,7 @@ namespace FurysTools
                 ? "On. Fury's Tools waits by the clock from sign-in on, without a window, so the tools that run by themselves always work."
                 : "Off. The tools that run by themselves work once you opened Fury's Tools, until you sign out or click Exit on its icon by the clock.", !on, ref top);
             Buttons(row, on
-                ? MakeButton("Turn off", look.Normal, "Fury's Tools no longer starts with Windows.", () => SwitchSignIn(false))
+                ? MakeButton("Turn off", Lit, "Fury's Tools no longer starts with Windows.", () => SwitchSignIn(false))
                 : MakeButton("Turn on", look.Normal, "Starts Fury's Tools without a window when you sign in to Windows. It shows an icon by the clock and only does the work of the tools you let run by themselves.",
                     () => SwitchSignIn(true)));
         }
@@ -216,6 +216,26 @@ namespace FurysTools
             foreach (Label l in row.Controls.OfType<Label>()) l.Width = right - l.Left;
         }
 
+        // The button of something that is on ("Turn off") is lit: a bright edge and text on a half-bright fill, so on and
+        // off tell apart at a glance. The filled look stays with the buttons that run something.
+        ButtonLook lit;
+        ButtonLook Lit
+        {
+            get
+            {
+                return lit ?? (lit = new ButtonLook
+                {
+                    Fill = Mix(look.Select, look.Violet, 0.3), FillOn = Mix(look.Select, look.Violet, 0.45), Edge = look.Violet, EdgeOn = look.Violet,
+                    Text = look.Text, TextOn = look.Text
+                });
+            }
+        }
+
+        static Color Mix(Color a, Color b, double part)
+        {
+            return Color.FromArgb((int)(a.R + (b.R - a.R) * part), (int)(a.G + (b.G - a.G) * part), (int)(a.B + (b.B - a.B) * part));
+        }
+
         Button MakeButton(string text, ButtonLook style, string tipText, Action work)
         {
             Button b = look.MakeButton(text, new Rectangle(0, 0, 100, ButtonHeight), style);
@@ -233,7 +253,7 @@ namespace FurysTools
             if (missing) buttons.Add(MakeButton("Get the addon", look.Normal, "Opens the addon's ESOUI page in your browser.", () => Places.Open(t.AddonPage)));
             else if (on) buttons.AddRange(t.Actions.Select(a => MakeButton(a.Button, look.Main, a.Tip, () => Run(t, a))));
             buttons.Add(on
-                ? MakeButton("Turn off", look.Normal, "Moves the tool to More tools. The files it made stay.", () => Switch(t, false))
+                ? MakeButton("Turn off", Lit, "Moves the tool to More tools. The files it made stay.", () => Switch(t, false))
                 : MakeButton("Turn on", look.Normal, "Puts the tool on your list.", () => Switch(t, true)));
             Buttons(row, buttons.ToArray());
         }

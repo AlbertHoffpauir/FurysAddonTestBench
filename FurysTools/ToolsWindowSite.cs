@@ -272,7 +272,7 @@ namespace FurysTools
                 ? "On. Looks for a new version when you open Fury's Tools, and once a day while it waits by the clock."
                 : "Gets new versions from toolset.furyous.me without a click. While it is off, you click Check for updates.", !on, ref top);
             Buttons(row, on
-                ? MakeButton("Turn off", look.Normal, "New versions wait until you click Check for updates.", () => SwitchUpdates(false))
+                ? MakeButton("Turn off", Lit, "New versions wait until you click Check for updates.", () => SwitchUpdates(false))
                 : MakeButton("Turn on", look.Normal, "Looks for a new version now and from then on. Each download is checked against the site's checksum before it is used.",
                     () => SwitchUpdates(true)));
         }
