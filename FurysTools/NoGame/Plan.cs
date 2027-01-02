@@ -224,6 +224,23 @@ namespace FurysTools
             return InOrder(chosen);
         }
 
+        // Every loaded addon that this one names in its manifest, optional or not, and what those name in turn.
+        public static HashSet<string> NamedBy(Addon addon, List<Addon> load)
+        {
+            var reach = new HashSet<string>();
+            var todo = new Stack<string>(addon.Names(Named));
+            while (todo.Count > 0)
+            {
+                string name = todo.Pop();
+                if (!reach.Add(name)) continue;
+                Addon next = load.FirstOrDefault(a => a.Name == name);
+                if (next != null) foreach (string dep in next.Names(Named)) todo.Push(dep);
+            }
+            return reach;
+        }
+
+        static readonly string[] Named = { "DependsOn", "PCDependsOn", "OptionalDependsOn", "PCOptionalDependsOn" };
+
         // As the game does: an addon after everything it names, optional or not.
         static List<Addon> InOrder(Dictionary<string, Addon> addons)
         {
@@ -233,7 +250,7 @@ namespace FurysTools
             visit = name =>
             {
                 if (!addons.ContainsKey(name) || !done.Add(name)) return;
-                foreach (string dep in addons[name].Names("DependsOn", "PCDependsOn", "OptionalDependsOn", "PCOptionalDependsOn")) visit(dep);
+                foreach (string dep in addons[name].Names(Named)) visit(dep);
                 order.Add(addons[name]);
             };
             foreach (string name in addons.Keys.OrderBy(n => n, StringComparer.Ordinal)) visit(name);

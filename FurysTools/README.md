@@ -77,6 +77,8 @@ Auto Export, Chat and events, the Guild Toolset Calendar Helper, and the Invento
   proven by the run; texts that may not fit are for you to look at. It does not replace a test in the game.
   - It runs the test bench in `../bench` as it is. The game's own interface code belongs to ZeniMax and is not in the
     program: after a yes from you it comes from github.com/esoui/esoui, about 9 MB once.
+  - What is found in a library that was only loaded along is not counted, with one exception: an error inside a library
+    on a call from the tested addon counts for the tested addon, and the line says "in <library>, called by <addon>".
   - Its files are in `%LOCALAPPDATA%\Fury's Tools no-game test`. The last report, `No-game test.html`, is in `Exports`.
   - The addon runs in `lua.exe`, Lua 5.1.5 from lua.org with a few changed lines. It can't start a program, load a library
     or delete a file. `NoGame/Lua/build.py` builds it, and `NoGame/Lua/LICENSE.txt` is its license.

@@ -16,9 +16,18 @@ namespace FurysTools
     sealed class Finding
     {
         public string Kind, Addon, File, Line, Text, Trace;
+        public string[] Via = new string[0];   // the addons whose call led here
+        public string By = "";                 // the tested addon it counts for, when it is inside a library that addon called
         public int Times;
 
-        public string Where { get { return File == "" ? Addon : Line == "" ? File : File + ":" + Line; } }
+        public string Where
+        {
+            get
+            {
+                string spot = File == "" ? Addon : Line == "" ? File : File + ":" + Line;
+                return By == "" ? spot : "in " + Addon + (File == "" ? "" : ", " + spot) + ", called by " + By;
+            }
+        }
     }
 
     // How a kind of finding is told. Sure: an error or a refusal, proven by the run. The rest needs a person to look.
@@ -114,7 +123,7 @@ namespace FurysTools
             Addon tested = load.First(a => a.Name == name);
             tested.Files();
             var result = new RunResult { Addon = name, LostFiles = tested.Lost.ToList(), With = load.Where(a => a != tested).Select(a => a.Name).ToList() };
-            var sort = new Sorter { Tested = name, Loaded = load.Select(a => a.Name).ToList() };
+            var sort = new Sorter { Tested = name, Loaded = load.Select(a => a.Name).ToList(), Named = Plan.NamedBy(tested, load) };
             foreach (Step step in Steps)
             {
                 stop.ThrowIfCancellationRequested();
@@ -176,7 +185,8 @@ namespace FurysTools
         {
             string[] c = cells.Select(t => Regex.Replace(t, @"\\(.)", m => m.Groups[1].Value == "n" ? "\n" : m.Groups[1].Value == "t" ? "\t" : m.Groups[1].Value)).ToArray();
             int times;
-            return new Finding { Kind = c[0], Times = int.TryParse(c[1], out times) ? times : 1, Addon = c[2], File = c[3], Line = c[4], Text = Own(c[5]), Trace = Own(c[6]) };
+            return new Finding { Kind = c[0], Times = int.TryParse(c[1], out times) ? times : 1, Addon = c[2], File = c[3], Line = c[4], Text = Own(c[5]), Trace = Own(c[6]),
+                Via = c.Length > 7 ? c[7].Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries) : new string[0] };
         }
 
         // Without this PC's folders, which hold the Windows user name: the report may be shared.
@@ -218,11 +228,20 @@ namespace FurysTools
             readonly HashSet<string> told = new HashSet<string>();
             public string Tested;
             public List<string> Loaded;
+            public HashSet<string> Named;   // every addon the tested one names in its manifest, and what those name in turn
+
+            // Inside a library, on a call from the tested addon: the line ran because that addon called it, so it
+            // counts for that addon. Only down the line of what the addon names in its manifest: a library that calls
+            // back into an addon which then fails is the other way round, and stays that addon's.
+            bool Called(Finding f)
+            {
+                return f.Addon != "" && f.Addon != Tested && f.Via.Contains(Tested) && Named.Contains(f.Addon);
+            }
 
             // It belongs to an addon that was only loaded along.
             bool Others(Finding f)
             {
-                if (f.Addon != "") return f.Addon != Tested;
+                if (f.Addon != "") return f.Addon != Tested && !Called(f);
                 string named = Loaded.Where(n => f.Text.IndexOf(n, StringComparison.OrdinalIgnoreCase) >= 0).OrderByDescending(n => n.Length).FirstOrDefault();
                 return named != null && named != Tested;
             }
@@ -244,6 +263,7 @@ namespace FurysTools
                 bool own = found.Any(f => f.Kind == "error" && !Others(f));
                 foreach (Finding f in found)
                 {
+                    if (Called(f)) f.By = Tested;
                     // The bench is stricter with a window file than the game may be, so that one is not proven.
                     if (f.Text.StartsWith("The window file cannot be read", StringComparison.Ordinal)) f.Kind = "look";
                     if (Did(f)) done.Did.Add(f.Text.Replace(" Left alone: .", "").Trim());
