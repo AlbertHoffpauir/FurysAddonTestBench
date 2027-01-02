@@ -50,7 +50,7 @@ Auto Export, Chat and events, the Guild Toolset Calendar Helper, and the Invento
   - Chat comes from the game's own chat log (`live\Logs\ChatLog.log`). Whose chat it was, the guilds' names, system
     messages, loot, runs and the other events come from the notes Fury's Quality of Life keeps when **Keep a chat log**
     is on there. Both are only read. New lines go in each time the game saves: at a logout, a `/reloadui` or when you quit.
-  - The first Turn on asks what goes in: the game's old chat log (guild numbers, no names), the history an older chat
+  - The first Turn on shows what goes in, every box ticked: the game's old chat log (guild numbers, no names), the history an older chat
     addon (pChat) saved, read once, and whether accounts marked **Leave this account out** in Quality of Life stay out.
     Chat of such an account never reaches the file, and neither does a line that names it. Chat from a stretch of play
     that nothing noted (a crash before the game could save) has no account on it, so it can't be told apart.
