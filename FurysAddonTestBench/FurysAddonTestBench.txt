@@ -5,7 +5,7 @@
 ## AddOnVersion: 2027010103
 ## APIVersion: 101051 101052
 ## SavedVariables: FurysAddonTestBench_SV
-## DependsOn: LibFury>=2026122505 LibAddonMenu-2.0>=43
+## DependsOn: LibFury>=2027010111 LibAddonMenu-2.0>=43
 ## OptionalDependsOn: FurysCommandCenter FurysQualityOfLifeChecker
 
 lang/strings.lua
