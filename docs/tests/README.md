@@ -1,12 +1,12 @@
 # Every test done in the game
 
-809 tests from Nov 18, 2026 to Jan 1, 2027: 608 worked, 201 found a fault. Each line is one thing tried by hand in the live game, or on Windows for the Windows programs, and written down.
+808 tests from Nov 18, 2026 to Jan 1, 2027: 608 worked, 200 found a fault. I did every one of these myself, by hand, in the live game (or on my own PC for the Windows programs). None of them are automated.
 
 The same list as a spreadsheet you can filter: [Furys-addons-tests-in-game.xlsx](Furys-addons-tests-in-game.xlsx) (press the download button on that page).
 
 - "Fault" means the test did its job. Where it was written down, the line says what was wrong and which version fixed it.
 - The list is not complete. A test nobody wrote down is not in it, and the first weeks were written down less than the later ones.
-- The automatic checks that run outside the game are not counted here.
+- Automatic checks run outside the game too. They are not in this list.
 - Names are the ones used today. Dates are US Central time. Some of the versions were never released.
 
 | Week of | Tests | Worked | Found a fault |
@@ -16,290 +16,290 @@ The same list as a spreadsheet you can filter: [Furys-addons-tests-in-game.xlsx]
 | Nov 30, 2026 | 55 | 25 | 30 |
 | Dec 7, 2026 | 111 | 61 | 50 |
 | Dec 14, 2026 | 73 | 48 | 25 |
-| Dec 21, 2026 | 213 | 177 | 36 |
+| Dec 21, 2026 | 212 | 177 | 35 |
 | Dec 28, 2026 | 277 | 250 | 27 |
 
 ## Week of Dec 28, 2026
 
 | No. | Date | Addon | Version | What was tested | Result | What was wrong, and the fix |
 |---:|---|---|---|---|---|---|
-| 533 | Dec 28 | Tank Toolset, LibFury | 2026.12.27.06 | Setup check and meter: damage you take counts every reduction, Aegis and the 10% base | Works |  |
-| 534 | Dec 28 | Fury's Tools (Windows) | 1.0.0 | Microsoft Store version installs and runs, all steps | Works |  |
-| 535 | Dec 28 | DPS Toolset | 2026.12.28.01 | A kept fight has its Crux line | Works |  |
-| 536 | Dec 28 | Command Center | 2026.12.28.01 | Logs in with no error when other addons load first | Works |  |
-| 537 | Dec 28 | Command Center | 2026.12.28.01 | /fury lists all Fury addons | Works |  |
-| 538 | Dec 28 | Armory Toolset, Command Center | 2026.12.28.02 | Command Center card: no false "Passives never read" | Works |  |
-| 539 | Dec 28 | Command Center | 2026.12.28.02 | A card with no alerts says so | Works |  |
-| 540 | Dec 28 | Guild Toolset | 2026.12.28.04 | Calendar: event text is whole, 24-hour clock | Works |  |
-| 541 | Dec 28 | LibFury | 2026.12.28.05 | Battle HUD window in game | Works |  |
-| 542 | Dec 28 | LibFury | 2026.12.28.10 | Battle HUD: open from settings, turn boxes on and place them | Works |  |
-| 543 | Dec 28 | DPS Toolset | 2026.12.28.03 | Rotation bar: played on a dummy after each build, 22:26 to 05:03 UTC | Works |  |
-| 544 | Dec 28 | DPS Toolset | 2026.12.28.03 | Rotation bar: keys readable, SWAP shows in the rotation | Works |  |
-| 545 | Dec 28 | DPS Toolset | 2026.12.28.03 | Rotation bar: synergy and potion prompts | Works |  |
-| 546 | Dec 28 | DPS Toolset | 2026.12.28.03 | Rotation bar: toggle skills, heavy attack prompt | Works |  |
-| 547 | Dec 28 | DPS Toolset | 2026.12.28.03 | Rotation bar: a trap is not asked for twice | Works |  |
-| 548 | Dec 28 | LibFury | 2026.12.28.10 | Battle HUD: the new layout in game | Works |  |
-| 549 | Dec 28 | LibFury | 2026.12.28.21 | New lines in the boxes | **Fault** | Some hover texts and health regen missing; fixed in LibFury 2026.12.28.22 |
-| 550 | Dec 28 | LibFury | 2026.12.28 | Battle HUD: the Battle Box in fights | Works |  |
-| 551 | Dec 28 | DPS Toolset | 2026.12.28.03 | Rotation bar: two recorded dummy fights compared with what the bar asked | Works |  |
-| 552 | Dec 28 | LibFury, Quality of Life | 2026.12.28.31 | New settings window after a full restart | Works |  |
-| 553 | Dec 29 | Addon Test Bench | 2026.12.29.06 | Code check lines and folder findings | Works |  |
-| 554 | Dec 29 | Quality of Life | 2026.12.28.01 | Settings > Addons: the big button opens the settings window | Works |  |
-| 555 | Dec 29 | Guild Toolset | 2026.12.29.01 | Settings > Addons: the big button opens the settings window | Works |  |
-| 556 | Dec 29 | All addons | 2026.12.29.01 | Settings > Addons: the big button of the other eight addons | Works |  |
-| 557 | Dec 29 | Guild Toolset | 2026.12.27.01 | Report tabs show whole headings, long lines on hover | Works |  |
-| 558 | Dec 29 | Guild Toolset | 2026.12.27.01 | Saved messages hint stays inside its window | Works |  |
-| 559 | Dec 29 | Inventory Toolset | 2026.12.27.01 | Summary has room at the bottom, export window's top line shows on hover | Works |  |
-| 560 | Dec 29 | LibFury | 2026.12.29.06 | No button lies over words in the Inventory settings window | Works |  |
-| 561 | Dec 29 | LibFury | 2026.12.29.06 | No button lies over words in any other addon's settings window | Works |  |
-| 562 | Dec 29 | Account Sync | 2026.12.29.03 | Start here: switches for your characters in step 2 | Works |  |
-| 563 | Dec 29 | Inventory Toolset | 2026.12.29.04 | Start here: guild bank and house storage switches | Works |  |
-| 564 | Dec 29 | Character Toolset, Inventory Toolset | 2026.12.29.02 | "Get Fury's Tools" button | Works |  |
-| 565 | Dec 29 | Character Toolset | 2026.12.29.03 | Class tab: "Maxed" column | **Fault** | Still cut off; fixed in 2026.12.29.04 |
-| 566 | Dec 29 | Command Center | 2026.12.27.01 | Long status lines end in dots and show whole on hover | Works |  |
-| 567 | Dec 29 | Command Center | 2026.12.27.01 | Top labels don't overlap | Works |  |
-| 568 | Dec 29 | Addon Test Bench | 2026.12.29.06 | Settings > Addons page with the big button | Works |  |
-| 569 | Dec 29 | LibFury | 2026.12.29.08 | Start here glows until the guide is finished | Works |  |
-| 570 | Dec 29 | LibFury | 2026.12.29.08 | "Continue the guide" with its step count | Works |  |
-| 571 | Dec 29 | LibFury | 2026.12.29.08 | "New here?" row on top of the settings window | Works |  |
-| 572 | Dec 29 | Addon Test Bench | 2026.12.29.08 | /fcheck shows it OK, no red line | Works |  |
-| 573 | Dec 29 | Addon Test Bench | 2026.12.29.10 | Title bar shows the version | Works |  |
-| 574 | Dec 29 | Addon Test Bench | 2026.12.29.10 | Code results page: footer and row explanations | Works |  |
-| 575 | Dec 29 | Addon Test Bench | 2026.12.29.10 | Order of the guide | Works |  |
-| 576 | Dec 29 | Fury's Tools (Windows) | 2026.12.29.10 | Update by itself: from .07 to .10 on the PC | Works |  |
-| 577 | Dec 29 | Fury's Tools (Windows) | Store 2026.12.2907 | Store update approved and live | Works |  |
-| 578 | Dec 29 | Account Sync | 2026.12.29.04 | Settings profiles: switch to a profile | Works |  |
-| 579 | Dec 29 | Account Sync | 2026.12.29.04 | Settings profiles: Update and the compare list for the chat window | Works |  |
-| 580 | Dec 29 | Account Sync | 2026.12.29.07 | Settings profiles: chat line at login on other characters while a profile is on | Works |  |
-| 581 | Dec 30 | Account Sync | 2026.12.30.01 | Settings profiles: Save switches to the new profile at once | Works |  |
-| 582 | Dec 30 | Account Sync | 2026.12.30.01 | Settings profiles: Update's question names the profile | Works |  |
-| 583 | Dec 30 | Account Sync | 2026.12.30.01 | Settings profiles: another account is untouched while a profile is on | Works |  |
-| 584 | Dec 30 | Account Sync | 2026.12.30.01 | Settings profiles: Back to normal brings everything back, chat window too | Works |  |
-| 585 | Dec 30 | Account Sync, Quality of Life | 2026.12.30.01 | Settings profiles: Tells, guild chat and loot windows are saved, listed, and moved by Switch and Back to normal | Works |  |
-| 586 | Dec 30 | Account Sync | 2026.12.30.01 | Settings profiles: keybinds and chat look | Works |  |
-| 587 | Dec 30 | Account Sync | 2026.12.30.01 | Settings profiles: Cancel on the reload pop-up | Works |  |
-| 588 | Dec 30 | Account Sync | 2026.12.30.01 | Settings profiles: sound settings | Works |  |
-| 589 | Dec 30 | Account Sync | 2026.12.30.01 | Settings profiles: compare values | Works |  |
-| 590 | Dec 30 | Guild Toolset | 2026.12.30.02 | Recruit tab number: the tip lists three counts that add up to it | Works |  |
-| 591 | Dec 30 | Guild Toolset | 2026.12.29.03 | Saved messages: the new name on the tab and in the window | Works |  |
-| 592 | Dec 30 | Guild Toolset | 2026.12.29.03 | Saved messages: settings page | Works |  |
-| 593 | Dec 30 | Guild Toolset | 2026.12.29.03 | Saved messages: key names, pop-out title and chat tag | Works |  |
-| 594 | Dec 30 | Guild Toolset | 2026.12.28.05 | Calendar event text has no empty box | Works |  |
-| 595 | Dec 30 | Guild Toolset | 2026.12.28.05 | 24-hour times on raffle, applications, trader bid and the hour drop-down | Works |  |
-| 596 | Dec 30 | Guild Toolset | 2026.12.25.01 | 180 days of history for five days of play: no lag noticed | Works |  |
-| 597 | Dec 30 | Quality of Life | 2026.12.27.03 | Run Scorecard layout | Works |  |
-| 598 | Dec 30 | Quality of Life | 2026.12.27.03 | Chat tab glow | Works |  |
-| 599 | Dec 30 | Quality of Life | 2026.12.27.03 | Armory look stops when it should and the list sorts again | Works |  |
-| 600 | Dec 30 | Quality of Life | 2026.12.27.03 | A locked container is not counted | Works |  |
-| 601 | Dec 30 | Character Toolset | 2026.12.29.04 | Class tab "Maxed" and its total are whole; Progress headers too, also when sorted | Works |  |
-| 602 | Dec 30 | Armory Toolset | 2026.12.27.06 | Bank pop-up with its tick box off: it asks | Works |  |
-| 603 | Dec 30 | Armory Toolset | 2026.12.27.06 | Bank pop-up with the checklist closed: it asks | Works |  |
-| 604 | Dec 30 | Armory Toolset | 2026.12.27.02 | Hall button travels on the NA server | Works |  |
-| 605 | Dec 30 | Armory Toolset | 2026.12.27 | Gear sets at the bank | Works |  |
-| 606 | Dec 30 | Fury's Tools (Windows) | 0.7.2 | Calendar Helper, four steps | Works |  |
-| 607 | Dec 30 | Guild Toolset | 2026.12.29.02 | "Get Fury's Tools" on the Calendar tab | Works |  |
-| 608 | Dec 30 | DPS Toolset | 2026.12.30 | Damage and light attacks of three dummy fights compared with a second recording: same total to the digit | Works |  |
-| 609 | Dec 30 | DPS Toolset | 2026.12.30.08 | Rotation bar: full test fights, 119,000 damage a second, at least 72 of 79 light attacks landed | Works |  |
-| 610 | Dec 30 | DPS Toolset | 2026.12.30.08 | Your rotation on the Fights page | **Fault** | Did not show; fixed in 2026.12.30.09 |
-| 611 | Dec 31 | DPS Toolset | 2026.12.30.08 | Rotation bar after a bar swap | **Fault** | The swap prompt vanished; fixed in LibFury 2026.12.31.01 |
-| 612 | Dec 31 | DPS Toolset | 2026.12.30.08 | Rotation bar: a 123,000 fight using only the bar, 72 of 76 casts as asked | Works |  |
-| 613 | Dec 31 | Guild Toolset | 2026.12.31 | A real auto-demote | **Fault** | The game did not keep the rank change and the row said it had; fixed in 2026.12.31.02 |
-| 614 | Dec 31 | DPS Toolset | 2026.12.31.01 | Rotation bar: fight starts on the front bar right after a reload, swaps right for 2 minutes, 45 of 50 casts as asked | Works |  |
-| 615 | Dec 31 | DPS Toolset | 2026.12.31.01 | Rotation bar: 2 of 50 light attacks lost | Works |  |
-| 616 | Dec 31 | DPS Toolset | 2026.12.31.01 | Your rotation, new fight: keys, SWAP with its yellow sides, potion and synergy in the right place | Works |  |
-| 617 | Dec 31 | DPS Toolset | 2026.12.31.01 | Your rotation: forward and go-to-end buttons | Works |  |
-| 618 | Dec 31 | DPS Toolset | 2026.12.31.01 | Setup check: crit damage matches the game | Works |  |
-| 619 | Dec 31 | DPS Toolset | 2026.12.31.01 | "The weapon enchant fired 0 times" with a Weapon Damage enchant | **Fault** | Wrong count; fixed in 2026.12.31.01 and seen right the same day |
-| 620 | Dec 31 | DPS Toolset | 2026.12.30.08 | Bashes are not counted as light attacks: 56 light, 6 heavy in the fight | Works |  |
-| 621 | Dec 31 | DPS Toolset | 2026.12.30.01 | "Ready and unused" ultimate clock stops at the last hit | Works |  |
-| 622 | Dec 31 | Quality of Life | 2026.12.31.03 | Link my gear: one link per worn set | Works |  |
-| 623 | Dec 31 | Quality of Life | 2026.12.31.05 | Link my gear: the rest fills in after Enter | Works |  |
-| 624 | Dec 31 | Quality of Life | 2026.12.31.06 | Link my gear: the second message comes at once | Works |  |
-| 625 | Dec 31 | Quality of Life | game test | May an addon fill an empty quickslot in combat? The game refuses; out of combat it allows it | Works |  |
-| 626 | Dec 31 | Quality of Life | game test | May an addon switch the quickslot in combat? The game allows it | Works |  |
-| 627 | Dec 31 | Quality of Life | 2026.12.31.07 | Auto eat: one press of the quickslot key in a fight eats, then the old quickslot comes back | Works |  |
-| 628 | Dec 31 | DPS Toolset | 2026.12.30.01 | Test tab heading "The lines" | Works |  |
-| 629 | Dec 31 | Quality of Life | 2026.12.31.02 | /fqol lists every feature: Link my gear's button puts the links in chat, three times | Works |  |
-| 630 | Dec 31 | Quality of Life | 2026.12.31.02 | /fqol: the cards read well | Works |  |
-| 631 | Dec 31 | Quality of Life | 2026.12.31.02 | /fqol: Undaunted pledges prints today's and tomorrow's three dungeons | Works |  |
-| 632 | Dec 31 | DPS Toolset | 2026.12.31 | Test, Trackers and Learn tabs: every text whole | Works |  |
-| 633 | Dec 31 | Guild Toolset | 2026.12.31 | Recruit tab read line by line | Works |  |
-| 634 | Dec 31 | DPS Toolset | 2026.12.30.08 | 5 bashes, then 5 heavy attacks: 23 light, 9 heavy, no bash among them | Works |  |
-| 635 | Dec 31 | Guild Toolset | 2026.12.31.02 | Auto-demote: the Bank row says "demoted (mail sent)" | Works |  |
-| 636 | Dec 31 | Quality of Life | 2026.12.31.14 | Own chat: times, names and guild numbers in the main chat, Tells and guild windows | Works |  |
-| 637 | Dec 31 | Quality of Life | 2026.12.31.14 | Own chat: background at login | **Fault** | See-through; fixed in 2026.12.31.16 to .20 |
-| 638 | Dec 31 | Quality of Life | 2026.12.31.20 | Own chat: guild chat window and the familiar look | Works |  |
-| 639 | Dec 31 | Quality of Life | 2026.12.31.20 | Own chat: looks right at startup, solid background everywhere | Works |  |
-| 640 | Dec 31 | Quality of Life | 2026.12.31.21 | Own chat: drag a tab off into its own window | Works |  |
-| 641 | Dec 31 | Quality of Life | 2026.12.31.21 | Own chat: drag a tab back | Works |  |
-| 642 | Dec 31 | Quality of Life | 2026.12.31.23 | Chat words: highlight words | Works |  |
-| 643 | Dec 31 | Quality of Life | 2026.12.31.23 | Chat words: web addresses can be clicked | Works |  |
-| 644 | Dec 31 | Quality of Life | 2026.12.31.23 | Chat words: channel per tab | Works |  |
-| 645 | Dec 31 | Quality of Life | 2026.12.31.23 | Mark in front of a name in chat | Works |  |
-| 646 | Dec 31 | Quality of Life | 2026.12.31 | Chat background size | **Fault** | Too big, covered the tabs; fixed in 2026.12.31.27 |
-| 647 | Dec 31 | Quality of Life | 2026.12.31.24 | UI tweaks: Slimmer rows | **Fault** | A Lua error at the quickslot window; fixed in 2026.12.31.28 |
-| 648 | Dec 31 | Quality of Life | 2026.12.31.27 | Drag the main chat window | **Fault** | No way to do it; fixed in 2026.12.31.30 |
-| 649 | Dec 31 | Quality of Life | 2026.12.31.30 | Dragging "Chat" moves the whole chat | Works |  |
-| 650 | Dec 31 | Quality of Life | 2026.12.31.28 | UI tweaks: Slimmer rows in the bag | Works |  |
-| 651 | Dec 31 | Quality of Life | 2026.12.31.28 | UI tweaks: Slimmer rows in the quickslot window | Works |  |
-| 652 | Dec 31 | Quality of Life | 2026.12.31.26 | UI tweaks: Lists fully open, journal: all zones open with a quest selected | Works |  |
-| 653 | Dec 31 | Quality of Life | 2026.12.31.26 | UI tweaks: Lists fully open, skills: Class, Weapon, Armor, World | Works |  |
-| 654 | Dec 31 | Quality of Life | 2026.12.31.36 | UI tweaks: smaller title row in the bag | Works |  |
-| 655 | Dec 31 | Quality of Life | 2026.12.31.39 | UI tweaks: search box place in the bag | **Fault** | Sat too low, a line cut through it; fixed in 2026.12.31.40 |
-| 656 | Dec 31 | Quality of Life | 2026.12.31.39 | Key bar: Open all, Fillet all, Destroy event writs with their counts | Works |  |
-| 657 | Dec 31 | Quality of Life | 2026.12.31.39 | Lock worn gear and Unlock worn gear side by side | Works |  |
-| 658 | Dec 31 | Quality of Life | 2026.12.31.40 | UI tweaks: search box above the line, 31 items show, smaller key bar fits | Works |  |
-| 659 | Dec 31 | Quality of Life | 2026.12.31.41 | UI tweaks: slim group headings in the bag | Works |  |
-| 660 | Dec 31 | Quality of Life, Armory Toolset | 2026.12.31.41 | Small saved-gear mark on bag rows | Works |  |
-| 661 | Dec 31 | Quality of Life | 2026.12.31.42 | UI tweaks: small prices, coins and stack counts in bag and quickslots | Works |  |
-| 662 | Dec 31 | Quality of Life | 2026.12.31.43 | UI tweaks: bag starts higher, nothing cut off | Works |  |
-| 663 | Dec 31 | Quality of Life | 2026.12.31.43 | UI tweaks: shorter top in the quickslot tab | Works |  |
-| 664 | Dec 31 | Quality of Life | 2026.12.31.43 | UI tweaks: bank and guild bank headings | **Fault** | Under the filter row; fixed in 2026.12.31.44 |
-| 665 | Dec 31 | Quality of Life | 2026.12.31.44 | UI tweaks: bank and guild bank headings on their own line, search box beside the title | Works |  |
-| 666 | Dec 31 | Quality of Life | 2026.12.31.44 | UI tweaks: small numbers in bank, guild bank, store and crafting | Works |  |
-| 667 | Dec 31 | Quality of Life | 2026.12.31.44 | Compass turns red in combat | Works |  |
-| 668 | Dec 31 | LibFury | 2026.12.31.07 | Battle HUD boxes: thin line with a soft glow on every box, sides fade without stripes | Works |  |
-| 669 | Dec 31 | Quality of Life | 2026.12.31.46 | Compass: red frame with a soft glow in a fight | Works |  |
-| 670 | Dec 31 | Quality of Life | 2026.12.31.48 | UI tweaks: Dark backs switched on | **Fault** | A Lua error on tooltips; fixed in 2026.12.31.49 |
-| 671 | Dec 31 | Quality of Life | 2026.12.31.49 | Short numbers under the bag and the bank | Works |  |
-| 672 | Dec 31 | Quality of Life | 2026.12.31.50 | No camera turn in menus: bag, switch off and on | Works |  |
-| 673 | Dec 31 | Quality of Life | 2026.12.31.50 | Run Scorecard of a group dungeon: 164 monsters killed, 74 own killing blows | Works |  |
-| 674 | Dec 31 | Quality of Life | 2026.12.31.52 | Menus don't stop what you are doing | Works |  |
-| 675 | Dec 31 | Quality of Life | 2026.12.31.54 | Quick menus: cooking tabs work, no red error lines | Works |  |
-| 676 | Dec 31 | Quality of Life | 2026.12.31.54 | Taller Add-Ons list: title at the top, 33 addons show | Works |  |
-| 677 | Dec 31 | Quality of Life | 2026.12.31 | Tall windows: bank, buy, sell, every crafting station, transmute, deconstruct | Works |  |
-| 678 | Dec 31 | Quality of Life | 2026.12.31 | Tall windows: character, friends, mail | Works |  |
-| 679 | Dec 31 | Quality of Life | 2026.12.31.56 | Dark backs at alchemy, woodworking, blacksmithing, jewelry and clothier | Works |  |
-| 680 | Dec 31 | Quality of Life | 2026.12.31.56 | Add-Ons window, full height | **Fault** | A Lua error at every opening; fixed in 2026.12.31.58 |
-| 681 | Dec 31 | Quality of Life | 2026.12.31.59 | Add-Ons window: full height, 43 addons, buttons at the bottom, on top of the chat | Works |  |
-| 682 | Dec 31 | Quality of Life | 2026.12.31.60 | Taller lists for other addons' windows: four windows at full height, about 44 rows | Works |  |
-| 683 | Dec 31 | Quality of Life | 2026.12.31.62 | Add-Ons window: dark back as wide as the window | Works |  |
-| 684 | Dec 31 | Quality of Life | 2026.12.31.62 | Dark backs at the cooking and enchanting stations with a crafting addon | Works |  |
-| 685 | Dec 31 | Quality of Life | 2026.12.31.62 | Loot window fits the loot: 7 rows for 7 things, value and coin on each | Works |  |
-| 686 | Jan 1 | Quality of Life | 2026.12.31.62 | Loot window moved to its own place | Works |  |
-| 687 | Jan 1 | Quality of Life | 2026.12.31.62 | Copy window: Find | **Fault** | Marked the wrong word; fixed in 2027.01.01.01 |
-| 688 | Jan 1 | Account Sync | 2026.12.30.01 | Guild rules on a second account after a copy | **Fault** | The list was overwritten; rebuilt in 2027.01.01.01 |
-| 689 | Jan 1 | Quality of Life | 2026.12.31.62 | All 15 UI tweaks off and on again: the game's look is back, then ours | Works |  |
-| 690 | Jan 1 | Quality of Life | 2026.12.31.62 | Travel to Player from the chat | Works |  |
-| 691 | Jan 1 | LibFury | 2026.12.31.06 | Settings windows: a row's button says Off, or lit On with a tick | Works |  |
-| 692 | Jan 1 | Quality of Life | 2026.12.31.62 | Dark backs: item, skill and compare tooltips, pop-up boxes, frame rate meter, list windows | Works |  |
-| 693 | Jan 1 | Quality of Life | 2026.12.31.62 | Dark backs: darkness slider | Works |  |
-| 694 | Jan 1 | Quality of Life | 2026.12.31.62 | Smaller key bar | Works |  |
-| 695 | Jan 1 | Quality of Life | 2026.12.31.62 | Destroy event writs asks first and lists the writs | Works |  |
-| 696 | Jan 1 | Quality of Life | 2026.12.31.62 | Chat: times, copy line, copy chat | Works |  |
-| 697 | Jan 1 | Quality of Life | 2026.12.31.62 | Fence shows the haggling bonus as "+10%" | Works |  |
-| 698 | Jan 1 | DPS Toolset | 2026.12.28.04 | Rotation bar: the skill shown stays until it is cast | Works |  |
-| 699 | Jan 1 | Quality of Life | 2026.12.31.62 | Chat: "New lines below" shows when scrolled up | Works |  |
-| 700 | Jan 1 | Quality of Life | 2026.12.31.62 | No camera turn in menus: skills and journal | Works |  |
-| 701 | Jan 1 | Quality of Life | 2026.12.31.62 | Shorter top: craft bag and after switching filter tabs | Works |  |
-| 702 | Jan 1 | Quality of Life | 2026.12.31.62 | Shorter top: currency and quest item tabs | Works |  |
-| 703 | Jan 1 | Quality of Life | 2026.12.31.62 | Chat: a click on "New lines below" goes to the newest line | Works |  |
-| 704 | Jan 1 | Quality of Life | 2027.01.01.01 | Copy window: Find marks the searched word | Works |  |
-| 705 | Jan 1 | DPS Toolset | 2026.12.31.01 | Your rotation: an old fight, and the strip half scrolled out | Works |  |
-| 706 | Jan 1 | DPS Toolset | 2026.12.31.01 | Your rotation: tip on a skill with a small X | **Fault** | One general text; fixed in 2027.01.01.01 |
-| 707 | Jan 1 | Quality of Life | 2026.12.31.62 | Auto eat: food for each role and the tick boxes | Works |  |
-| 708 | Jan 1 | Tank Toolset, Healer Toolset, DPS Toolset | 2026.12.31 | Same look: Fights and Setup check rows, order and hover texts | Works |  |
-| 709 | Jan 1 | Tank Toolset | 2026.12.31 | Tank Qualification Card: both pages, buttons, Copy for Discord | Works |  |
-| 710 | Jan 1 | Quality of Life | 2027.01.01.01 | Two speed recordings with UI tweaks and own chat on | Works |  |
-| 711 | Jan 1 | Quality of Life | 2027.01.01.02 | Speed recording with bag, bank and crafting windows | Works |  |
-| 712 | Jan 1 | Quality of Life | 2027.01.01.03 | Login freeze from old chat lines: longest chat frame 1,010 to 90 ms | Works |  |
-| 713 | Jan 1 | Quality of Life | 2027.01.01.03 | Chat boxes at login | **Fault** | They scrolled through the old lines; fixed in 2027.01.01.04 |
-| 714 | Jan 1 | Quality of Life | 2027.01.01.03 | Dark backs: wider back at merchant, scribing and transmute | Works |  |
-| 715 | Jan 1 | DPS Toolset | 2027.01.01.01 | Your rotation: the tip names the skill and "light attack lost" | Works |  |
-| 716 | Jan 1 | Quality of Life | 2027.01.01.04 | Taller lists at the armory station | **Fault** | The window stayed small; fixed in 2027.01.01.05 |
-| 717 | Jan 1 | Tank Toolset | 2027.01.01 | Tank test stopped after 1:26: results so far with level, no card | Works |  |
-| 718 | Jan 1 | Tank Toolset | 2027.01.01 | Tank test lists Lucent Echoes at 100%, no Major Protection line | Works |  |
-| 719 | Jan 1 | Healer Toolset | 2027.01.01 | Healer test stopped after 1:15: results so far, Lucent Echoes at 100%, no Major Protection line | Works |  |
-| 720 | Jan 1 | Quality of Life | 2027.01.01 | Bank deposit side with the new headings | Works |  |
-| 721 | Jan 1 | Quality of Life | 2027.01.01 | Short numbers under the guild bank | Works |  |
-| 722 | Jan 1 | Armory Toolset | 2026.12.31.01 | Swap two builds at the bank a few times: all on, old gear back, no kick | Works |  |
-| 723 | Jan 1 | Armory Toolset | 2026.12.31.01 | Speed of a gear swap, and control back after picking a build | **Fault** | Slow, and Esc was needed; fixed in 2027.01.01.02 |
-| 724 | Jan 1 | Armory Toolset | 2027.01.01.02 | Gear swap speed | Works |  |
-| 725 | Jan 1 | Armory Toolset | 2027.01.01.02 | Pick a build, then walk and use the armory with no Esc | Works |  |
-| 726 | Jan 1 | Armory Toolset | 2027.01.01.02 | Gear from a storage box | Works |  |
-| 727 | Jan 1 | Quality of Life | 2027.01.01.06 | Chat boxes at login: old lines in place, no scrolling, no freeze | Works |  |
-| 728 | Jan 1 | Fury's Tools (Windows) | 2027.01.01.01 | Chat and events: turn on, page opens on the newest month | **Fault** | A button's text was cut; fixed in 2027.01.01.02 |
-| 729 | Jan 1 | Quality of Life | 2027.01.01 | Mail window with "Menus don't stop what you are doing" on | **Fault** | Mail did not open right; fixed in 2027.01.01.08 |
-| 730 | Jan 1 | Fury's Tools (Windows) | 2027.01.01.02 | Chat and events: search, tick boxes, account filter | Works |  |
-| 731 | Jan 1 | Fury's Tools (Windows) | 2027.01.01.02 | Chat and events: Copy and Save as text | Works |  |
-| 732 | Jan 1 | Fury's Tools (Windows) | 2027.01.01.02 | Chat and events: tells are hidden, a click shows one | Works |  |
-| 733 | Jan 1 | Quality of Life | 2027.01.01 | Chat log: the saved file holds all nine kinds of lines since Dec 18 | Works |  |
-| 734 | Jan 1 | Fury's Tools (Windows) | 2027.01.01.05 | Chat and events: "All months" in the picker | Works |  |
-| 735 | Jan 1 | Fury's Tools (Windows) | 2027.01.01.05 | Chat and events: Show tells / Hide tells button | Works |  |
-| 736 | Jan 1 | Quality of Life | 2027.01.01.08 | Mail: list, text, take and delete | Works |  |
-| 737 | Jan 1 | Quality of Life | game test | Small throwaway addon: one character can read all seven classes' skill texts | Works |  |
-| 738 | Jan 1 | DPS Toolset | 2027.01.01.03 | Fights page: line under the rotation strip that points to the Learn tab | Works |  |
-| 739 | Jan 1 | Guild Toolset | 2027.01.01.01 | After long files were split: full restart, no errors, versions right | Works |  |
-| 740 | Jan 1 | Guild Toolset | 2027.01.01.01 | Saved messages after the split | Works |  |
-| 741 | Jan 1 | Guild Toolset | 2027.01.01.01 | Applications after the split | Works |  |
-| 742 | Jan 1 | Guild Toolset | 2027.01.01.01 | Hopper watch after the split | Works |  |
-| 743 | Jan 1 | Quality of Life | 2027.01.01 | Skill bars after the split | Works |  |
-| 744 | Jan 1 | Quality of Life | 2027.01.01 | Side panel after the split | Works |  |
-| 745 | Jan 1 | Quality of Life | 2027.01.01 | Crafting orders after the split | Works |  |
-| 746 | Jan 1 | Armory Toolset | 2027.01.01.03 | A build's text and the Sets page after the split | Works |  |
-| 747 | Jan 1 | Command Center | 2027.01.01.01 | Inbox tab and settings page after the split | Works |  |
-| 748 | Jan 1 | Healer Toolset | 2027.01.01.01 | A healer fight is kept after the split | Works |  |
-| 749 | Jan 1 | DPS Toolset | 2027.01.01 | DPS sheets after the split | Works |  |
-| 750 | Jan 1 | Inventory Toolset | 2027.01.01 | Inventory window after the split | Works |  |
-| 751 | Jan 1 | Addon Test Bench | 2027.01.01.01 | Speed view after the split | Works |  |
-| 752 | Jan 1 | DPS Toolset | 2027.01.01.04 | Meter box: critical healing | Works |  |
-| 753 | Jan 1 | LibFury | 2027.01.01.06 | Trackers: sound, trigger list, bar and seconds | Works |  |
-| 754 | Jan 1 | LibFury | 2027.01.01.06 | Fights box: list, sliders, encounter log part | Works |  |
-| 755 | Jan 1 | Tank Toolset | 2027.01.01.03 | Set timers closes again | Works |  |
-| 756 | Jan 1 | LibFury | 2027.01.01.06 | Kept fight with every box off: charges and what you kept up | Works |  |
-| 757 | Jan 1 | Quality of Life | 2027.01.01.11 | House storage: headings and search box | Works |  |
-| 758 | Jan 1 | Tank Toolset | 2027.01.01.03 | "If base only" number after a fight | Works |  |
-| 759 | Jan 1 | Quality of Life | 2027.01.01.11 | Housefly button: white winged house, violet while flying | Works |  |
-| 760 | Jan 1 | Quality of Life | 2027.01.01.11 | Crafting window switch and the loot window's box | Works |  |
-| 761 | Jan 1 | Quality of Life | 2027.01.01.11 | Housefly: leave the house while flying and come back | **Fault** | The piece followed but held nobody up; fixed in 01.01.12 |
-| 762 | Jan 1 | Quality of Life | 2027.01.01.13 | Housefly on a Rough Crate Lid from the bags | **Fault** | The lid was nowhere to be seen; fixed in 01.01.14 |
-| 763 | Jan 1 | Quality of Life | 2027.01.01.14 | Housefly on a Rough Crate Lid: leave the house, come back, fly again | Works |  |
-| 764 | Jan 1 | Quality of Life | 2027.01.01.16 | Housefly: leave the house while flying and come back; the piece goes home after a few seconds and flying works | Works |  |
-| 765 | Jan 1 | DPS Toolset, LibFury | 2027.01.01.04 | Rotation bar as a werewolf: werewolf skills, no SWAP, Rampage only at full Fury | Works |  |
-| 766 | Jan 1 | DPS Toolset, LibFury | 2027.01.01.04 | My skills: pick Werewolf, a changed role stays | Works |  |
-| 767 | Jan 1 | Quality of Life | 2027.01.01.18 | Werewolf: hold the key to turn back | Works |  |
-| 768 | Jan 1 | Addon Test Bench | 2027.01.01.02 | What is measured page while something is on | **Fault** | The "Running now" line lies over the window title |
-| 769 | Jan 1 | Quality of Life | 2027.01.01.18 | Lists fully open: every heading of the companion's skills is open | Works |  |
-| 770 | Jan 1 | Quality of Life | 2027.01.01.18 | Werewolf: hold the key for Pounce, a tap only shows a red line | Works |  |
-| 771 | Jan 1 | Quality of Life | 2027.01.01.18 | Werewolf: Feeding Frenzy shows first when two synergies are on offer | Works |  |
-| 772 | Jan 1 | Tank Toolset, Healer Toolset, DPS Toolset | 2027.01.01 builds | Battle HUD in a group: Missing your buffs on, with all names on hover | Works |  |
-| 773 | Jan 1 | Tank Toolset, Healer Toolset, DPS Toolset | 2027.01.01 builds | Sharing turned on from Start here: others see the numbers on their scorecard | Works |  |
-| 774 | Jan 1 | Tank Toolset, Healer Toolset, DPS Toolset, LibFury | 2027.01.01 builds | Two people with sharing on see each other's numbers in the fight | Works |  |
-| 775 | Jan 1 | Quality of Life | 2027.01.01 | Run Scorecard after a group run: everyone is counted, those without numbers are listed as not sharing | Works |  |
-| 776 | Jan 1 | Healer Toolset | 2027.01.01.02 | After a group fight: "Your shields" lists the shields and who was missed | Works |  |
-| 777 | Jan 1 | Healer Toolset, DPS Toolset | 2027.01.01 builds | Keep box, and long names fit in Group buffs | Works |  |
-| 778 | Jan 1 | Armory Toolset | 2027.01.01.05 | List of builds: December dates are whole | Works |  |
-| 779 | Jan 1 | DPS Toolset | 2027.01.01.04 | Fights, Sheet 1: gear and champion stars stay inside the window | Works |  |
-| 780 | Jan 1 | Command Center | 2027.01.01.02 | Inbox: a long line ends in dots | Works |  |
-| 781 | Jan 1 | Inventory Toolset | 2027.01.01.02 | Summary: the market value note is whole | Works |  |
-| 782 | Jan 1 | Guild Toolset | 2027.01.01.03 | Recruit tab: both hints are whole | Works |  |
-| 783 | Jan 1 | LibFury | 2027.01.01.09 | Settings windows: small buttons do their job and open that row's settings on the right | Works |  |
-| 784 | Jan 1 | Character Toolset | 2027.01.01.01 | Alerts while you play: a left-out account is not named | Works |  |
-| 785 | Jan 1 | Guild Toolset | 2027.01.01.03 | Mail congratulations and bank rules: the text reads well | Works |  |
-| 786 | Jan 1 | Guild Toolset | 2027.01.01.03 | "Log goes back to" date is the same after a reload | Works |  |
-| 787 | Jan 1 | Tank Toolset, Healer Toolset, DPS Toolset | 2027.01.01 builds | Start here: the Rotation bar step, My skills and the way back to the guide | Works |  |
-| 788 | Jan 1 | DPS Toolset | 2027.01.01.04 | Learn tab: the card How to read Your rotation | Works |  |
-| 789 | Jan 1 | Quality of Life | 2027.01.01.18 | Start here, last step: the eight kinds of help are named | Works |  |
-| 790 | Jan 1 | Guild Toolset | 2027.01.01.03 | Start here: the note about demoting by itself | Works |  |
-| 791 | Jan 1 | Account Sync | 2027.01.01.02 | Start here, last step: the note about settings profiles | Works |  |
-| 792 | Jan 1 | Guild Toolset, LibFury | 2027.01.01.03 | Start here: Skip closes the guide and the button stops glowing, X keeps the step | Works |  |
-| 793 | Jan 1 | Quality of Life | 2027.01.01.18 | Overview: How it works describes the window as it is | Works |  |
-| 794 | Jan 1 | Addon Test Bench, Fury's Tools (Windows) | 2027.01.01.02 | Check one addon in Windows, then Read new results in game: the verdict is above the list | Works |  |
-| 795 | Jan 1 | Fury's Tools (Windows) | 2027.01.01.05 | Chat and events: new lines show about 10 seconds after a reload, a left-out account doesn't show | Works |  |
-| 796 | Jan 1 | Quality of Life | 2027.01.01.18 | Same chat on another character: spot, size, tabs and colors, and a change comes back | Works |  |
-| 797 | Jan 1 | Quality of Life | 2027.01.01.18 | One notice at login when another addon changes the same windows | Works |  |
-| 798 | Jan 1 | Quality of Life | 2027.01.01.18 | Bring old chat lines over from another chat addon | Works |  |
-| 799 | Jan 1 | Quality of Life | 2027.01.01.18 | Old chat lines in the extra windows: names, items and links work | Works |  |
-| 800 | Jan 1 | Addon Test Bench | 2027.01.01.02 | Release measurement: set up, reload, 60 second recording, then everything turns itself off | Works |  |
-| 801 | Jan 1 | LibFury, DPS Toolset | 2027.01.01.08 | Rotation bar: drink the potion when the bar lights it | **Fault** | Lit in the second after a skill, when the game refuses a potion; fixed in 01.01.10 |
-| 802 | Jan 1 | LibFury, Quality of Life | 2027.01.01.09 | Settings rows: one way says On or Off, Refine all has Button and Automatic | Works |  |
-| 803 | Jan 1 | Quality of Life | 2027.01.01.19 | Add-Ons window: search and pack name boxes have a light edge, buttons and drop-down work | Works |  |
-| 804 | Jan 1 | Addon Test Bench | 2027.01.01.03 | What is measured page: the running line sits under the list, not over the title | Works |  |
-| 805 | Jan 1 | LibFury, DPS Toolset | 2027.01.01.10 | Rotation bar: the potion goes off when the bar lights it | Works |  |
-| 806 | Jan 1 | Quality of Life | 2027.01.01.23 | Crafting order: a whole set of 13 pieces made from station to station with the panel, glyphs put on by themselves | Works |  |
-| 807 | Jan 1 | Quality of Life | 2027.01.01.23 | Crafting order: Order ready, then 3 mails with the pieces attached and the tip split over them as C.O.D. | Works |  |
-| 808 | Jan 1 | Quality of Life | 2027.01.01.23 | Crafting order: Mail without C.O.D. warns first that you get no gold | Works |  |
-| 809 | Jan 1 | Quality of Life | 2027.01.01.23 | Crafting order: pick C.O.D. for a finished order | **Fault** | Asked a second time over the mail; fixed in 01.01.24 |
+| 532 | Dec 28 | Tank Toolset, LibFury | 2026.12.27.06 | Setup check and meter: damage you take counts every reduction, Aegis and the 10% base | Works |  |
+| 533 | Dec 28 | Fury's Tools (Windows) | 1.0.0 | Microsoft Store version installs and runs, all steps | Works |  |
+| 534 | Dec 28 | DPS Toolset | 2026.12.28.01 | A kept fight has its Crux line | Works |  |
+| 535 | Dec 28 | Command Center | 2026.12.28.01 | Logs in with no error when other addons load first | Works |  |
+| 536 | Dec 28 | Command Center | 2026.12.28.01 | /fury lists all Fury addons | Works |  |
+| 537 | Dec 28 | Armory Toolset, Command Center | 2026.12.28.02 | Command Center card: no false "Passives never read" | Works |  |
+| 538 | Dec 28 | Command Center | 2026.12.28.02 | A card with no alerts says so | Works |  |
+| 539 | Dec 28 | Guild Toolset | 2026.12.28.04 | Calendar: event text is whole, 24-hour clock | Works |  |
+| 540 | Dec 28 | LibFury | 2026.12.28.05 | Battle HUD window in game | Works |  |
+| 541 | Dec 28 | LibFury | 2026.12.28.10 | Battle HUD: open from settings, turn boxes on and place them | Works |  |
+| 542 | Dec 28 | DPS Toolset | 2026.12.28.03 | Rotation bar: played on a dummy after each build, 22:26 to 05:03 UTC | Works |  |
+| 543 | Dec 28 | DPS Toolset | 2026.12.28.03 | Rotation bar: keys readable, SWAP shows in the rotation | Works |  |
+| 544 | Dec 28 | DPS Toolset | 2026.12.28.03 | Rotation bar: synergy and potion prompts | Works |  |
+| 545 | Dec 28 | DPS Toolset | 2026.12.28.03 | Rotation bar: toggle skills, heavy attack prompt | Works |  |
+| 546 | Dec 28 | DPS Toolset | 2026.12.28.03 | Rotation bar: a trap is not asked for twice | Works |  |
+| 547 | Dec 28 | LibFury | 2026.12.28.10 | Battle HUD: the new layout in game | Works |  |
+| 548 | Dec 28 | LibFury | 2026.12.28.21 | New lines in the boxes | **Fault** | Some hover texts and health regen missing; fixed in LibFury 2026.12.28.22 |
+| 549 | Dec 28 | LibFury | 2026.12.28 | Battle HUD: the Battle Box in fights | Works |  |
+| 550 | Dec 28 | DPS Toolset | 2026.12.28.03 | Rotation bar: two recorded dummy fights compared with what the bar asked | Works |  |
+| 551 | Dec 28 | LibFury, Quality of Life | 2026.12.28.31 | New settings window after a full restart | Works |  |
+| 552 | Dec 29 | Addon Test Bench | 2026.12.29.06 | Code check lines and folder findings | Works |  |
+| 553 | Dec 29 | Quality of Life | 2026.12.28.01 | Settings > Addons: the big button opens the settings window | Works |  |
+| 554 | Dec 29 | Guild Toolset | 2026.12.29.01 | Settings > Addons: the big button opens the settings window | Works |  |
+| 555 | Dec 29 | All addons | 2026.12.29.01 | Settings > Addons: the big button of the other eight addons | Works |  |
+| 556 | Dec 29 | Guild Toolset | 2026.12.27.01 | Report tabs show whole headings, long lines on hover | Works |  |
+| 557 | Dec 29 | Guild Toolset | 2026.12.27.01 | Saved messages hint stays inside its window | Works |  |
+| 558 | Dec 29 | Inventory Toolset | 2026.12.27.01 | Summary has room at the bottom, export window's top line shows on hover | Works |  |
+| 559 | Dec 29 | LibFury | 2026.12.29.06 | No button lies over words in the Inventory settings window | Works |  |
+| 560 | Dec 29 | LibFury | 2026.12.29.06 | No button lies over words in any other addon's settings window | Works |  |
+| 561 | Dec 29 | Account Sync | 2026.12.29.03 | Start here: switches for your characters in step 2 | Works |  |
+| 562 | Dec 29 | Inventory Toolset | 2026.12.29.04 | Start here: guild bank and house storage switches | Works |  |
+| 563 | Dec 29 | Character Toolset, Inventory Toolset | 2026.12.29.02 | "Get Fury's Tools" button | Works |  |
+| 564 | Dec 29 | Character Toolset | 2026.12.29.03 | Class tab: "Maxed" column | **Fault** | Still cut off; fixed in 2026.12.29.04 |
+| 565 | Dec 29 | Command Center | 2026.12.27.01 | Long status lines end in dots and show whole on hover | Works |  |
+| 566 | Dec 29 | Command Center | 2026.12.27.01 | Top labels don't overlap | Works |  |
+| 567 | Dec 29 | Addon Test Bench | 2026.12.29.06 | Settings > Addons page with the big button | Works |  |
+| 568 | Dec 29 | LibFury | 2026.12.29.08 | Start here glows until the guide is finished | Works |  |
+| 569 | Dec 29 | LibFury | 2026.12.29.08 | "Continue the guide" with its step count | Works |  |
+| 570 | Dec 29 | LibFury | 2026.12.29.08 | "New here?" row on top of the settings window | Works |  |
+| 571 | Dec 29 | Addon Test Bench | 2026.12.29.08 | /fcheck shows it OK, no red line | Works |  |
+| 572 | Dec 29 | Addon Test Bench | 2026.12.29.10 | Title bar shows the version | Works |  |
+| 573 | Dec 29 | Addon Test Bench | 2026.12.29.10 | Code results page: footer and row explanations | Works |  |
+| 574 | Dec 29 | Addon Test Bench | 2026.12.29.10 | Order of the guide | Works |  |
+| 575 | Dec 29 | Fury's Tools (Windows) | 2026.12.29.10 | Update by itself: from .07 to .10 on the PC | Works |  |
+| 576 | Dec 29 | Fury's Tools (Windows) | Store 2026.12.2907 | Store update approved and live | Works |  |
+| 577 | Dec 29 | Account Sync | 2026.12.29.04 | Settings profiles: switch to a profile | Works |  |
+| 578 | Dec 29 | Account Sync | 2026.12.29.04 | Settings profiles: Update and the compare list for the chat window | Works |  |
+| 579 | Dec 29 | Account Sync | 2026.12.29.07 | Settings profiles: chat line at login on other characters while a profile is on | Works |  |
+| 580 | Dec 30 | Account Sync | 2026.12.30.01 | Settings profiles: Save switches to the new profile at once | Works |  |
+| 581 | Dec 30 | Account Sync | 2026.12.30.01 | Settings profiles: Update's question names the profile | Works |  |
+| 582 | Dec 30 | Account Sync | 2026.12.30.01 | Settings profiles: another account is untouched while a profile is on | Works |  |
+| 583 | Dec 30 | Account Sync | 2026.12.30.01 | Settings profiles: Back to normal brings everything back, chat window too | Works |  |
+| 584 | Dec 30 | Account Sync, Quality of Life | 2026.12.30.01 | Settings profiles: Tells, guild chat and loot windows are saved, listed, and moved by Switch and Back to normal | Works |  |
+| 585 | Dec 30 | Account Sync | 2026.12.30.01 | Settings profiles: keybinds and chat look | Works |  |
+| 586 | Dec 30 | Account Sync | 2026.12.30.01 | Settings profiles: Cancel on the reload pop-up | Works |  |
+| 587 | Dec 30 | Account Sync | 2026.12.30.01 | Settings profiles: sound settings | Works |  |
+| 588 | Dec 30 | Account Sync | 2026.12.30.01 | Settings profiles: compare values | Works |  |
+| 589 | Dec 30 | Guild Toolset | 2026.12.30.02 | Recruit tab number: the tip lists three counts that add up to it | Works |  |
+| 590 | Dec 30 | Guild Toolset | 2026.12.29.03 | Saved messages: the new name on the tab and in the window | Works |  |
+| 591 | Dec 30 | Guild Toolset | 2026.12.29.03 | Saved messages: settings page | Works |  |
+| 592 | Dec 30 | Guild Toolset | 2026.12.29.03 | Saved messages: key names, pop-out title and chat tag | Works |  |
+| 593 | Dec 30 | Guild Toolset | 2026.12.28.05 | Calendar event text has no empty box | Works |  |
+| 594 | Dec 30 | Guild Toolset | 2026.12.28.05 | 24-hour times on raffle, applications, trader bid and the hour drop-down | Works |  |
+| 595 | Dec 30 | Guild Toolset | 2026.12.25.01 | 180 days of history for five days of play: no lag noticed | Works |  |
+| 596 | Dec 30 | Quality of Life | 2026.12.27.03 | Run Scorecard layout | Works |  |
+| 597 | Dec 30 | Quality of Life | 2026.12.27.03 | Chat tab glow | Works |  |
+| 598 | Dec 30 | Quality of Life | 2026.12.27.03 | Armory look stops when it should and the list sorts again | Works |  |
+| 599 | Dec 30 | Quality of Life | 2026.12.27.03 | A locked container is not counted | Works |  |
+| 600 | Dec 30 | Character Toolset | 2026.12.29.04 | Class tab "Maxed" and its total are whole; Progress headers too, also when sorted | Works |  |
+| 601 | Dec 30 | Armory Toolset | 2026.12.27.06 | Bank pop-up with its tick box off: it asks | Works |  |
+| 602 | Dec 30 | Armory Toolset | 2026.12.27.06 | Bank pop-up with the checklist closed: it asks | Works |  |
+| 603 | Dec 30 | Armory Toolset | 2026.12.27.02 | Hall button travels on the NA server | Works |  |
+| 604 | Dec 30 | Armory Toolset | 2026.12.27 | Gear sets at the bank | Works |  |
+| 605 | Dec 30 | Fury's Tools (Windows) | 0.7.2 | Calendar Helper, four steps | Works |  |
+| 606 | Dec 30 | Guild Toolset | 2026.12.29.02 | "Get Fury's Tools" on the Calendar tab | Works |  |
+| 607 | Dec 30 | DPS Toolset | 2026.12.30 | Damage and light attacks of three dummy fights compared with a second recording: same total to the digit | Works |  |
+| 608 | Dec 30 | DPS Toolset | 2026.12.30.08 | Rotation bar: full test fights, 119,000 damage a second, at least 72 of 79 light attacks landed | Works |  |
+| 609 | Dec 30 | DPS Toolset | 2026.12.30.08 | Your rotation on the Fights page | **Fault** | Did not show; fixed in 2026.12.30.09 |
+| 610 | Dec 31 | DPS Toolset | 2026.12.30.08 | Rotation bar after a bar swap | **Fault** | The swap prompt vanished; fixed in LibFury 2026.12.31.01 |
+| 611 | Dec 31 | DPS Toolset | 2026.12.30.08 | Rotation bar: a 123,000 fight using only the bar, 72 of 76 casts as asked | Works |  |
+| 612 | Dec 31 | Guild Toolset | 2026.12.31 | A real auto-demote | **Fault** | The game did not keep the rank change and the row said it had; fixed in 2026.12.31.02 |
+| 613 | Dec 31 | DPS Toolset | 2026.12.31.01 | Rotation bar: fight starts on the front bar right after a reload, swaps right for 2 minutes, 45 of 50 casts as asked | Works |  |
+| 614 | Dec 31 | DPS Toolset | 2026.12.31.01 | Rotation bar: 2 of 50 light attacks lost | Works |  |
+| 615 | Dec 31 | DPS Toolset | 2026.12.31.01 | Your rotation, new fight: keys, SWAP with its yellow sides, potion and synergy in the right place | Works |  |
+| 616 | Dec 31 | DPS Toolset | 2026.12.31.01 | Your rotation: forward and go-to-end buttons | Works |  |
+| 617 | Dec 31 | DPS Toolset | 2026.12.31.01 | Setup check: crit damage matches the game | Works |  |
+| 618 | Dec 31 | DPS Toolset | 2026.12.31.01 | "The weapon enchant fired 0 times" with a Weapon Damage enchant | **Fault** | Wrong count; fixed in 2026.12.31.01 and seen right the same day |
+| 619 | Dec 31 | DPS Toolset | 2026.12.30.08 | Bashes are not counted as light attacks: 56 light, 6 heavy in the fight | Works |  |
+| 620 | Dec 31 | DPS Toolset | 2026.12.30.01 | "Ready and unused" ultimate clock stops at the last hit | Works |  |
+| 621 | Dec 31 | Quality of Life | 2026.12.31.03 | Link my gear: one link per worn set | Works |  |
+| 622 | Dec 31 | Quality of Life | 2026.12.31.05 | Link my gear: the rest fills in after Enter | Works |  |
+| 623 | Dec 31 | Quality of Life | 2026.12.31.06 | Link my gear: the second message comes at once | Works |  |
+| 624 | Dec 31 | Quality of Life | game test | May an addon fill an empty quickslot in combat? The game refuses; out of combat it allows it | Works |  |
+| 625 | Dec 31 | Quality of Life | game test | May an addon switch the quickslot in combat? The game allows it | Works |  |
+| 626 | Dec 31 | Quality of Life | 2026.12.31.07 | Auto eat: one press of the quickslot key in a fight eats, then the old quickslot comes back | Works |  |
+| 627 | Dec 31 | DPS Toolset | 2026.12.30.01 | Test tab heading "The lines" | Works |  |
+| 628 | Dec 31 | Quality of Life | 2026.12.31.02 | /fqol lists every feature: Link my gear's button puts the links in chat, three times | Works |  |
+| 629 | Dec 31 | Quality of Life | 2026.12.31.02 | /fqol: the cards read well | Works |  |
+| 630 | Dec 31 | Quality of Life | 2026.12.31.02 | /fqol: Undaunted pledges prints today's and tomorrow's three dungeons | Works |  |
+| 631 | Dec 31 | DPS Toolset | 2026.12.31 | Test, Trackers and Learn tabs: every text whole | Works |  |
+| 632 | Dec 31 | Guild Toolset | 2026.12.31 | Recruit tab read line by line | Works |  |
+| 633 | Dec 31 | DPS Toolset | 2026.12.30.08 | 5 bashes, then 5 heavy attacks: 23 light, 9 heavy, no bash among them | Works |  |
+| 634 | Dec 31 | Guild Toolset | 2026.12.31.02 | Auto-demote: the Bank row says "demoted (mail sent)" | Works |  |
+| 635 | Dec 31 | Quality of Life | 2026.12.31.14 | Own chat: times, names and guild numbers in the main chat, Tells and guild windows | Works |  |
+| 636 | Dec 31 | Quality of Life | 2026.12.31.14 | Own chat: background at login | **Fault** | See-through; fixed in 2026.12.31.16 to .20 |
+| 637 | Dec 31 | Quality of Life | 2026.12.31.20 | Own chat: guild chat window and the familiar look | Works |  |
+| 638 | Dec 31 | Quality of Life | 2026.12.31.20 | Own chat: looks right at startup, solid background everywhere | Works |  |
+| 639 | Dec 31 | Quality of Life | 2026.12.31.21 | Own chat: drag a tab off into its own window | Works |  |
+| 640 | Dec 31 | Quality of Life | 2026.12.31.21 | Own chat: drag a tab back | Works |  |
+| 641 | Dec 31 | Quality of Life | 2026.12.31.23 | Chat words: highlight words | Works |  |
+| 642 | Dec 31 | Quality of Life | 2026.12.31.23 | Chat words: web addresses can be clicked | Works |  |
+| 643 | Dec 31 | Quality of Life | 2026.12.31.23 | Chat words: channel per tab | Works |  |
+| 644 | Dec 31 | Quality of Life | 2026.12.31.23 | Mark in front of a name in chat | Works |  |
+| 645 | Dec 31 | Quality of Life | 2026.12.31 | Chat background size | **Fault** | Too big, covered the tabs; fixed in 2026.12.31.27 |
+| 646 | Dec 31 | Quality of Life | 2026.12.31.24 | UI tweaks: Slimmer rows | **Fault** | A Lua error at the quickslot window; fixed in 2026.12.31.28 |
+| 647 | Dec 31 | Quality of Life | 2026.12.31.27 | Drag the main chat window | **Fault** | No way to do it; fixed in 2026.12.31.30 |
+| 648 | Dec 31 | Quality of Life | 2026.12.31.30 | Dragging "Chat" moves the whole chat | Works |  |
+| 649 | Dec 31 | Quality of Life | 2026.12.31.28 | UI tweaks: Slimmer rows in the bag | Works |  |
+| 650 | Dec 31 | Quality of Life | 2026.12.31.28 | UI tweaks: Slimmer rows in the quickslot window | Works |  |
+| 651 | Dec 31 | Quality of Life | 2026.12.31.26 | UI tweaks: Lists fully open, journal: all zones open with a quest selected | Works |  |
+| 652 | Dec 31 | Quality of Life | 2026.12.31.26 | UI tweaks: Lists fully open, skills: Class, Weapon, Armor, World | Works |  |
+| 653 | Dec 31 | Quality of Life | 2026.12.31.36 | UI tweaks: smaller title row in the bag | Works |  |
+| 654 | Dec 31 | Quality of Life | 2026.12.31.39 | UI tweaks: search box place in the bag | **Fault** | Sat too low, a line cut through it; fixed in 2026.12.31.40 |
+| 655 | Dec 31 | Quality of Life | 2026.12.31.39 | Key bar: Open all, Fillet all, Destroy event writs with their counts | Works |  |
+| 656 | Dec 31 | Quality of Life | 2026.12.31.39 | Lock worn gear and Unlock worn gear side by side | Works |  |
+| 657 | Dec 31 | Quality of Life | 2026.12.31.40 | UI tweaks: search box above the line, 31 items show, smaller key bar fits | Works |  |
+| 658 | Dec 31 | Quality of Life | 2026.12.31.41 | UI tweaks: slim group headings in the bag | Works |  |
+| 659 | Dec 31 | Quality of Life, Armory Toolset | 2026.12.31.41 | Small saved-gear mark on bag rows | Works |  |
+| 660 | Dec 31 | Quality of Life | 2026.12.31.42 | UI tweaks: small prices, coins and stack counts in bag and quickslots | Works |  |
+| 661 | Dec 31 | Quality of Life | 2026.12.31.43 | UI tweaks: bag starts higher, nothing cut off | Works |  |
+| 662 | Dec 31 | Quality of Life | 2026.12.31.43 | UI tweaks: shorter top in the quickslot tab | Works |  |
+| 663 | Dec 31 | Quality of Life | 2026.12.31.43 | UI tweaks: bank and guild bank headings | **Fault** | Under the filter row; fixed in 2026.12.31.44 |
+| 664 | Dec 31 | Quality of Life | 2026.12.31.44 | UI tweaks: bank and guild bank headings on their own line, search box beside the title | Works |  |
+| 665 | Dec 31 | Quality of Life | 2026.12.31.44 | UI tweaks: small numbers in bank, guild bank, store and crafting | Works |  |
+| 666 | Dec 31 | Quality of Life | 2026.12.31.44 | Compass turns red in combat | Works |  |
+| 667 | Dec 31 | LibFury | 2026.12.31.07 | Battle HUD boxes: thin line with a soft glow on every box, sides fade without stripes | Works |  |
+| 668 | Dec 31 | Quality of Life | 2026.12.31.46 | Compass: red frame with a soft glow in a fight | Works |  |
+| 669 | Dec 31 | Quality of Life | 2026.12.31.48 | UI tweaks: Dark backs switched on | **Fault** | A Lua error on tooltips; fixed in 2026.12.31.49 |
+| 670 | Dec 31 | Quality of Life | 2026.12.31.49 | Short numbers under the bag and the bank | Works |  |
+| 671 | Dec 31 | Quality of Life | 2026.12.31.50 | No camera turn in menus: bag, switch off and on | Works |  |
+| 672 | Dec 31 | Quality of Life | 2026.12.31.50 | Run Scorecard of a group dungeon: 164 monsters killed, 74 own killing blows | Works |  |
+| 673 | Dec 31 | Quality of Life | 2026.12.31.52 | Menus don't stop what you are doing | Works |  |
+| 674 | Dec 31 | Quality of Life | 2026.12.31.54 | Quick menus: cooking tabs work, no red error lines | Works |  |
+| 675 | Dec 31 | Quality of Life | 2026.12.31.54 | Taller Add-Ons list: title at the top, 33 addons show | Works |  |
+| 676 | Dec 31 | Quality of Life | 2026.12.31 | Tall windows: bank, buy, sell, every crafting station, transmute, deconstruct | Works |  |
+| 677 | Dec 31 | Quality of Life | 2026.12.31 | Tall windows: character, friends, mail | Works |  |
+| 678 | Dec 31 | Quality of Life | 2026.12.31.56 | Dark backs at alchemy, woodworking, blacksmithing, jewelry and clothier | Works |  |
+| 679 | Dec 31 | Quality of Life | 2026.12.31.56 | Add-Ons window, full height | **Fault** | A Lua error at every opening; fixed in 2026.12.31.58 |
+| 680 | Dec 31 | Quality of Life | 2026.12.31.59 | Add-Ons window: full height, 43 addons, buttons at the bottom, on top of the chat | Works |  |
+| 681 | Dec 31 | Quality of Life | 2026.12.31.60 | Taller lists for other addons' windows: four windows at full height, about 44 rows | Works |  |
+| 682 | Dec 31 | Quality of Life | 2026.12.31.62 | Add-Ons window: dark back as wide as the window | Works |  |
+| 683 | Dec 31 | Quality of Life | 2026.12.31.62 | Dark backs at the cooking and enchanting stations with a crafting addon | Works |  |
+| 684 | Dec 31 | Quality of Life | 2026.12.31.62 | Loot window fits the loot: 7 rows for 7 things, value and coin on each | Works |  |
+| 685 | Jan 1 | Quality of Life | 2026.12.31.62 | Loot window moved to its own place | Works |  |
+| 686 | Jan 1 | Quality of Life | 2026.12.31.62 | Copy window: Find | **Fault** | Marked the wrong word; fixed in 2027.01.01.01 |
+| 687 | Jan 1 | Account Sync | 2026.12.30.01 | Guild rules on a second account after a copy | **Fault** | The list was overwritten; rebuilt in 2027.01.01.01 |
+| 688 | Jan 1 | Quality of Life | 2026.12.31.62 | All 15 UI tweaks off and on again: the game's look is back, then ours | Works |  |
+| 689 | Jan 1 | Quality of Life | 2026.12.31.62 | Travel to Player from the chat | Works |  |
+| 690 | Jan 1 | LibFury | 2026.12.31.06 | Settings windows: a row's button says Off, or lit On with a tick | Works |  |
+| 691 | Jan 1 | Quality of Life | 2026.12.31.62 | Dark backs: item, skill and compare tooltips, pop-up boxes, frame rate meter, list windows | Works |  |
+| 692 | Jan 1 | Quality of Life | 2026.12.31.62 | Dark backs: darkness slider | Works |  |
+| 693 | Jan 1 | Quality of Life | 2026.12.31.62 | Smaller key bar | Works |  |
+| 694 | Jan 1 | Quality of Life | 2026.12.31.62 | Destroy event writs asks first and lists the writs | Works |  |
+| 695 | Jan 1 | Quality of Life | 2026.12.31.62 | Chat: times, copy line, copy chat | Works |  |
+| 696 | Jan 1 | Quality of Life | 2026.12.31.62 | Fence shows the haggling bonus as "+10%" | Works |  |
+| 697 | Jan 1 | DPS Toolset | 2026.12.28.04 | Rotation bar: the skill shown stays until it is cast | Works |  |
+| 698 | Jan 1 | Quality of Life | 2026.12.31.62 | Chat: "New lines below" shows when scrolled up | Works |  |
+| 699 | Jan 1 | Quality of Life | 2026.12.31.62 | No camera turn in menus: skills and journal | Works |  |
+| 700 | Jan 1 | Quality of Life | 2026.12.31.62 | Shorter top: craft bag and after switching filter tabs | Works |  |
+| 701 | Jan 1 | Quality of Life | 2026.12.31.62 | Shorter top: currency and quest item tabs | Works |  |
+| 702 | Jan 1 | Quality of Life | 2026.12.31.62 | Chat: a click on "New lines below" goes to the newest line | Works |  |
+| 703 | Jan 1 | Quality of Life | 2027.01.01.01 | Copy window: Find marks the searched word | Works |  |
+| 704 | Jan 1 | DPS Toolset | 2026.12.31.01 | Your rotation: an old fight, and the strip half scrolled out | Works |  |
+| 705 | Jan 1 | DPS Toolset | 2026.12.31.01 | Your rotation: tip on a skill with a small X | **Fault** | One general text; fixed in 2027.01.01.01 |
+| 706 | Jan 1 | Quality of Life | 2026.12.31.62 | Auto eat: food for each role and the tick boxes | Works |  |
+| 707 | Jan 1 | Tank Toolset, Healer Toolset, DPS Toolset | 2026.12.31 | Same look: Fights and Setup check rows, order and hover texts | Works |  |
+| 708 | Jan 1 | Tank Toolset | 2026.12.31 | Tank Qualification Card: both pages, buttons, Copy for Discord | Works |  |
+| 709 | Jan 1 | Quality of Life | 2027.01.01.01 | Two speed recordings with UI tweaks and own chat on | Works |  |
+| 710 | Jan 1 | Quality of Life | 2027.01.01.02 | Speed recording with bag, bank and crafting windows | Works |  |
+| 711 | Jan 1 | Quality of Life | 2027.01.01.03 | Login freeze from old chat lines: longest chat frame 1,010 to 90 ms | Works |  |
+| 712 | Jan 1 | Quality of Life | 2027.01.01.03 | Chat boxes at login | **Fault** | They scrolled through the old lines; fixed in 2027.01.01.04 |
+| 713 | Jan 1 | Quality of Life | 2027.01.01.03 | Dark backs: wider back at merchant, scribing and transmute | Works |  |
+| 714 | Jan 1 | DPS Toolset | 2027.01.01.01 | Your rotation: the tip names the skill and "light attack lost" | Works |  |
+| 715 | Jan 1 | Quality of Life | 2027.01.01.04 | Taller lists at the armory station | **Fault** | The window stayed small; fixed in 2027.01.01.05 |
+| 716 | Jan 1 | Tank Toolset | 2027.01.01 | Tank test stopped after 1:26: results so far with level, no card | Works |  |
+| 717 | Jan 1 | Tank Toolset | 2027.01.01 | Tank test lists Lucent Echoes at 100%, no Major Protection line | Works |  |
+| 718 | Jan 1 | Healer Toolset | 2027.01.01 | Healer test stopped after 1:15: results so far, Lucent Echoes at 100%, no Major Protection line | Works |  |
+| 719 | Jan 1 | Quality of Life | 2027.01.01 | Bank deposit side with the new headings | Works |  |
+| 720 | Jan 1 | Quality of Life | 2027.01.01 | Short numbers under the guild bank | Works |  |
+| 721 | Jan 1 | Armory Toolset | 2026.12.31.01 | Swap two builds at the bank a few times: all on, old gear back, no kick | Works |  |
+| 722 | Jan 1 | Armory Toolset | 2026.12.31.01 | Speed of a gear swap, and control back after picking a build | **Fault** | Slow, and Esc was needed; fixed in 2027.01.01.02 |
+| 723 | Jan 1 | Armory Toolset | 2027.01.01.02 | Gear swap speed | Works |  |
+| 724 | Jan 1 | Armory Toolset | 2027.01.01.02 | Pick a build, then walk and use the armory with no Esc | Works |  |
+| 725 | Jan 1 | Armory Toolset | 2027.01.01.02 | Gear from a storage box | Works |  |
+| 726 | Jan 1 | Quality of Life | 2027.01.01.06 | Chat boxes at login: old lines in place, no scrolling, no freeze | Works |  |
+| 727 | Jan 1 | Fury's Tools (Windows) | 2027.01.01.01 | Chat and events: turn on, page opens on the newest month | **Fault** | A button's text was cut; fixed in 2027.01.01.02 |
+| 728 | Jan 1 | Quality of Life | 2027.01.01 | Mail window with "Menus don't stop what you are doing" on | **Fault** | Mail did not open right; fixed in 2027.01.01.08 |
+| 729 | Jan 1 | Fury's Tools (Windows) | 2027.01.01.02 | Chat and events: search, tick boxes, account filter | Works |  |
+| 730 | Jan 1 | Fury's Tools (Windows) | 2027.01.01.02 | Chat and events: Copy and Save as text | Works |  |
+| 731 | Jan 1 | Fury's Tools (Windows) | 2027.01.01.02 | Chat and events: tells are hidden, a click shows one | Works |  |
+| 732 | Jan 1 | Quality of Life | 2027.01.01 | Chat log: the saved file holds all nine kinds of lines since Dec 18 | Works |  |
+| 733 | Jan 1 | Fury's Tools (Windows) | 2027.01.01.05 | Chat and events: "All months" in the picker | Works |  |
+| 734 | Jan 1 | Fury's Tools (Windows) | 2027.01.01.05 | Chat and events: Show tells / Hide tells button | Works |  |
+| 735 | Jan 1 | Quality of Life | 2027.01.01.08 | Mail: list, text, take and delete | Works |  |
+| 736 | Jan 1 | Quality of Life | game test | Small throwaway addon: one character can read all seven classes' skill texts | Works |  |
+| 737 | Jan 1 | DPS Toolset | 2027.01.01.03 | Fights page: line under the rotation strip that points to the Learn tab | Works |  |
+| 738 | Jan 1 | Guild Toolset | 2027.01.01.01 | After long files were split: full restart, no errors, versions right | Works |  |
+| 739 | Jan 1 | Guild Toolset | 2027.01.01.01 | Saved messages after the split | Works |  |
+| 740 | Jan 1 | Guild Toolset | 2027.01.01.01 | Applications after the split | Works |  |
+| 741 | Jan 1 | Guild Toolset | 2027.01.01.01 | Hopper watch after the split | Works |  |
+| 742 | Jan 1 | Quality of Life | 2027.01.01 | Skill bars after the split | Works |  |
+| 743 | Jan 1 | Quality of Life | 2027.01.01 | Side panel after the split | Works |  |
+| 744 | Jan 1 | Quality of Life | 2027.01.01 | Crafting orders after the split | Works |  |
+| 745 | Jan 1 | Armory Toolset | 2027.01.01.03 | A build's text and the Sets page after the split | Works |  |
+| 746 | Jan 1 | Command Center | 2027.01.01.01 | Inbox tab and settings page after the split | Works |  |
+| 747 | Jan 1 | Healer Toolset | 2027.01.01.01 | A healer fight is kept after the split | Works |  |
+| 748 | Jan 1 | DPS Toolset | 2027.01.01 | DPS sheets after the split | Works |  |
+| 749 | Jan 1 | Inventory Toolset | 2027.01.01 | Inventory window after the split | Works |  |
+| 750 | Jan 1 | Addon Test Bench | 2027.01.01.01 | Speed view after the split | Works |  |
+| 751 | Jan 1 | DPS Toolset | 2027.01.01.04 | Meter box: critical healing | Works |  |
+| 752 | Jan 1 | LibFury | 2027.01.01.06 | Trackers: sound, trigger list, bar and seconds | Works |  |
+| 753 | Jan 1 | LibFury | 2027.01.01.06 | Fights box: list, sliders, encounter log part | Works |  |
+| 754 | Jan 1 | Tank Toolset | 2027.01.01.03 | Set timers closes again | Works |  |
+| 755 | Jan 1 | LibFury | 2027.01.01.06 | Kept fight with every box off: charges and what you kept up | Works |  |
+| 756 | Jan 1 | Quality of Life | 2027.01.01.11 | House storage: headings and search box | Works |  |
+| 757 | Jan 1 | Tank Toolset | 2027.01.01.03 | "If base only" number after a fight | Works |  |
+| 758 | Jan 1 | Quality of Life | 2027.01.01.11 | Housefly button: white winged house, violet while flying | Works |  |
+| 759 | Jan 1 | Quality of Life | 2027.01.01.11 | Crafting window switch and the loot window's box | Works |  |
+| 760 | Jan 1 | Quality of Life | 2027.01.01.11 | Housefly: leave the house while flying and come back | **Fault** | The piece followed but held nobody up; fixed in 01.01.12 |
+| 761 | Jan 1 | Quality of Life | 2027.01.01.13 | Housefly on a Rough Crate Lid from the bags | **Fault** | The lid was nowhere to be seen; fixed in 01.01.14 |
+| 762 | Jan 1 | Quality of Life | 2027.01.01.14 | Housefly on a Rough Crate Lid: leave the house, come back, fly again | Works |  |
+| 763 | Jan 1 | Quality of Life | 2027.01.01.16 | Housefly: leave the house while flying and come back; the piece goes home after a few seconds and flying works | Works |  |
+| 764 | Jan 1 | DPS Toolset, LibFury | 2027.01.01.04 | Rotation bar as a werewolf: werewolf skills, no SWAP, Rampage only at full Fury | Works |  |
+| 765 | Jan 1 | DPS Toolset, LibFury | 2027.01.01.04 | My skills: pick Werewolf, a changed role stays | Works |  |
+| 766 | Jan 1 | Quality of Life | 2027.01.01.18 | Werewolf: hold the key to turn back | Works |  |
+| 767 | Jan 1 | Addon Test Bench | 2027.01.01.02 | What is measured page while something is on | **Fault** | The "Running now" line lies over the window title |
+| 768 | Jan 1 | Quality of Life | 2027.01.01.18 | Lists fully open: every heading of the companion's skills is open | Works |  |
+| 769 | Jan 1 | Quality of Life | 2027.01.01.18 | Werewolf: hold the key for Pounce, a tap only shows a red line | Works |  |
+| 770 | Jan 1 | Quality of Life | 2027.01.01.18 | Werewolf: Feeding Frenzy shows first when two synergies are on offer | Works |  |
+| 771 | Jan 1 | Tank Toolset, Healer Toolset, DPS Toolset | 2027.01.01 builds | Battle HUD in a group: Missing your buffs on, with all names on hover | Works |  |
+| 772 | Jan 1 | Tank Toolset, Healer Toolset, DPS Toolset | 2027.01.01 builds | Sharing turned on from Start here: others see the numbers on their scorecard | Works |  |
+| 773 | Jan 1 | Tank Toolset, Healer Toolset, DPS Toolset, LibFury | 2027.01.01 builds | Two people with sharing on see each other's numbers in the fight | Works |  |
+| 774 | Jan 1 | Quality of Life | 2027.01.01 | Run Scorecard after a group run: everyone is counted, those without numbers are listed as not sharing | Works |  |
+| 775 | Jan 1 | Healer Toolset | 2027.01.01.02 | After a group fight: "Your shields" lists the shields and who was missed | Works |  |
+| 776 | Jan 1 | Healer Toolset, DPS Toolset | 2027.01.01 builds | Keep box, and long names fit in Group buffs | Works |  |
+| 777 | Jan 1 | Armory Toolset | 2027.01.01.05 | List of builds: December dates are whole | Works |  |
+| 778 | Jan 1 | DPS Toolset | 2027.01.01.04 | Fights, Sheet 1: gear and champion stars stay inside the window | Works |  |
+| 779 | Jan 1 | Command Center | 2027.01.01.02 | Inbox: a long line ends in dots | Works |  |
+| 780 | Jan 1 | Inventory Toolset | 2027.01.01.02 | Summary: the market value note is whole | Works |  |
+| 781 | Jan 1 | Guild Toolset | 2027.01.01.03 | Recruit tab: both hints are whole | Works |  |
+| 782 | Jan 1 | LibFury | 2027.01.01.09 | Settings windows: small buttons do their job and open that row's settings on the right | Works |  |
+| 783 | Jan 1 | Character Toolset | 2027.01.01.01 | Alerts while you play: a left-out account is not named | Works |  |
+| 784 | Jan 1 | Guild Toolset | 2027.01.01.03 | Mail congratulations and bank rules: the text reads well | Works |  |
+| 785 | Jan 1 | Guild Toolset | 2027.01.01.03 | "Log goes back to" date is the same after a reload | Works |  |
+| 786 | Jan 1 | Tank Toolset, Healer Toolset, DPS Toolset | 2027.01.01 builds | Start here: the Rotation bar step, My skills and the way back to the guide | Works |  |
+| 787 | Jan 1 | DPS Toolset | 2027.01.01.04 | Learn tab: the card How to read Your rotation | Works |  |
+| 788 | Jan 1 | Quality of Life | 2027.01.01.18 | Start here, last step: the eight kinds of help are named | Works |  |
+| 789 | Jan 1 | Guild Toolset | 2027.01.01.03 | Start here: the note about demoting by itself | Works |  |
+| 790 | Jan 1 | Account Sync | 2027.01.01.02 | Start here, last step: the note about settings profiles | Works |  |
+| 791 | Jan 1 | Guild Toolset, LibFury | 2027.01.01.03 | Start here: Skip closes the guide and the button stops glowing, X keeps the step | Works |  |
+| 792 | Jan 1 | Quality of Life | 2027.01.01.18 | Overview: How it works describes the window as it is | Works |  |
+| 793 | Jan 1 | Addon Test Bench, Fury's Tools (Windows) | 2027.01.01.02 | Check one addon in Windows, then Read new results in game: the verdict is above the list | Works |  |
+| 794 | Jan 1 | Fury's Tools (Windows) | 2027.01.01.05 | Chat and events: new lines show about 10 seconds after a reload, a left-out account doesn't show | Works |  |
+| 795 | Jan 1 | Quality of Life | 2027.01.01.18 | Same chat on another character: spot, size, tabs and colors, and a change comes back | Works |  |
+| 796 | Jan 1 | Quality of Life | 2027.01.01.18 | One notice at login when another addon changes the same windows | Works |  |
+| 797 | Jan 1 | Quality of Life | 2027.01.01.18 | Bring old chat lines over from another chat addon | Works |  |
+| 798 | Jan 1 | Quality of Life | 2027.01.01.18 | Old chat lines in the extra windows: names, items and links work | Works |  |
+| 799 | Jan 1 | Addon Test Bench | 2027.01.01.02 | Release measurement: set up, reload, 60 second recording, then everything turns itself off | Works |  |
+| 800 | Jan 1 | LibFury, DPS Toolset | 2027.01.01.08 | Rotation bar: drink the potion when the bar lights it | **Fault** | Lit in the second after a skill, when the game refuses a potion; fixed in 01.01.10 |
+| 801 | Jan 1 | LibFury, Quality of Life | 2027.01.01.09 | Settings rows: one way says On or Off, Refine all has Button and Automatic | Works |  |
+| 802 | Jan 1 | Quality of Life | 2027.01.01.19 | Add-Ons window: search and pack name boxes have a light edge, buttons and drop-down work | Works |  |
+| 803 | Jan 1 | Addon Test Bench | 2027.01.01.03 | What is measured page: the running line sits under the list, not over the title | Works |  |
+| 804 | Jan 1 | LibFury, DPS Toolset | 2027.01.01.10 | Rotation bar: the potion goes off when the bar lights it | Works |  |
+| 805 | Jan 1 | Quality of Life | 2027.01.01.23 | Crafting order: a whole set of 13 pieces made from station to station with the panel, glyphs put on by themselves | Works |  |
+| 806 | Jan 1 | Quality of Life | 2027.01.01.23 | Crafting order: Order ready, then 3 mails with the pieces attached and the tip split over them as C.O.D. | Works |  |
+| 807 | Jan 1 | Quality of Life | 2027.01.01.23 | Crafting order: Mail without C.O.D. warns first that you get no gold | Works |  |
+| 808 | Jan 1 | Quality of Life | 2027.01.01.23 | Crafting order: pick C.O.D. for a finished order | **Fault** | Asked a second time over the mail; fixed in 01.01.24 |
 
 ## Week of Dec 21, 2026
 
@@ -498,26 +498,25 @@ The same list as a spreadsheet you can filter: [Furys-addons-tests-in-game.xlsx]
 | 510 | Dec 27 | Tank Toolset | 2026.12.27 | Hits blocked match the encounter log | Works |  |
 | 511 | Dec 27 | Healer Toolset | 2026.12.27 | Keep box matches the encounter log | Works |  |
 | 512 | Dec 27 | Tank Toolset, Healer Toolset, DPS Toolset | 2026.12.27 | Charges count matches the encounter log | Works |  |
-| 513 | Dec 27 | Armory Toolset | 2026.12.27.01 | Language test on a Russian client by a player: the saved slot is not found | **Fault** | Base slots were not matched in Russian; fixed in 2026.12.27.01 |
-| 514 | Dec 27 | DPS Toolset | 2026.12.27.04 | Beam casts compared with the encounter log: 8 cast, 7 counted | **Fault** | The opening cast was missed; fixed in LibFury 2026.12.27.06 |
-| 515 | Dec 27 | Addon Test Bench | 2026.12.27.02 | The first-start pop-up switches from the old addon to the new one | Works |  |
-| 516 | Dec 27 | Addon Test Bench | 2026.12.27.02 | Code check in game shows the helper's list and "Helper 1.3.1 is out" | Works |  |
-| 517 | Dec 27 | Addon Test Bench | 2026.12.27.02 | An old recording came over to the new addon | Works |  |
-| 518 | Dec 27 | LibFury, Tank Toolset, Healer Toolset, DPS Toolset | 2026.12.27 | Test round of the role toolsets for the Tuesday release | Works |  |
-| 519 | Dec 27 | Fury's Tools (Windows) | 0.5.0 | Download in Edge and Chrome, Set it up, both shortcuts, no Windows warning on later starts | Works |  |
-| 520 | Dec 27 | Fury's Tools (Windows) | 0.5.0 | Account Sync preview is the same as the old helper's on real accounts: 28 files, 9 accounts | Works |  |
-| 521 | Dec 27 | Fury's Tools (Windows) | 0.5.0 | Test bench: Open and Check | Works |  |
-| 522 | Dec 27 | Fury's Tools (Windows) | 0.5.0 | Open board | Works |  |
-| 523 | Dec 27 | Fury's Tools (Windows) | 0.5.0 | Excel export: headings | **Fault** | In row 2; always row 1 since 0.6.1 |
-| 524 | Dec 27 | Fury's Tools (Windows) | 0.6.2 | Uninstall | Works |  |
-| 525 | Dec 27 | Fury's Tools (Windows) | 0.6.2 | Desktop shortcut icon | **Fault** | Wrong icon; fixed in 0.6.3 |
-| 526 | Dec 27 | Fury's Tools (Windows) | 0.6.3 | Icons, after an uninstall with Auto Export on | Works |  |
-| 527 | Dec 27 | Fury's Tools (Windows) | 0.6.3 | Character Excel export, headings in row 1 | Works |  |
-| 528 | Dec 27 | Fury's Tools (Windows) | 0.6.3 | Auto Export turned on and wrote its file | Works |  |
-| 529 | Dec 27 | Fury's Tools (Windows) | 0.6.3 | Set it up while Auto Export runs | **Fault** | "still open"; fixed in 0.6.4 |
-| 530 | Dec 27 | Fury's Tools (Windows) | 0.6.4 | Check for updates from 0.6.3 to 0.6.4, Auto Export started again by itself | Works |  |
-| 531 | Dec 27 | LibFury, Guild Toolset, Quality of Life, Armory Toolset, Command Center, Inventory Toolset | 2026.12.27.07 | Round after repeated code was merged, first parts | Works |  |
-| 532 | Dec 27 | Armory Toolset | 2026.12.27 | Load a build with the load checklist open at the bank | **Fault** | An extra "Finish build" pop-up; now quiet and a switch, 2026.12.27.06 |
+| 513 | Dec 27 | DPS Toolset | 2026.12.27.04 | Beam casts compared with the encounter log: 8 cast, 7 counted | **Fault** | The opening cast was missed; fixed in LibFury 2026.12.27.06 |
+| 514 | Dec 27 | Addon Test Bench | 2026.12.27.02 | The first-start pop-up switches from the old addon to the new one | Works |  |
+| 515 | Dec 27 | Addon Test Bench | 2026.12.27.02 | Code check in game shows the helper's list and "Helper 1.3.1 is out" | Works |  |
+| 516 | Dec 27 | Addon Test Bench | 2026.12.27.02 | An old recording came over to the new addon | Works |  |
+| 517 | Dec 27 | LibFury, Tank Toolset, Healer Toolset, DPS Toolset | 2026.12.27 | Test round of the role toolsets for the Tuesday release | Works |  |
+| 518 | Dec 27 | Fury's Tools (Windows) | 0.5.0 | Download in Edge and Chrome, Set it up, both shortcuts, no Windows warning on later starts | Works |  |
+| 519 | Dec 27 | Fury's Tools (Windows) | 0.5.0 | Account Sync preview is the same as the old helper's on real accounts: 28 files, 9 accounts | Works |  |
+| 520 | Dec 27 | Fury's Tools (Windows) | 0.5.0 | Test bench: Open and Check | Works |  |
+| 521 | Dec 27 | Fury's Tools (Windows) | 0.5.0 | Open board | Works |  |
+| 522 | Dec 27 | Fury's Tools (Windows) | 0.5.0 | Excel export: headings | **Fault** | In row 2; always row 1 since 0.6.1 |
+| 523 | Dec 27 | Fury's Tools (Windows) | 0.6.2 | Uninstall | Works |  |
+| 524 | Dec 27 | Fury's Tools (Windows) | 0.6.2 | Desktop shortcut icon | **Fault** | Wrong icon; fixed in 0.6.3 |
+| 525 | Dec 27 | Fury's Tools (Windows) | 0.6.3 | Icons, after an uninstall with Auto Export on | Works |  |
+| 526 | Dec 27 | Fury's Tools (Windows) | 0.6.3 | Character Excel export, headings in row 1 | Works |  |
+| 527 | Dec 27 | Fury's Tools (Windows) | 0.6.3 | Auto Export turned on and wrote its file | Works |  |
+| 528 | Dec 27 | Fury's Tools (Windows) | 0.6.3 | Set it up while Auto Export runs | **Fault** | "still open"; fixed in 0.6.4 |
+| 529 | Dec 27 | Fury's Tools (Windows) | 0.6.4 | Check for updates from 0.6.3 to 0.6.4, Auto Export started again by itself | Works |  |
+| 530 | Dec 27 | LibFury, Guild Toolset, Quality of Life, Armory Toolset, Command Center, Inventory Toolset | 2026.12.27.07 | Round after repeated code was merged, first parts | Works |  |
+| 531 | Dec 27 | Armory Toolset | 2026.12.27 | Load a build with the load checklist open at the bank | **Fault** | An extra "Finish build" pop-up; now quiet and a switch, 2026.12.27.06 |
 
 ## Week of Dec 14, 2026
 
