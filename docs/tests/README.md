@@ -1,6 +1,6 @@
 # Every test done in the game
 
-808 tests from Nov 18, 2026 to Jan 1, 2027: 608 worked, 200 found a fault. I did every one of these myself, by hand, in the live game (or on my own PC for the Windows programs). None of them are automated.
+814 tests from Nov 18, 2026 to Jan 2, 2027: 614 worked, 200 found a fault. I did every one of these myself, by hand, in the live game (or on my own PC for the Windows programs). None of them are automated.
 
 The same list as a spreadsheet you can filter: [Furys-addons-tests-in-game.xlsx](Furys-addons-tests-in-game.xlsx) (press the download button on that page).
 
@@ -17,7 +17,7 @@ The same list as a spreadsheet you can filter: [Furys-addons-tests-in-game.xlsx]
 | Dec 7, 2026 | 111 | 61 | 50 |
 | Dec 14, 2026 | 73 | 48 | 25 |
 | Dec 21, 2026 | 212 | 177 | 35 |
-| Dec 28, 2026 | 277 | 250 | 27 |
+| Dec 28, 2026 | 283 | 256 | 27 |
 
 ## Week of Dec 28, 2026
 
@@ -300,6 +300,12 @@ The same list as a spreadsheet you can filter: [Furys-addons-tests-in-game.xlsx]
 | 806 | Jan 1 | Quality of Life | 2027.01.01.23 | Crafting order: Order ready, then 3 mails with the pieces attached and the tip split over them as C.O.D. | Works |  |
 | 807 | Jan 1 | Quality of Life | 2027.01.01.23 | Crafting order: Mail without C.O.D. warns first that you get no gold | Works |  |
 | 808 | Jan 1 | Quality of Life | 2027.01.01.23 | Crafting order: pick C.O.D. for a finished order | **Fault** | Asked a second time over the mail; fixed in 01.01.24 |
+| 809 | Jan 2 | Quality of Life | 2027.01.02.02 | Crafting orders, full test: the one-page window with New order and Start here, buttons by stage, a reload partway, C.O.D. asked once | Works |  |
+| 810 | Jan 2 | Quality of Life | 2027.01.02.02 | Slimmer rows: group headings in the crafting lists no longer cover the first item | Works |  |
+| 811 | Jan 2 | Guild Toolset | 2027.01.02.01 | Guilds you turn off stay off after the reload, one question only | Works |  |
+| 812 | Jan 2 | Quality of Life | 2027.01.02.02 | Send mail page: the bag's filter icons sit under the mail bar and its search box beside them | Works |  |
+| 813 | Jan 2 | Guild Toolset | 2027.01.02.02 | Settings window: Set up first on top, pages 1 to 4 open | Works |  |
+| 814 | Jan 2 | Account Sync | 2027.01.01.02 | The guild alert list on a second account stays after playing the main | Works |  |
 
 ## Week of Dec 21, 2026
 
